@@ -199,18 +199,22 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   recorded under Next. Gate: `scripts/check.sh` exit 0 on `7b072f4a9f`; the worktree
   (`routing-p15`) and the remote branch are removed.
 
+- **P1.6 (heightmaps and 3D)**: merged 2026-12-11 as CAMCarve/routing-solidcraft#7
+  (`ad1ec2e400`, head `41d4147a03`) **at the owner's instruction, without an independent review**
+  (Claude implemented it at the owner's request; the owner said "merge 1.6"). `cutter.rs`
+  (`Cutter`, exact profiles), `heightmap.rs` (`ReliefSource`, `GridSpec`, `Heightmap` with
+  `bordered_for` — v0.1.5's border fix — compensation, dilation, crest safety, `model_depth`,
+  `lower`), `relief.rs` (contours, `roughing`, `finishing`), `image.rs` (`Gray`, `ImageRelief`,
+  `photo_vcarve`). Upstream's oracle tests ported with their numbers; 24 new tests, 169 pass;
+  `CHECK EXIT: 0`. Decision #2's outcome (exact `Body::fire_rays`, no mesh sampling) is in
+  `docs/DECISIONS.md`. A reviewer pass after the fact is still welcome.
+
 ## In review
-- **P1.6 Heightmaps and 3D**: CAMCarve/routing-solidcraft#7 (`wp/P1.6-heightmaps`, `41d4147a03`),
-  implemented by Claude at the owner's request (2026-12-11). Ports relief.rs, image.rs (maths),
-  `Tool::profile_height`/`stepover_base`, `model_depth`/`lower_model` and `compute_relief`'s
-  border as `Heightmap::bordered_for`; 24 new tests, 169 pass; `CHECK EXIT: 0`. Needs review by
-  the reviewer or the owner (Claude implemented it, so Claude doesn't review or merge it).
-  **Decision #2 survey result** (in the PR): the kernel has an exact batched ray query
-  (`solidcore-ops` `Body::fire_rays`) — 19 µs/ray planar, 560–680 µs/ray on curved bodies single
-  thread, 132 µs/ray on 8 threads, height error ≤ 1.7e-13, no hit/miss disagreements. So: exact
-  sampling, no mesh sampling ported; the sampler (rays over `ReliefSource::grid`) is P2/P4 work
-  above layer 3. Cost to know: a curved body at 250k samples ≈ 33 s on 8 threads, ≈ 200 s at the
-  1.5M cap.
+- **P1.7 Time estimates**: CAMCarve/routing-solidcraft#8 (`wp/P1.7-time-estimates`,
+  `0ca55dc400`), implemented by Claude at the owner's request (2026-12-11). Ports `estimate.rs`
+  (`estimate`, `Estimate`, `duration_text`, `RAPID`, `DwellWord` for upstream's `setup::Dwell`)
+  and `Operation::cut_length` as `Toolpath::cut_length`; the 4 upstream tests with their numbers,
+  6 new tests, 175 pass; `CHECK EXIT: 0`. Needs review by the reviewer or the owner.
 
 ## In progress
 (none)
@@ -227,7 +231,10 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.7** in plan order (free).
+- **Phase 1 end**: once #8 merges, the phase-end full CI on `routing` (`scripts/ci.sh`).
+- **P2.3 (when scheduled)**: port `estimate_ops` (setup.rs l.730), which writes a program with
+  the job's post and calls `estimate`; the writer's `Syntax` holds a `DwellWord`. The app shows
+  durations through its message catalog, not `duration_text`'s English.
 - **P2 (relief wiring, when scheduled)**: call `Heightmap::bordered_for` before 3D roughing and
   finishing (v0.1.5's border fix lives there now, not inside the operations); sample bodies with
   `Body::fire_rays` over `ReliefSource::grid` on background threads with progress and cancel
