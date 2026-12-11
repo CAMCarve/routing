@@ -88,16 +88,13 @@ The following tests failed on upstream `main` during the P0.1 baseline check (20
 9. `tests::fillet_fit_taper_closes_to_a_point`
 
 ## Open questions
-- #3 (2026-12-10, `question`): the plan's P1.1 "offsetting via the existing offset
-  implementation" has no reachable target — `solidcore-offset` is the 3D kernel's (behind the
-  facade, layer 12) and `crates/sketch/freeform_offset.rs` is app-level. Recommendation: ship
-  P1.1 without offsetting; Carvepath's `inset` is tagged P1.2 anyway. P1.1's PR proceeds on
-  that reading; the reviewer can overrule.
-- (#1 and #2 decided 2026-12-10, see `docs/DECISIONS.md`.)
+(none: #3 decided 2026-12-10, see `docs/DECISIONS.md`)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
   3–5 to fold into later work.
+- P1.1: changes requested 2026-12-10 (`reviews/P1.1.md`): bound the ramps and `flatten`,
+  `chain_loop` refuses a lone open curve, plus minor items. See the comment on PR #1.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):

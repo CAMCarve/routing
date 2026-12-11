@@ -50,6 +50,12 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   and reports. Otherwise sample the display mesh behind one sampling trait, so exact queries can
   replace it later, with the mesh use in a single place a `mesh-decisions` entry names. No mesh
   sampling before that report.
+- **2026-12-10, owner: #3, where 2D offsetting lives (P1.1/P1.2).** P1.1 ships without
+  offsetting: no 2D polyline offset is reachable from a layer-3 open-maths crate
+  (`solidcore-offset` is the kernel's, layer 12 behind the facade; the sketch offsets are
+  app-level). Carvepath's `inset` is ported in P1.2, into `solidcore-toolpath`, with pocket
+  clearing, its first user. The plan's P1.1 phrase "offsetting via the existing offset
+  implementation" is read as P1.2's.
 
 ## Open
 (none)
