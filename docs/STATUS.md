@@ -184,22 +184,23 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   nothing was written there). And `gh api --raw-field` does not expand `@file`: it posted the
   literal text as a comment body once (restored since); use `--input` with a JSON body.
 
+- **P1.5 (arc fitting and simplification)**: merged 2026-12-11 as CAMCarve/routing-solidcraft#6
+  (`218f247bad`, the merge pinned to the reviewed head `7b072f4a9f`). `arcs.rs` (`fit_arc` with
+  the v0.1.4 turning-sense fix, helical arcs, `ARC_TOLERANCE_MM`/`ARC_MIN_STEPS`/
+  `ARC_MAX_RADIUS_MM`), `curve.rs` (`simplify_indices`, `dist_to_segment`), `passes.rs`
+  (`with_direction_ticks`). Six oracle tests port under upstream's names and numbers (the
+  simplification tolerance test adapted from the relief job's passes — P1.6's — to arcs sampled at
+  0.15 mm); `an_outside_profile_writes_its_corners_as_arcs` (tests/ops.rs:839) deferred to P2.3 —
+  it counts the writer's G2/G3 lines. 145 tests, all passing. Reviewed 2026-12-11
+  (`reviews/P1.5.md`): approved once two guards land — a NaN or infinite `tol` made `fit_arc`
+  accept any one-way run as an arc, a zero or negative tick spacing spent the whole budget piling
+  ticks at the start; both guarded in `7b072f4a9f` with one test each. The review's section 3
+  (the writer's `ARC_MAX_POINTS` cap, `simplify_indices`' NaN/∞ `tol`) needs no change here;
+  recorded under Next. Gate: `scripts/check.sh` exit 0 on `7b072f4a9f`; the worktree
+  (`routing-p15`) and the remote branch are removed.
+
 ## In review
-- **P1.5 (arc fitting and simplification)**: PR CAMCarve/routing-solidcraft#6, branch
-  `wp/P1.5-arc-fitting`, worktree `/Users/mark/projects/routing-p15/solidcraft`. `arcs.rs`
-  (`fit_arc` with the v0.1.4 turning-sense fix, helical arcs, the three `ARC_*` constants),
-  `curve.rs` (`simplify_indices`, `dist_to_segment`), `passes.rs` (`with_direction_ticks`). Six new
-  tests: the five oracle tests from Carvepath's `tests/ops.rs` under upstream's names and numbers,
-  plus the simplification tolerance test adapted from the relief job's passes (P1.6's) to arcs
-  sampled at 0.15 mm. `an_outside_profile_writes_its_corners_as_arcs` (tests/ops.rs:839) deferred to
-  P2.3 — it counts the writer's G2/G3 lines.
-  - Reviewed 2026-12-11 (`reviews/P1.5.md`): **approved once two guards land** — `fit_arc` with a
-    NaN or infinite `tol` accepted any one-way run as an arc (both of `run_turn`'s checks are
-    `x > tol`, which refuse nothing), and `with_direction_ticks` with a zero or negative spacing
-    spent the whole budget piling ticks at the start point. Both addressed in `7b072f4a9f` (guards
-    + one test each; the review's section 3 needs no change here), reply posted on the PR. Gate:
-    `scripts/check.sh` exit 0 on `7b072f4a9f`; 145 tests, all passing. Awaiting merge by the
-    reviewer/owner.
+(none)
 
 ## In progress
 (none)
@@ -356,7 +357,8 @@ machine with the upstream clone; re-check at the next sync.
   whole budget piling ticks at the start point. Both addressed in `7b072f4a9f` with one test
   each; the review's section 3 (the writer's `ARC_MAX_POINTS` cap, `simplify_indices`' NaN/∞
   `tol`) needs no change here and is recorded under Next. Gate: `scripts/check.sh` exit 0 on
-  `7b072f4a9f`, 145 tests. Awaiting merge.
+  `7b072f4a9f`, 145 tests. Merged the same day as `218f247bad` (merge pinned to the reviewed
+  head).
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
