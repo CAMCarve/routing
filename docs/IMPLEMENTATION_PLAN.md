@@ -283,8 +283,9 @@ checks, beyond `cargo xtask ci` passing.
   Carvepath's engine, tagged *maths* (goes to solidcore), *choice* (feature-routing), *writer*
   (G-code output), or *plugin workaround* (not ported); every form field with its default and unit.
   Accept: complete against `cargo test -p carvepath-engine -- --list` and the expanded manifest.
-- **P0.4 Decisions.** Write up D1–D6 (section 11) as `question` issues with recommendations. The
-  owner decides; record outcomes in `docs/DECISIONS.md`. No phase 1 code before D1 and D2 are decided.
+- **P0.4 Decisions.** D1–D6 (section 11) were decided on 2026-12-10 as recommended
+  (`docs/DECISIONS.md`). Check them against the code map (P0.2); if the code shows one won't work,
+  raise a `question` issue with the evidence before building on it.
 
 ### Phase 1: toolpath maths in solidcore
 
@@ -450,10 +451,10 @@ still opens the design.
 
 ## 11. Decisions needed
 
-Raised in P0.4. The owner decides; most need a word from SolidCraft's maintainers after the
-go-ahead, so record a provisional choice and keep it easy to change.
+**Decided 2026-12-10: all as recommended** (`docs/DECISIONS.md`). D1–D3 stay provisional until
+SolidCraft's maintainers confirm them after the go-ahead, so keep them easy to change.
 
-| Id | Question | Recommendation |
+| Id | Question | Decision |
 |---|---|---|
 | D1 | Where the toolpath maths lives in solidcore: a new open maths crate (`solidcore-toolpath`), inside `solidcore-geom`, or kernel operations | New open maths crate: it is maths on loops and polylines any CAM client could use, and keeps the kernel untouched |
 | D2 | Document model: save computed paths or recompute; how sources are referenced | Save definitions only; recompute in background; references by the same naming welds use, with an explicit "needs attention" outcome |
