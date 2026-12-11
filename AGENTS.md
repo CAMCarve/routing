@@ -127,10 +127,17 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Run builds and `cargo xtask ci` at full speed:** plain `cargo xtask ci`, with no `nice`, no
-  `CARGO_BUILD_JOBS` and no `-j` limit. SolidCraft's skills say to build with `nice` on a
-  *shared* machine; this machine is not shared, so that advice does not apply here. Don't run
-  two full CI runs at once: let one finish, or stop it, before starting another.
+- **Run CI with `scripts/ci.sh`** (from this repo's root), never a bare `cargo xtask ci`. It
+  gives the tests a private, empty home folder: SolidCraft keeps its per-user data (installed
+  plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is the
+  owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing
+  tests fail, and tests must never touch the owner's data. The script runs at full speed (no
+  `nice`, no `CARGO_BUILD_JOBS`, no `-j`; SolidCraft's advice to `nice` builds is for *shared*
+  machines, which this is not), writes `solidcraft/target/ci-<branch>.log`, and ends it with
+  `CI EXIT: <code> (in N min)`. Attach that line to the PR. Don't run two full CI runs at once.
+  Any other command that runs SolidCraft's tests or the app (`cargo test`, `solidcraft-cli`)
+  also runs with `HOME` set to an empty temporary folder, with `CARGO_HOME` and `RUSTUP_HOME`
+  kept pointing at the real ones.
 - Before marking a PR ready: `cargo xtask ci` passes locally (attach its last lines), the package's
   acceptance tests pass, `docs/STATUS.md` in this repo is updated (separate commit here).
 
