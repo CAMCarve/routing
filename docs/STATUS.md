@@ -62,20 +62,30 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   (P1.2, question #3).
 
 ## In review
-(none)
+- **P1.2 Profile and pocket paths**, offset-independent half: draft PR
+  CAMCarve/routing-solidcraft#2, branch `wp/P1.2-profile-and-pocket-paths`, commit `1963f67da1`
+  (2026-12-11). Ports into `solidcore-toolpath`: the tab machinery (`TabShape`, `tab_slope`,
+  `ring_length`, `tab_centres`, `tab_intervals`, `apply_tabs`, `apply_ramped_tabs`),
+  `Direction`/`orient`, pocket clearing (`Piece`, `raster_paths`, `region_loops_contain`,
+  `stay_down`, `start_nearest`, `link_stays_in`), `joined_by_travel`, and `simplify` — pulled
+  forward from P1.5 because `stay_down` needs it (the PR notes the deviation; `simplify_indices`
+  stays P1.5). Two Carvepath oracle tests ported with the same numbers (`joined_by_travel`'s
+  12-point program; the simplify invariant), the rest hand-checked with the derivations in the
+  test comments. 52 tests pass; fmt, clippy `-D warnings` and `cargo xtask layers` clean. No
+  full CI run on this push yet; it runs before the PR is marked ready. The offset half
+  (`inset`, `Side`/`side_loops`, `profile()`, `pocket()`, `PocketStyle`, and the end-to-end
+  oracle tests) is blocked on issue #4.
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.2** (profile and pocket paths): ready to start, P1.1 is merged. Scoping done 2026-12-10
-  (read-only): Carvepath's `inset` (a ~30-line wrap of `cavalier_contours`' `parallel_offset`)
-  ports into `solidcore-toolpath` per the #3 decision; the tab machinery (`TabShape`,
-  `apply_tabs`, `apply_ramped_tabs`, `tab_centres`, `tab_intervals`, `straight_stretches`),
-  `orient`, `stay_down`, `raster_paths` and `joined_by_travel` need no offset; `simplify`
-  (tagged P1.5) is called by `profile`/`pocket` at 0.002 mm, so it either pulls forward or the
-  PR notes the deviation; the P1.2-tagged Carvepath tests are end-to-end `vcarve()` tests and
-  port by constructing `Region`s directly and asserting the same numbers.
+- Phase 1, **P1.2**, offset half, when #4 is answered: port `inset` (Carvepath's ~30-line wrap
+  of `cavalier_contours`' `parallel_offset`), `Side`/`side_loops`, `profile()` and `pocket()`
+  with `PocketStyle`, then the end-to-end oracle tests in `crates/engine/tests/ops.rs` (the 15
+  `profile_*`, the 6 `pocket_*`, and the pass-order and multi-shape ordering tests), ported by
+  constructing `Region`s directly and asserting the same numbers.
+- Then Phase 1, **P1.3** (V-carve geometry) in plan order.
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -109,15 +119,18 @@ re-checked on `routing` after the next upstream sync:
 18. `unit::loft_sheet_tests::a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedge`
 
 ## Open questions
-(none: #3 decided 2026-12-10, see `docs/DECISIONS.md`)
+- **#4** (label `question`, filed 2026-12-11): the offset implementation for `inset` — add
+  `cavalier_contours` 0.9.0 to `solidcore-toolpath` (recommended: parity with Carvepath's cuts,
+  already vetted in both workspaces, MIT OR Apache-2.0, already in the root
+  THIRD-PARTY-LICENSES.txt) or hand-roll a 2D offsetter (breaks parity). Blocks the offset half
+  of P1.2. (#3 decided 2026-12-10, see `docs/DECISIONS.md`.)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
   3–5 to fold into later work.
 - P1.1: changes requested 2026-12-10 (`reviews/P1.1.md`): bound the ramps and `flatten`,
-  `chain_loop` refuses a lone open curve, plus minor items. All five addressed in six commits
-  pushed 2026-12-10 (hashes in the comment on PR #1); awaiting re-review once the full
-  `cargo xtask ci` passes and the PR is marked ready.
+  `chain_loop` refuses a lone open curve, plus minor items. All five addressed in six commits;
+  merged 2026-12-10 as CAMCarve/routing-solidcraft#1 (`f0a67c4f87`).
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
@@ -130,3 +143,16 @@ re-checked on `routing` after the next upstream sync:
     stays false with NaN. Ported: non-finite angle takes the plunge branch.
   - `lib.rs::build_loop` pops the last point of a single curve unconditionally, so a lone
     two-point "loop" returns one point. Kept as upstream behaviour (quirk noted, parity first).
+- Carvepath engine, while porting P1.2 (2026-12-11, `crates/engine/src/ops.rs` and `lib.rs`):
+  - `raster_paths` divides by the scanline spacing unchecked: a zero spacing makes its line
+    loop run to `usize::MAX`. Ported with a non-positive/non-finite guard (no lines) and a line
+    cap (`MAX_RASTER_LINES`).
+  - `link_stays_in`'s `(len / 0.25).ceil() as usize` turns an infinite link length into
+    `usize::MAX` check points. Ported with a cap (`MAX_LINK_STEPS`).
+  - The tab lap counts (`as i64 + 1`) overflow to a panic on a non-finite path length and loop
+    without bound on a finite one. Ported with a cap (`MAX_LAPS`).
+  - A raster area thinner than the scanlines' 1 µm edge margin inverts `f64::clamp`'s range,
+    which panics. Ported with a manual max/min.
+  - `simplify` (`lib.rs`) indexes its points and keep flags directly (`pts[a]`, `keep[0]`). The
+    walk never reaches outside them; ported through `.get()` anyway (guard, not a behaviour
+    change).
