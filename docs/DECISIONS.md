@@ -16,9 +16,23 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   SolidCraft's internals, so they are provisional until SolidCraft's maintainers confirm them after
   the go-ahead; keep them easy to change.
   - **D1** The toolpath maths goes in a new open maths crate, `solidcore/crates/solidcore-toolpath`.
+    - P0.4 clarification (2026-12-10): the tree's integration mechanism is the seam lists, not a
+      generic crate registry. A vendored `solidcore-*` crate is not a workspace member, so it needs
+      no `xtask/layers.rs` `TABLE` entry; but `is_solidcore_name` (layers.rs:691) puts
+      `solidcore-toolpath` under the seam rule, so app crates may use it only if it joins the
+      public-crates list (`xtask/solidcore-public.txt`; `solidcore/public-crates.txt` does not
+      exist in this checkout yet) or `NEUTRAL_CRATES` (layers.rs:658 — the open-maths precedent:
+      `solidcore-numerics`, `solidcore-nurbs`, `cad-geom`). Which one is a P1.1 decision, and an
+      upstream question, because the subtree is vendored.
   - **D2** A design saves toolpath definitions only; computed paths are a cache, recomputed in the
     background. Sources are persistent references named the way welds name their picks, with an
     explicit "needs attention" outcome when one can't be found.
+    - P0.4 clarification (2026-12-10): the plan §5.1 cites "RFC 0020's `GeoRef` for the outcomes",
+      but the tree's `GeoRef` (`crates/doc/src/construct.rs`) carries reference *variants*, not
+      outcomes; the outcomes enum is `weld_follow::WeldStatus` (`Built`, `NoLongerFits`, `Lost`,
+      `Ambiguous`, `Failed`, `Suppressed`). Recorded choice, as plan §5.1 asks: `SourceRef`
+      outcomes mirror `WeldStatus` — a source found and stable computes; any other outcome is
+      "needs attention", keeps the last good result visible, and never silently retargets.
   - **D3** Writing G-code files and zips lives in `crates/io`.
   - **D4** Laser toolpaths are not in the first upstream series; phase 8 stays parked.
   - **D5** No Vectric `.vtdb` import in SolidCraft; tooldb converts those files.

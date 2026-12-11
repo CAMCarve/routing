@@ -32,6 +32,26 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   - Notable for porting: `zip` in the exporter should be replaced by `crates/io`'s `safe_zip.rs`
     (plan §4.2, one implementation of one job); the 15 goldens are the P2.3 gate (laser golden
     waits for D4); `ob_sketch.json` is not portable as-is (plugin sketch JSON).
+- **P0.4 Decisions check**: Completed 2026-12-10. **Phase 0 is complete.** D1–D6 checked against
+  `docs/CODE_MAP.md` and `docs/CARVEPATH_INVENTORY.md`; nothing in the tree contradicts any
+  decision.
+  - **D1**: stands. Mechanism pinned down and the CODE_MAP note corrected: no generic crate
+    registry — the new crate is external (no layers `TABLE` entry) but seam-governed; it must join
+    `xtask/solidcore-public.txt` or `NEUTRAL_CRATES` (`xtask/src/layers.rs`:658, the open-maths
+    precedent). A P1.1 decision and an upstream question; recorded in DECISIONS.md.
+  - **D2**: stands; the plan §5.1 "RFC 0020 `GeoRef` outcomes" citation is imprecise (`GeoRef`
+    carries reference variants; the outcomes enum is `weld_follow::WeldStatus`). The outcomes
+    choice plan §5.1 asks for is now recorded in DECISIONS.md: `SourceRef` outcomes mirror
+    `WeldStatus`; anything but found-and-stable is "needs attention", never silently retargeted.
+  - **D3**: stands and is consistent with the inventory — `crates/io` already owns
+    `safe_zip.rs`/`safe_write.rs` and the file writers (`excellon.rs`, `gerber.rs`, …); the
+    exporter's `zip` is replaced by `safe_zip.rs`, not ported.
+  - **D4**: stands; all 17 laser rows in the inventory are parked P8, and the laser golden waits.
+  - **D5**: stands; nothing in the inventory touches `.vtdb` (the library format ported in P2.2 is
+    Carvepath's own JSON).
+  - **D6**: stands; labels pending owner approval from screenshots in P5.1. One flag carried
+    forward: the G-code export command id must land in the `file` group deliberately (CODE_MAP
+    §13/notes).
 
 ## In review
 (none)
@@ -40,8 +60,10 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 (none)
 
 ## Next
-- P0.4 Check D1–D6 against the code map and the inventory (the CODE_MAP P0.4 notes cover D1–D3;
-  D2's imprecise GeoRef citation needs a DECISIONS.md note). Then phase 1 (P1.1).
+- Phase 1, **P1.1** (crate and 2D primitives): create `solidcore-toolpath` in the solidcraft
+  checkout (on branch `routing`, WP branch + PR per AGENTS.md), decide `NEUTRAL_CRATES` vs
+  public-crates list (DECISIONS.md D1 note), and port the first maths items from
+  `docs/CARVEPATH_INVENTORY.md` §1 with hand-derivable tests.
 
 ## Baseline CI Failures
 The following tests failed on upstream `main` during the P0.1 baseline check (2026-12-10). These are existing issues and not caused by Routing changes.

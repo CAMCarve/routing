@@ -186,8 +186,15 @@ lost pick is never silently retargeted.
 ## Notes for P0.4 (decisions vs code)
 
 - **D1** (new `solidcore-toolpath` crate): no obstacle found; `solidcore/crates/` is the vendored
-  kernel subtree and a new open maths crate slots in beside `solidcore-offset` etc. `xtask/layers.rs`
-  classifies by name, so the new crate needs a `CRATES` entry (its own WP).
+  kernel subtree and a new open maths crate slots in beside `solidcore-offset` etc. Integration
+  mechanism (verified in P0.4; this corrects an earlier note — there is no generic `CRATES` list):
+  vendored solidcore crates are not workspace members and count as external, so no `TABLE` entry in
+  `xtask/layers.rs` is needed; but `is_solidcore_name` (layers.rs:691) puts any new `solidcore-*`
+  crate under the seam rule, so app crates may use it only if it joins the public-crates list
+  (`xtask/solidcore-public.txt`; `solidcore/public-crates.txt` does not exist in this checkout) or
+  `NEUTRAL_CRATES` (layers.rs:658, the open-maths precedent: `solidcore-numerics`,
+  `solidcore-nurbs`, `cad-geom`). Which one is a P1.1 decision and an upstream question, because
+  the subtree is vendored. Recorded in DECISIONS.md under D1.
 - **D2** (definitions only; weld-style references): the weld machinery above supports it directly.
   The plan's RFC 0020/`GeoRef` "outcomes" citation is imprecise (see §12); D2's substance stands.
 - **D3** (writer in `crates/io`): consistent with the registry/writer split in §10; `safe_zip.rs`
