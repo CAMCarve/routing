@@ -185,7 +185,16 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   literal text as a comment body once (restored since); use `--input` with a JSON body.
 
 ## In review
-(none)
+- **P1.5 (arc fitting and simplification)**: PR CAMCarve/routing-solidcraft#6 (draft), branch
+  `wp/P1.5-arc-fitting`, commit `fd32727f25`, worktree
+  `/Users/mark/projects/routing-p15/solidcraft`. `arcs.rs` (`fit_arc` with the v0.1.4 turning-sense
+  fix, helical arcs, the three `ARC_*` constants), `curve.rs` (`simplify_indices`,
+  `dist_to_segment`), `passes.rs` (`with_direction_ticks`). Six new tests: the five oracle tests
+  from Carvepath's `tests/ops.rs` under upstream's names and numbers, plus the simplification
+  tolerance test adapted from the relief job's passes (P1.6's) to arcs sampled at 0.15 mm.
+  `an_outside_profile_writes_its_corners_as_arcs` (tests/ops.rs:839) deferred to P2.3 — it counts
+  the writer's G2/G3 lines. Gate: `scripts/check.sh` exit 0 (`CHECK EXIT: 0 (in 1 min)`); solidcore
+  only, so no full CI needed. 143 tests, all passing.
 
 ## In progress
 (none)
@@ -202,7 +211,9 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.5** (Arc fitting and simplification) in plan order — the next package; P1.4 is in review.
+- **P1.6** (Heightmaps and 3D) in plan order — P1.5 is in review (#6); the open question it
+  carries into P1.6: how a body is sampled (exact kernel queries vs the display mesh) must be
+  decided in `docs/DECISIONS.md` before sampling a mesh.
 - **P2.1 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
   `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
   `pass_depths` has the same exposure, accepted in P1.1/P1.2).
