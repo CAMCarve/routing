@@ -327,7 +327,8 @@ hits them. Whether they also fail on upstream `main` under goldens is unknown un
 machine with the upstream clone; re-check at the next sync.
 
 ## Open questions
-- (#4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
+(none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
+2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
