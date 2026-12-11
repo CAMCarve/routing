@@ -61,12 +61,11 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   "Baseline CI Failures". Not in it, by design: `sketch_regions`/nesting (P1.3) and offsetting
   (P1.2, question #3).
 
-## In review
-- **P1.2 Profile and pocket paths**, both halves: draft PR CAMCarve/routing-solidcraft#2
-  (retitled "Toolpath maths: profile and pocket paths (P1.2)"), branch
-  `wp/P1.2-profile-and-pocket-paths`, commits `1963f67da1` (the offset-independent port),
-  `354a6dcf65` (its review fixes), `ca8f396698` (the offset half) and `0919e041d9` (the
-  offset-half review fixes), all 2026-12-11.
+- **P1.2 Profile and pocket paths**, both halves: **merged 2026-12-11** as
+  CAMCarve/routing-solidcraft#2 (`a7bba721e2`), branch
+  `wp/P1.2-profile-and-pocket-paths` (deleted after the merge), commits `1963f67da1` (the
+  offset-independent port), `354a6dcf65` (its review fixes), `ca8f396698` (the offset half) and
+  `0919e041d9` (the offset-half review fixes), all 2026-12-11.
   - Offset-independent half: the tab machinery (`TabShape`, `tab_slope`, `ring_length`,
     `tab_centres`, `tab_intervals`, `apply_tabs`, `apply_ramped_tabs`), `Direction`/`orient`,
     pocket clearing (`Piece`, `raster_paths`, `region_loops_contain`, `stay_down`,
@@ -105,29 +104,15 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     the review's probe numbers as tests); fmt and clippy clean. Re-review the same day: approved
     once two fixes land (`reviews/P1.2.md` third section) — a step of 0 or less gouged the part's
     corners and infinite tool quantities passed `ToolSpec::validate`; both addressed in
-    `60f75a5ba7`, 93/93 under dev and goldens, `scripts/check.sh` exit 0.
+    `60f75a5ba7`, 93/93 under dev and goldens. Gates: `scripts/check.sh` exit 0 on `e671bf20a0`
+    and on `60f75a5ba7`; the full CI run on `0919e041d9` (the reviewer asked for it before the CI
+    rule changed) failed only Baseline CI Failures or upstream-known tests.
+
+## In review
+(none)
 
 ## In progress
-- **P1.2, ready to merge 2026-12-11**: review fixes committed and pushed (`0919e041d9`,
-  `5e3d74e638`, `e671bf20a0`); full CI (`scripts/ci.sh`, started under the reviewer's direction,
-  before the CI rule changed) ran on `0919e041d9`, 45 min: 19 test failures — all Baseline CI
-  Failures (items above, now including the five upstream-listed kernel tests 19–23) or
-  upstream-known; baseline items 5, 10, 13 and 14 passed that run (load/timing variance). Nothing
-  the change could reach: the app workspace does not build `solidcore-toolpath`. The first
-  `scripts/check.sh` run (old script: `xtask fast`) failed on two fixable items — the workspace
-  MSRV bump breaking clippy (fixed `5e3d74e638`, the reviewer's correction) and the goldens-profile
-  cavalier assert (fixed `e671bf20a0`) — and on 11 pre-existing solidcore-suite failures (see
-  "Baseline CI Failures"; this machine has no `solidcore/upstream/` clone, so several need missing
-  TestFiles; the rest are kernel refusals in untouched crates). The gate proper —
-  `scripts/check.sh` (`9cc8455`) — passed on `e671bf20a0` (`CHECK EXIT: 0`, 1 min). Re-review the
-  same day: approved once two fixes land (`reviews/P1.2.md` third section) — a step of 0 or less
-  gouged the part's corners (0.465 mm on the reviewer's 40 mm square probe) and infinite tool
-  quantities passed `ToolSpec::validate`. Both fixed in `60f75a5ba7` (a step must be positive and
-  finite — `StepNotPositive`; all five tool quantities finite), 93/93 under dev and goldens;
-  `scripts/check.sh` on it: `CHECK EXIT: 0 (in 0 min)`. The PR comment carries the mapping and the
-  check line. Per AGENTS.md §5 the implementer never merges: the reviewer or the owner merges.
-  From now on, P1 packages use `scripts/check.sh` only: no full CI per package or per review fix,
-  one full CI at the end of Phase 1.
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -142,7 +127,7 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   advisories job never sees `solidcore/`.
 
 ## Next
-- **P1.3** (V-carve geometry) in plan order, once P1.2 merges.
+- **P1.3** (V-carve geometry) in plan order: the next package.
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -232,6 +217,8 @@ machine with the upstream clone; re-check at the next sync.
   gouged the part's corners and infinite tool quantities passed `validate`; both addressed in
   `60f75a5ba7` (step must be positive and finite, `StepNotPositive`; all five tool quantities
   finite). Full CI ran on `0919e041d9` as asked: 19 failures, all baseline or upstream-known.
+  Merged 2026-12-11 as CAMCarve/routing-solidcraft#2 (`a7bba721e2`), after `scripts/check.sh`
+  exit 0 on `60f75a5ba7`.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
