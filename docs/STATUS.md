@@ -62,39 +62,49 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   (P1.2, question #3).
 
 ## In review
-- **P1.2 Profile and pocket paths**, offset-independent half: draft PR
-  CAMCarve/routing-solidcraft#2, branch `wp/P1.2-profile-and-pocket-paths`, commits `1963f67da1`
-  (the port) and `354a6dcf65` (the review fixes) (2026-12-11). Ports into `solidcore-toolpath`:
-  the tab machinery (`TabShape`, `tab_slope`, `ring_length`, `tab_centres`, `tab_intervals`,
-  `apply_tabs`, `apply_ramped_tabs`), `Direction`/`orient`, pocket clearing (`Piece`,
-  `raster_paths`, `region_loops_contain`, `stay_down`, `start_nearest`, `link_stays_in`),
-  `joined_by_travel`, and `simplify` — pulled forward from P1.5 because `stay_down` needs it (the
-  PR notes the deviation; `simplify_indices` stays P1.5). Two Carvepath oracle tests ported with
-  the same numbers (`joined_by_travel`'s 12-point program; the simplify invariant), the rest
-  hand-checked with the derivations in the test comments. 54 tests pass; fmt, clippy
-  `-D warnings` and `cargo xtask layers` clean. No full CI run on this push yet; it runs before
-  the PR is marked ready. First half reviewed 2026-12-11 (`reviews/P1.2.md`): approved with two
-  small fixes and one optional — all three addressed in `354a6dcf65` (whole-pass order assertions
-  in the open-runs test; the scanline-margin units corrected to 1 nm; the non-finite-segment skip
-  in both tab functions, pinned by two tests that fail without it). Merges as one package with
-  the offset half. The offset half (`inset`, `Side`/`side_loops`, `profile()`, `pocket()`,
-  `PocketStyle`, and the end-to-end oracle tests) is unblocked: #4 decided 2026-12-11
-  (`cavalier_contours`).
+- **P1.2 Profile and pocket paths**, both halves: draft PR CAMCarve/routing-solidcraft#2
+  (retitled "Toolpath maths: profile and pocket paths (P1.2)"), branch
+  `wp/P1.2-profile-and-pocket-paths`, commits `1963f67da1` (the offset-independent port),
+  `354a6dcf65` (its review fixes) and `ca8f396698` (the offset half, 2026-12-11).
+  - Offset-independent half: the tab machinery (`TabShape`, `tab_slope`, `ring_length`,
+    `tab_centres`, `tab_intervals`, `apply_tabs`, `apply_ramped_tabs`), `Direction`/`orient`,
+    pocket clearing (`Piece`, `raster_paths`, `region_loops_contain`, `stay_down`,
+    `start_nearest`, `link_stays_in`), `joined_by_travel`, and `simplify` — pulled forward from
+    P1.5 because `stay_down` needs it (the PR notes the deviation; `simplify_indices` stays
+    P1.5). Reviewed 2026-12-11 (`reviews/P1.2.md`): approved with two small fixes and one
+    optional — all three addressed in `354a6dcf65`.
+  - Offset half (`ca8f396698`): `toolpath.rs` (`Toolpath`, `deepest()`), `offset.rs` (`Side`,
+    `ToolSpec`, `inset` — the one entry point to the offset — `pline`, `flatten_pline`,
+    `concentric_loops`, `side_loops`), `profile()`/`PocketStyle`/`pocket()` with typed
+    `ProfileError`/`PocketError` carrying upstream's exact validation messages, and
+    `distance_to_loops`. Decision #4 implemented as decided: `cavalier_contours` pinned
+    `=0.9.0`; ATTRIBUTION.md gains a "Third-party dependencies" section with the row; the
+    dev-profile debug-assertions override mirrors the root workspace's; every offset call stays
+    behind `inset`. All 26 of upstream's profile/pocket oracles in `crates/engine/tests/ops.rs`
+    ported under the same names with upstream's numbers (tolerances stated in the PR), plus the
+    simplify invariant on `two_cups()` pocket output and 5 hand-checked offset geometry tests
+    (erosion/dilation, Steiner's formula; cavalier's rounding geometry, sag explained).
+  - Checks on `ca8f396698` (targeted, empty HOME): 86 tests pass; fmt, clippy `-D warnings`,
+    `cargo xtask layers`, `cargo xtask licences --check`, wasm32 check and `cargo-deny
+    licenses bans sources` all clean. Full CI (`scripts/ci.sh`) still to run before the PR is
+    marked ready. Merges as one package per the reviewer's direction.
+  - Found along the way (recorded in the PR's "For the reviewer", for separate work packages):
+    1. `solidcore/ATTRIBUTION.md` does not record solidcore's pre-existing third-party deps
+       (`thiserror`, `serde`, `serde_json`, `spade`, `cadmpeg-ir`, `pedantic`) — decision #4's
+       "first besides `thiserror`" premise is factually off; only the cavalier row was added, as
+       asked.
+    2. `cargo deny check advisories` fails on solidcore's lockfile: `serde`/`serde_core`/
+       `serde_derive` 1.0.229 are yanked on crates.io and `main` locks the same versions —
+       pre-existing, not from this PR; `cargo update -p serde` fixes it. Neither CI job covers
+       it today (solidcore's deny job runs `licenses bans sources`; the root advisories job
+       never sees `solidcore/`).
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.2**, offset half (#4 decided: `cavalier_contours` 0.9.0, see DECISIONS.md): port `inset` (Carvepath's ~30-line wrap
-  of `cavalier_contours`' `parallel_offset`), `Side`/`side_loops`, `profile()` and `pocket()`
-  with `PocketStyle`, then the end-to-end oracle tests in `crates/engine/tests/ops.rs` (the 15
-  `profile_*`, the 6 `pocket_*`, and the pass-order and multi-shape ordering tests), ported by
-  constructing `Region`s directly and asserting the same numbers. The decision's conditions: pin
-  the version, add the solidcore licence-ledger row, pass `cargo xtask licences --check`,
-  `deny.toml`, the wasm build and `cargo xtask layers`, and keep every offset call behind
-  `inset`'s signature. Also port upstream's version of the simplify test (its `simplify_indices`
-  on `two_cups()`, which needs `pocket()`) — the P1.2 review noted the ported invariant test is
-  not upstream's.
+- **P1.2**: the offset half is committed and pushed (`ca8f396698`); the PR stays draft until the
+  reviewer reviews the offset half and full CI (`scripts/ci.sh`) has run once on the branch.
 - Then Phase 1, **P1.3** (V-carve geometry) in plan order.
 
 ## Baseline CI Failures
