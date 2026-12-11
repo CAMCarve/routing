@@ -244,7 +244,14 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   (loop starts sorted, set membership-only).
 
 ## In review
-(none)
+- **P1.6 review fixes**: CAMCarve/routing-solidcraft#9 (`wp/P1.6-review-fixes`, `fa35145f29`),
+  for `reviews/P1.6.md`. Finding 1 (Important): the coarsening loops in `ReliefSource::grid` and
+  `ImageRelief::heightmap` hung on a subnormal resolution; both now refuse it
+  (`ResolutionTooFine`), with a test each. Nits 2–5 fixed (cutter header, V-bit diameter
+  documented and tested, a test comment, upstream's tapered raster-spacing row ported); nit 6
+  needs no change. 176 tests pass; fmt, clippy, wasm and layers checked in the worktree
+  `~/projects/routing-p16fix`; `scripts/check.sh` still to run once the post-sync CI frees the
+  main checkout. Needs review and a merge by the reviewer or the owner.
 
 ## In progress
 - **Phase-end and post-sync full CI on `routing`**: running (`scripts/ci.sh` on `61475de6dc`,
