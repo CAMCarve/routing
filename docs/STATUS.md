@@ -65,7 +65,8 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 - **P1.2 Profile and pocket paths**, both halves: draft PR CAMCarve/routing-solidcraft#2
   (retitled "Toolpath maths: profile and pocket paths (P1.2)"), branch
   `wp/P1.2-profile-and-pocket-paths`, commits `1963f67da1` (the offset-independent port),
-  `354a6dcf65` (its review fixes) and `ca8f396698` (the offset half, 2026-12-11).
+  `354a6dcf65` (its review fixes), `ca8f396698` (the offset half) and `0919e041d9` (the
+  offset-half review fixes), all 2026-12-11.
   - Offset-independent half: the tab machinery (`TabShape`, `tab_slope`, `ring_length`,
     `tab_centres`, `tab_intervals`, `apply_tabs`, `apply_ramped_tabs`), `Direction`/`orient`,
     pocket clearing (`Piece`, `raster_paths`, `region_loops_contain`, `stay_down`,
@@ -86,26 +87,37 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     (erosion/dilation, Steiner's formula; cavalier's rounding geometry, sag explained).
   - Checks on `ca8f396698` (targeted, empty HOME): 86 tests pass; fmt, clippy `-D warnings`,
     `cargo xtask layers`, `cargo xtask licences --check`, wasm32 check and `cargo-deny
-    licenses bans sources` all clean. Full CI (`scripts/ci.sh`) still to run before the PR is
-    marked ready. Merges as one package per the reviewer's direction.
-  - Found along the way (recorded in the PR's "For the reviewer", for separate work packages):
-    1. `solidcore/ATTRIBUTION.md` does not record solidcore's pre-existing third-party deps
-       (`thiserror`, `serde`, `serde_json`, `spade`, `cadmpeg-ir`, `pedantic`) — decision #4's
-       "first besides `thiserror`" premise is factually off; only the cavalier row was added, as
-       asked.
-    2. `cargo deny check advisories` fails on solidcore's lockfile: `serde`/`serde_core`/
-       `serde_derive` 1.0.229 are yanked on crates.io and `main` locks the same versions —
-       pre-existing, not from this PR; `cargo update -p serde` fixes it. Neither CI job covers
-       it today (solidcore's deny job runs `licenses bans sources`; the root advisories job
-       never sees `solidcore/`).
+    licenses bans sources` all clean. Merges as one package per the reviewer's direction.
+  - Second review of the offset half (2026-12-11, `reviews/P1.2.md` second section): changes
+    requested — three hostile-input paths gave wrong G-code with no error, or panicked. All five
+    findings addressed in `0919e041d9`: a refused ramp is now an operation error
+    (`RampTooShallow` in both enums, returned at the first refusal; `stay_down` returns `Option`
+    and `pocket()` propagates); `inset` gives no loops for a non-finite `d` and both ops refuse a
+    non-finite allowance or step (the debug-assertion override not widened); `ToolSpec::validate
+    (what)` runs first in both ops with upstream's messages (the 0.05–0.95 fraction stays with
+    the feature crate's tool, P2.1); solidcore's MSRV raised to 1.88 (cavalier 0.9.0 requires
+    it); the PR description's two nits fixed. 93 tests pass (86 + 7 new, the review's probe
+    numbers as tests); fmt and clippy clean; reviewer replied on the PR with the mapping.
 
 ## In progress
-(none)
+- **P1.2**: review fixes committed and pushed (`0919e041d9`); full CI (`scripts/ci.sh`) running
+  on it now. When it ends with only the Baseline CI Failures, mark the PR ready; the reviewer or
+  the owner merges.
+
+## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
+- **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
+  pre-existing third-party dependencies (`thiserror`, `serde`, `serde_json`, `spade`
+  (solidcore-meshfit), `cadmpeg-ir` (solidcore-cadir), `pedantic` (dev lint)). Decision #4's
+  premise ("the workspace's first third-party dep besides `thiserror`") is factually off; the
+  cavalier row was recorded as asked (P1.2). One hygiene pass to record the rest.
+- **solidcore lockfile advisories**: `cargo deny check advisories` fails on solidcore's lockfile:
+  `serde`, `serde_core` and `serde_derive` 1.0.229 are yanked on crates.io, and `main` locks the
+  same versions (pre-existing, not from P1.2). `cargo update -p serde` fixes it. Neither CI job
+  covers it today: solidcore's deny job runs `licenses bans sources`, and the root workspace's
+  advisories job never sees `solidcore/`.
 
 ## Next
-- **P1.2**: the offset half is committed and pushed (`ca8f396698`); the PR stays draft until the
-  reviewer reviews the offset half and full CI (`scripts/ci.sh`) has run once on the branch.
-- Then Phase 1, **P1.3** (V-carve geometry) in plan order.
+- **P1.3** (V-carve geometry) in plan order, once P1.2 merges.
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -147,6 +159,10 @@ re-checked on `routing` after the next upstream sync:
 - P1.1: changes requested 2026-12-10 (`reviews/P1.1.md`): bound the ramps and `flatten`,
   `chain_loop` refuses a lone open curve, plus minor items. All five addressed in six commits;
   merged 2026-12-10 as CAMCarve/routing-solidcraft#1 (`f0a67c4f87`).
+- P1.2, first half: approved 2026-12-11 (`reviews/P1.2.md`) with two small fixes and one
+  optional — all addressed in `354a6dcf65`. Offset half: changes requested the same day
+  (`reviews/P1.2.md` second section) — findings 1–5 addressed in `0919e041d9`, awaiting the
+  reviewer's re-review and one full CI run.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
