@@ -71,5 +71,14 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   Known risk: SolidCraft's maintainers may refuse a new dependency in solidcore. If they do,
   the offset is replaced behind `inset`'s signature, so keep every call going through `inset`.
 
+- **2026-12-11, owner: #5, the triangulation for the medial axis (P1.3).** Option 1: `spade`
+  2.15 (MIT OR Apache-2.0) becomes a dependency of `solidcore-toolpath`, declared exactly as
+  `solidcore-kernel`, `solidcore-meshfit` and `solidcore-tess` declare it
+  (`default-features = false, features = ["std"]`). It is Carvepath's triangulation, so the
+  medial axis and the ported oracle tests keep upstream's numbers. It is not a new crate for the
+  workspace: no lockfile or `THIRD-PARTY-LICENSES.txt` addition, no MSRV impact, wasm-clean
+  there. The port must keep every triangulation call behind `medial_axis`'s signature, as
+  decision #4 did for the offset.
+
 ## Open
 (none)
