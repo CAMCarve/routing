@@ -116,9 +116,10 @@ none touch the files above); the next sync picks them up.
     rule changed) failed only Baseline CI Failures or upstream-known tests.
 
 ## In review
-- **P1.3 V-carve geometry**: draft PR CAMCarve/routing-solidcraft#3 (opened 2026-12-11), branch
-  `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port) and `69e70148cd` (guard tests),
-  developed in the worktree `/Users/mark/projects/routing-p13/solidcraft`. `solidcore-toolpath`
+- **P1.3 V-carve geometry**: PR CAMCarve/routing-solidcraft#3 (opened 2026-12-11, marked ready
+  after the review fixes), branch `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port),
+  `69e70148cd` (guard tests) and `b11b31222d` (the review's fixes), developed in the worktree
+  `/Users/mark/projects/routing-p13/solidcraft`. `solidcore-toolpath`
   gains: `medial.rs` (the medial axis on spade's constrained Delaunay triangulation — decision
   #5, routing#5 — spur pruning, chaining, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec`
   with upstream's validate, `vcarve_regions`: depth from width and angle, flat clearing on the
@@ -127,9 +128,12 @@ none touch the files above); the next sync picks them up.
   and mirrored male plug with the start-depth z-shift), and `SketchProfile`/`inked_regions` in
   `region.rs` (the sketch-level nesting deferred from P1.1). All 16 V-carve/chamfer/inlay/prism
   oracles ported under upstream's names and numbers (the two G-code-shape tests wait for P2.3),
-  plus 6 guard tests for the refusals Carvepath never tested — 115 crate tests, all passing.
-  `scripts/check.sh` exit 0 on `69e70148cd` (fmt, workspace clippy, nextest, wasm, layers,
-  licences). Awaiting review; not merged.
+  plus 10 guard tests for the refusals Carvepath never tested — 119 crate tests, all passing.
+  `scripts/check.sh` exit 0 on `69e70148cd` and on `b11b31222d` (fmt, workspace clippy, nextest,
+  wasm, layers, licences). Reviewed 2026-12-11 (`reviews/P1.3.md`): changes requested — four
+  unchecked parameters made the tool cut into the part or cut nothing silently; findings 1–4 and
+  the section 5 inlay edge cases addressed in `b11b31222d` (see Reviews). Awaiting re-review; not
+  merged.
 
 ## In progress
 - **Upstream sync 2026-12-11, full CI rerun after one upstream-code fix.** The first post-sync run
@@ -158,8 +162,11 @@ none touch the files above); the next sync picks them up.
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.4** (Drilling, fluting, engraving, thread milling) in plan order, once the P1.3 review
+- **P1.4** (Drilling, fluting, engraving, thread milling) in plan order, once the P1.3 re-review
   lands. The P1.3 worktree (`/Users/mark/projects/routing-p13/`) stays for review fixes.
+- **P2.1 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
+  `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
+  `pass_depths` has the same exposure, accepted in P1.1/P1.2).
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -251,6 +258,13 @@ machine with the upstream clone; re-check at the next sync.
   finite). Full CI ran on `0919e041d9` as asked: 19 failures, all baseline or upstream-known.
   Merged 2026-12-11 as CAMCarve/routing-solidcraft#2 (`a7bba721e2`), after `scripts/check.sh`
   exit 0 on `60f75a5ba7`.
+- P1.3: changes requested 2026-12-11 (`reviews/P1.3.md`) — four unchecked parameters made the
+  tool cut into the part (chamfer/prism `step`, negative V-bit tip diameter) or cut nothing
+  silently (infinite chamfer width, non-finite `simplify_tol`), plus non-blocking inlay edge
+  cases. All addressed in `b11b31222d`: findings 1–4 each refused with a test pinning the
+  message; the section 5 inlay cases fixed too (empty selection, non-finite depths and margin,
+  `inlay_plug_shift`/`inlay_male_regions` of no shapes); the tiny-positive-step exposure recorded
+  for P2.1 per the review (no code change). Awaiting re-review.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
@@ -276,15 +290,35 @@ machine with the upstream clone; re-check at the next sync.
   - `simplify` (`lib.rs`) indexes its points and keep flags directly (`pts[a]`, `keep[0]`). The
     walk never reaches outside them; ported through `.get()` anyway (guard, not a behaviour
     change).
-- Carvepath engine, while porting P1.3 (2026-12-11, `crates/engine/src/ops.rs` and `lib.rs`):
+- Carvepath engine, while porting P1.3 (2026-12-11, `crates/engine/src/ops.rs` and `lib.rs`);
+  the first three were found while porting, findings 4–8 by the P1.3 review (`reviews/P1.3.md`):
   - A V-bit with an infinite tip diameter passes `Tool::validate` and reaches the chamfer's
     offset with `off` infinite: the offset gives nothing (the same class of failure as the P1.2
     non-finite-allowance finding — cavalier's debug assertions panic on it in a dev build, a
-    release one gives nothing). Ported: refused, with the crate's message; a negative tip stays
-    accepted, as upstream's was (parity).
+    release one gives nothing). A negative tip diameter is also accepted, and puts the tool
+    centre inside the part (the final pass's offset goes negative). Ported: both refused — one
+    check for negative, NaN and infinite (the port first kept the negative for parity; the
+    review's finding 2 showed the gouge).
   - A prism height that is infinite or NaN passes the `height < 0` check: an infinity reaches the
     chamfer's offset as above, and a NaN falls through `!(h > 0.0)` and silently skips the region
     (no error, no passes). Ported: both refused, with the crate's message.
   - `lib.rs::validate`'s bit-angle range is half-open: `(1.0..179.0).contains(...)` refuses 179
     itself, though the message says "between 1 and 179". Kept as upstream behaviour (quirk noted,
     parity first; pinned in `vcarve_spec_refuses_bad_parameters_with_upstreams_messages`).
+  - `ops.rs::chamfer` and `prism` take the offset step unchecked: 0, negative, NaN or infinity
+    turns each offset arc into a single chord, so the tool centre runs inside the round it should
+    follow at a convex corner (the review's probe: 0.3536 mm from a 10 mm square's corner instead
+    of the 0.5 mm tip radius, cutting 0.146 mm into the wall at full depth). Ported: refused,
+    `ChamferError::StepNotPositive`, in `profile`/`pocket`'s form.
+  - `lib.rs::validate` never checks `simplify_tol`: a non-finite or negative tolerance leaves
+    `simplify` keeping only each pass's endpoints, so a curved centre line becomes one straight
+    cut across whatever lies between its ends (the review's probe: across a letter's counter, up
+    to 1.72 mm deep). Ported: refused, `VCarveError::SimplifyTolInvalid`, the crate's message.
+  - An infinite chamfer `width` passes `width > tip/2` and gives `Ok` with no passes, saying
+    nothing (`pass_depths` gives nothing for an infinite depth). Ported: refused,
+    `ChamferError::WidthNotFinite`.
+  - `inlay`'s edge cases surface as the wrong error: with no regions it triangulates a margin box
+    around nothing (the bbox is inverted) and refuses with `Triangulation(TooLarge)`; an infinite
+    margin or male depth names the wrong field or overflows; `inlay_plug_shift` of no shapes is
+    -∞. Ported: an empty selection gives two empty results, non-finite depths and margin are
+    refused in `DepthsInvalid`, and the shift and male regions of no shapes are 0 and none.
