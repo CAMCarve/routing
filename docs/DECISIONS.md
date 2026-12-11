@@ -40,5 +40,16 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
     screenshots in P5.1.
 
 
+- **2026-12-10, owner: #1, how `solidcore-toolpath` is registered (D1).** Provisionally an
+  open-maths crate: a `[layers]` entry in `solidcore/layers.toml` just above `cad-geom` (not behind
+  the facade), and an entry in SolidCraft's `NEUTRAL_CRATES` (`xtask/src/layers.rs`). For
+  SolidCraft's maintainers to confirm after the go-ahead; they may prefer the planned
+  `solidcore-geom`, so keep the API small and the move mechanical.
+- **2026-12-10, owner: #2, body sampling for 3D toolpaths (P1.6).** Exact kernel queries if the
+  kernel has, or can cheaply get, a batched exact ray/height query: P1.6's first step finds out
+  and reports. Otherwise sample the display mesh behind one sampling trait, so exact queries can
+  replace it later, with the mesh use in a single place a `mesh-decisions` entry names. No mesh
+  sampling before that report.
+
 ## Open
 (none)
