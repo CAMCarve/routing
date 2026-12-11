@@ -262,9 +262,6 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   will bring them.
 
 ## In review
-(none)
-
-## In progress
 - **P2.1 Models** (started 2026-12-11): `crates/feature-routing` written on branch
   `wp/P2.1-models` from `4c4e15e056` — `setup.rs` (JobSetup/MachineSetup/Setup, both `Side`
   enums), `tool.rs` (Tool + validate, laser branch in, setup/params parked per D4), `ops.rs`
@@ -276,6 +273,10 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR
   CAMCarve/routing-solidcraft#10 open against `routing`; `scripts/check.sh` on `edc841a1e9`:
   CHECK EXIT: 0 (in 1 min). Full CI running (required once for the first app-workspace change).
+  Reviewed 2026-12-11 on `edc841a1e9`: changes requested (`reviews/P2.1.md`).
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -499,6 +500,16 @@ machine with the upstream clone; re-check at the next sync.
   instruction: approved as it stands — `estimate.rs` and `cut_length` bit-exact, guards close
   real upstream faults, tests keep every upstream number. One nit recorded for P2.3 (a negative
   `F` is unguarded — upstream parity; the writer checks feeds). Review comment posted on #8.
+
+- P2.1: changes requested 2026-12-11 on `edc841a1e9` (`reviews/P2.1.md`). Parity with Carvepath
+  `78e6a0c` confirmed type by type; all 13 kinds round-trip through JSON. Finding 1:
+  `VCarveParams::validate` and `ImagePlace::check` accept infinite values (and any
+  `simplify_tol`) that solidcore's checks of the same values refuse — drop them for solidcore's
+  or make them agree. Finding 2: `rpm` is validated nowhere and reaches the `S` word. Nits: the
+  engraving cutter and per-material cutting data deferrals belong in the Deviations list; V-bit
+  `tip_diameter` unchecked in `Tool::validate`. Confirmed the `check_against`/`check_tools`
+  deferral to P2.3. Carry-notes: one source for the M6 fact (P2.3), duplicate ids on load
+  (P3.1), English labels through the catalogs (P4/P5).
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
