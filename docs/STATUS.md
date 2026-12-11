@@ -116,7 +116,20 @@ none touch the files above); the next sync picks them up.
     rule changed) failed only Baseline CI Failures or upstream-known tests.
 
 ## In review
-(none)
+- **P1.3 V-carve geometry**: draft PR CAMCarve/routing-solidcraft#3 (opened 2026-12-11), branch
+  `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port) and `69e70148cd` (guard tests),
+  developed in the worktree `/Users/mark/projects/routing-p13/solidcraft`. `solidcore-toolpath`
+  gains: `medial.rs` (the medial axis on spade's constrained Delaunay triangulation — decision
+  #5, routing#5 — spur pruning, chaining, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec`
+  with upstream's validate, `vcarve_regions`: depth from width and angle, flat clearing on the
+  ported `inset`/`concentric_loops`, floor-ridge passes, trimming, pass ordering, stats),
+  `chamfer.rs` (`VBitSpec`, `chamfer_depth`, `chamfer`), `prism.rs`, `inlay.rs` (female pocket
+  and mirrored male plug with the start-depth z-shift), and `SketchProfile`/`inked_regions` in
+  `region.rs` (the sketch-level nesting deferred from P1.1). All 16 V-carve/chamfer/inlay/prism
+  oracles ported under upstream's names and numbers (the two G-code-shape tests wait for P2.3),
+  plus 6 guard tests for the refusals Carvepath never tested — 115 crate tests, all passing.
+  `scripts/check.sh` exit 0 on `69e70148cd` (fmt, workspace clippy, nextest, wasm, layers,
+  licences). Awaiting review; not merged.
 
 ## In progress
 - **Upstream sync 2026-12-11, full CI rerun after one upstream-code fix.** The first post-sync run
@@ -129,22 +142,9 @@ none touch the files above); the next sync picks them up.
   (clippy's own suggested collapse; edition 2024, behaviour unchanged) — a sync adaptation, kept
   ready to go upstream as its own PR after the go-ahead. The rerun is going now; result goes here
   when it finishes. The failed run's log is kept as `solidcraft/target/ci-routing-failed-clippy.log`.
-- **P1.3 V-carve geometry**, branch `wp/P1.3-vcarve-geometry`, now from the latest `routing`
-  (`bd22f5e803`, the clippy fix above). Work happens in a separate checkout — worktree
-  `/Users/mark/projects/routing-p13/solidcraft`, with copies of this repo's `scripts/` beside it
-  (`/Users/mark/projects/routing-p13/scripts`) so `check.sh`/`ci.sh` run against it as written —
-  while the main `solidcraft/` stays on `routing` for the CI rerun. Survey done; scope: `medial.rs` (Axis, `medial_axis` on spade's constrained
-  Delaunay triangulation, `prune`, `chains`, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec` +
-  validate, `vcarve_regions`: depth from width and angle, flat clearing on the ported `inset`/
-  `concentric_loops`, floor-ridge passes, trimming, pass ordering, stats), `inked_regions` in
-  `region.rs` (the sketch-profile nesting, deferred to P1.3 by the P1.1 review), `chamfer.rs`
-  (`VBitSpec` + `chamfer_depth` + `chamfer`), `prism.rs`, `inlay.rs` (plug regions, mirror,
-  z-shift). Oracles: `tests/engine.rs` (minus the two G-code tests, P2.3), the chamfer/inlay
-  tests in `tests/ops.rs` and the prism test in `tests/ops2.rs`; the ramp tests are already ported
-  (P1.1). The OB lettering fixture (44 `Seg2`s) ports from Carvepath's `ob_sketch.json`. Not in
-  scope, noted in the PR: `vcarve_operations`' op assembly (feature crate, P2; `ramp_loop` is
-  already public), `picked_regions` (plugin id-based surface), `sketch_circles` (P1.4). Dependency:
-  spade 2.15, decision #5 (routing#5, owner 2026-12-11).
+- **P1.4 Drilling, fluting, engraving, thread milling**: the next package in plan order (peck
+  and dwell positions; fluting ramps and tapers; engrave and fill; helical thread paths;
+  `sketch_circles`, deferred from P1.3's survey). Not started; the P1.3 review comes first.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -158,7 +158,8 @@ none touch the files above); the next sync picks them up.
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.3** (V-carve geometry) in plan order: the next package.
+- **P1.4** (Drilling, fluting, engraving, thread milling) in plan order, once the P1.3 review
+  lands. The P1.3 worktree (`/Users/mark/projects/routing-p13/`) stays for review fixes.
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -275,3 +276,15 @@ machine with the upstream clone; re-check at the next sync.
   - `simplify` (`lib.rs`) indexes its points and keep flags directly (`pts[a]`, `keep[0]`). The
     walk never reaches outside them; ported through `.get()` anyway (guard, not a behaviour
     change).
+- Carvepath engine, while porting P1.3 (2026-12-11, `crates/engine/src/ops.rs` and `lib.rs`):
+  - A V-bit with an infinite tip diameter passes `Tool::validate` and reaches the chamfer's
+    offset with `off` infinite: the offset gives nothing (the same class of failure as the P1.2
+    non-finite-allowance finding — cavalier's debug assertions panic on it in a dev build, a
+    release one gives nothing). Ported: refused, with the crate's message; a negative tip stays
+    accepted, as upstream's was (parity).
+  - A prism height that is infinite or NaN passes the `height < 0` check: an infinity reaches the
+    chamfer's offset as above, and a NaN falls through `!(h > 0.0)` and silently skips the region
+    (no error, no passes). Ported: both refused, with the crate's message.
+  - `lib.rs::validate`'s bit-angle range is half-open: `(1.0..179.0).contains(...)` refuses 179
+    itself, though the message says "between 1 and 179". Kept as upstream behaviour (quirk noted,
+    parity first; pinned in `vcarve_spec_refuses_bad_parameters_with_upstreams_messages`).
