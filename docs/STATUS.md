@@ -115,11 +115,11 @@ none touch the files above); the next sync picks them up.
     and on `60f75a5ba7`; the full CI run on `0919e041d9` (the reviewer asked for it before the CI
     rule changed) failed only Baseline CI Failures or upstream-known tests.
 
-## In review
-- **P1.3 V-carve geometry**: PR CAMCarve/routing-solidcraft#3 (opened 2026-12-11, marked ready
-  after the review fixes), branch `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port),
-  `69e70148cd` (guard tests) and `b11b31222d` (the review's fixes), developed in the worktree
-  `/Users/mark/projects/routing-p13/solidcraft`. `solidcore-toolpath`
+- **P1.3 V-carve geometry**: **merged 2026-12-11** as
+  CAMCarve/routing-solidcraft#3 (`4f037851a4`, a merge commit pinned to the reviewed head with
+  `--match-head-commit`), branch `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port),
+  `69e70148cd` (guard tests) and `b11b31222d` (the review's fixes), developed in a worktree
+  (`/Users/mark/projects/routing-p13/solidcraft`, removed after the merge). `solidcore-toolpath`
   gains: `medial.rs` (the medial axis on spade's constrained Delaunay triangulation — decision
   #5, routing#5 — spur pruning, chaining, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec`
   with upstream's validate, `vcarve_regions`: depth from width and angle, flat clearing on the
@@ -129,11 +129,20 @@ none touch the files above); the next sync picks them up.
   `region.rs` (the sketch-level nesting deferred from P1.1). All 16 V-carve/chamfer/inlay/prism
   oracles ported under upstream's names and numbers (the two G-code-shape tests wait for P2.3),
   plus 10 guard tests for the refusals Carvepath never tested — 119 crate tests, all passing.
-  `scripts/check.sh` exit 0 on `69e70148cd` and on `b11b31222d` (fmt, workspace clippy, nextest,
-  wasm, layers, licences). Reviewed 2026-12-11 (`reviews/P1.3.md`): changes requested — four
-  unchecked parameters made the tool cut into the part or cut nothing silently; findings 1–4 and
-  the section 5 inlay edge cases addressed in `b11b31222d` (see Reviews). Awaiting re-review; not
-  merged.
+  - Reviewed twice the same day (`reviews/P1.3.md`): changes requested — four unchecked
+    parameters made the tool cut into the part (chamfer/prism `step`, negative V-bit tip
+    diameter) or cut nothing silently (infinite chamfer width, non-finite `simplify_tol`);
+    findings 1–4 and the section 5 inlay edge cases addressed in `b11b31222d` with the
+    reviewer's tests. Re-review: approved. One nit, no change needed — the `simplify_tol`
+    comment says a negative tolerance keeps only the endpoints; it keeps every point (`worst >
+    tol` is always true), while the non-finite ones keep only the endpoints. Fold the wording
+    fix into P1.4, which touches `vcarve.rs` anyway.
+  - Gates: `scripts/check.sh` exit 0 on `69e70148cd` and `b11b31222d` (fmt, workspace clippy,
+    nextest, wasm, layers, licences); the reviewer re-ran fmt, clippy, nextest (119/119) and the
+    wasm check independently, all passing. Solidcore-only: no full CI needed (AGENTS.md §5).
+
+## In review
+(none)
 
 ## In progress
 - **Upstream sync 2026-12-11, full CI rerun after one upstream-code fix.** The first post-sync run
@@ -148,7 +157,9 @@ none touch the files above); the next sync picks them up.
   when it finishes. The failed run's log is kept as `solidcraft/target/ci-routing-failed-clippy.log`.
 - **P1.4 Drilling, fluting, engraving, thread milling**: the next package in plan order (peck
   and dwell positions; fluting ramps and tapers; engrave and fill; helical thread paths;
-  `sketch_circles`, deferred from P1.3's survey). Not started; the P1.3 review comes first.
+  `sketch_circles`, deferred from P1.3's survey), plus the P1.3 review's nit: the `simplify_tol`
+  comment's wording (a negative tolerance keeps every point, not only the endpoints). Not started;
+  P1.3 is merged.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -162,8 +173,8 @@ none touch the files above); the next sync picks them up.
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.4** (Drilling, fluting, engraving, thread milling) in plan order, once the P1.3 re-review
-  lands. The P1.3 worktree (`/Users/mark/projects/routing-p13/`) stays for review fixes.
+- **P1.4** (Drilling, fluting, engraving, thread milling) in plan order — the next package; P1.3
+  is merged.
 - **P2.1 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
   `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
   `pass_depths` has the same exposure, accepted in P1.1/P1.2).
@@ -264,7 +275,9 @@ machine with the upstream clone; re-check at the next sync.
   cases. All addressed in `b11b31222d`: findings 1–4 each refused with a test pinning the
   message; the section 5 inlay cases fixed too (empty selection, non-finite depths and margin,
   `inlay_plug_shift`/`inlay_male_regions` of no shapes); the tiny-positive-step exposure recorded
-  for P2.1 per the review (no code change). Awaiting re-review.
+  for P2.1 per the review (no code change). Re-review the same day: approved and merged as
+  `4f037851a4` (merge pinned to the reviewed head). One nit, no change needed — the
+  `simplify_tol` comment's wording (folded into P1.4).
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
