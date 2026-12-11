@@ -164,8 +164,28 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   `Vec<Pass>`; the reviewer approved with no findings (`reviews/P1.4.md` first section) and ran
   fmt, clippy and nextest (121/121) independently.
 
+- **P1.4b (the four operations)**: merged 2026-12-11 as CAMCarve/routing-solidcraft#5
+  (`7cffebb6da`, the merge pinned to the reviewed head `e99df7d3fa`). `drill` (peck cycles with
+  their rapids, `Toolpath.dwell_s` landing as P1.4a's doc commit said it would),
+  `quick_engrave` (+ `Fill`, `cut_width`, the V-bit as `Option<VBitSpec>`), `flute`
+  (+ `FluteRamp`), `thread_mill`, `sketch_circles` (the flat `Seg2` seam),
+  `ToolSpec::max_cut_depth` (chamfer.rs, beside `VBitSpec`); the P1.3 review's nit folds in
+  ahead of it as `7b8faccac2`. Eight oracle tests port under upstream's names and numbers (one
+  adapted: the dwell test's G4 line is P2.3's; `thread_gcode_rises_one_pitch_per_turn` waits for
+  P2.3), plus the seam, `max_cut_depth` and guard tests: 137 tests, all passing. Review round 1
+  (`reviews/P1.4.md`) addressed in four commits — the infinite values that reached the moves
+  (`d5aae2f473`), the engrave's step (`ace3be919a`), the engrave's V-bit tip (`c52f356c25`), the
+  helix cap refusing instead of coarsening (`e99df7d3fa`, the review's preferred option). Gate:
+  `scripts/check.sh` exit 0 on `e99df7d3fa` (the PR body records the log line; the worktree and
+  its log are removed). Note for future `gh` use in these checkouts: the local config lists
+  `remote.upstream` before `remote.origin`, and gh's repo detection picks the first GitHub remote
+  it finds — every `gh` call here needs an explicit `--repo CAMCarve/routing-solidcraft` (two
+  `gh pr create` attempts without it aimed at tangency-labs and failed on the missing refs;
+  nothing was written there). And `gh api --raw-field` does not expand `@file`: it posted the
+  literal text as a comment body once (restored since); use `--input` with a JSON body.
+
 ## In review
-- **P1.4b (the four operations)**: CAMCarve/routing-solidcraft#5 (`wp/P1.4b-drill-engrave-flute-thread`, head `e99df7d3fa`, base `routing`, marked ready 2026-12-11): `drill` (peck cycles with their rapids, `Toolpath.dwell_s` landing as P1.4a's doc commit said it would), `quick_engrave` (+ `Fill`, `cut_width`, the V-bit as `Option<VBitSpec>`), `flute` (+ `FluteRamp`), `thread_mill`, `sketch_circles` (the flat `Seg2` seam), `ToolSpec::max_cut_depth` (chamfer.rs, beside `VBitSpec`); the P1.3 review's nit folds in ahead of it as `7b8faccac2`. Eight oracle tests port under upstream's names and numbers (one adapted: the dwell test's G4 line is P2.3's; `thread_gcode_rises_one_pitch_per_turn` waits for P2.3), plus the seam, `max_cut_depth` and guard tests: 137 tests, all passing. Review round 1 (`reviews/P1.4.md`) addressed in four commits — the infinite values that reached the moves (`d5aae2f473`), the engrave's step (`ace3be919a`), the engrave's V-bit tip (`c52f356c25`), the helix cap refusing instead of coarsening (`e99df7d3fa`, the review's preferred option). Gate: `scripts/check.sh` exit 0 on `e99df7d3fa` (`solidcraft/target/check-wp-P1.4b-drill-engrave-flute-thread.log`). Note for future `gh` use in these checkouts: the local config lists `remote.upstream` before `remote.origin`, and gh's repo detection picks the first GitHub remote it finds — every `gh` call here needs an explicit `--repo CAMCarve/routing-solidcraft` (two `gh pr create` attempts without it aimed at tangency-labs and failed on the missing refs; nothing was written there).
+(none)
 
 ## In progress
 (none)
@@ -308,7 +328,8 @@ machine with the upstream clone; re-check at the next sync.
   Findings 1–3 fixed each with its test rows in `d5aae2f473`, `ace3be919a`, `c52f356c25`; finding
   4 took the review's preferred option, refusing past the cap (`e99df7d3fa`). The same class of
   probe on the feeds (they pass `> 0` at `+∞` but never reach a move) is recorded for P2.3's
-  writer. Marked ready 2026-12-11 after `scripts/check.sh` exit 0 on `e99df7d3fa`.
+  writer. Marked ready 2026-12-11 after `scripts/check.sh` exit 0 on `e99df7d3fa`; re-review
+  approved and merged the same day as `7cffebb6da` (merge pinned to the reviewed head).
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
