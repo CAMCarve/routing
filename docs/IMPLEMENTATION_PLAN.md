@@ -388,7 +388,7 @@ small-window screenshots in each PR, no work on the window thread.
   regenerate, read results. No `plugin.run`, no hashes, no folders.
 - **P9.2** `docs/ADDON_MIGRATION.md` in this repo: how `carvepath-addon` becomes a thin wrapper of
   `routing.*` (version 1.0, a new release of that crate, done later by the owner's decision), and
-  what Easy MDF Door and Easy Euro Hinge change. **Don't change those repositories.**
+  what CAMCarve Cabinet Door and CAMCarve Euro Hinge change. **Don't change those repositories.**
 
 ### Phase 10: migration, parity and readiness
 

@@ -44,7 +44,7 @@ release any of them**, and never run their packaging scripts:
 |---|---|
 | `~/projects/carvepath` | Carvepath plugin, its engine and exporter, the laser sender (CAMCarve/Carvepath) |
 | `~/projects/carvepath-addon` | The crate add-ons use to drive Carvepath (CAMCarve/carvepath-addon) |
-| `~/projects/easymdfdoor`, `~/projects/easyhinge` | Add-on plugins (Easy MDF Door Maker, Easy Euro Hinge Maker) |
+| `~/projects/easymdfdoor`, `~/projects/easyhinge` | Add-on plugins CAMCarve Cabinet Door and CAMCarve Euro Hinge (ids `easy-mdf-door`, `easy-euro-hinge`), altered versions of JimAndi Gadgets' Easy MDF Door Maker and Easy Euro Hinge Maker |
 | `~/projects/tooldb` | Standalone tool-database manager (CAMCarve/tooldb) |
 | `~/projects/solidcraft-fork` | The owner's personal SolidCraft fork and dev build |
 | `~/projects/vcarve-plugin` | Old working folder with test files and the plugin's granted folders |
