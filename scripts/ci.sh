@@ -20,7 +20,11 @@ export PATH="$CARGO_HOME/bin:$PATH"
 # Full speed (AGENTS.md section 5): no job limit, no nice.
 unset CARGO_BUILD_JOBS
 
-ci_home=$(mktemp -d "${TMPDIR:-/tmp}/routing-ci-home.XXXXXX")
+# macOS leaves a trailing slash on TMPDIR; mktemp would then return a path with a double slash
+# (`.../T//routing-ci-home.XXX`), and SolidCraft builds its cache paths two ways — one normalises,
+# one concatenates — so tests comparing the two failed on that stray slash.
+tmpbase="${TMPDIR:-/tmp}"
+ci_home=$(mktemp -d "${tmpbase%/}/routing-ci-home.XXXXXX")
 trap 'rm -rf "$ci_home"' EXIT
 # git reads the identity from each repository's own config; this keeps git from complaining.
 printf '[user]\n\tname = CAMCarve\n\temail = camcarve@users.noreply.github.com\n' >"$ci_home/.gitconfig"
