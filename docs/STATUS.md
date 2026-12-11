@@ -21,6 +21,17 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     `weld_follow::WeldStatus`. D2's substance stands (see CODE_MAP §12 and the P0.4 notes).
   - No shared background-job framework exists; the pattern is per-feature jobs (`Progress` +
     `worker::spawn` + engine-side job structs). CODE_MAP §9 names the closest analogues.
+- **P0.3 Carvepath inventory**: Completed 2026-12-10. `docs/CARVEPATH_INVENTORY.md`:
+  - Every public item of the engine's 11 files (grep-verified line numbers) tagged M/C/W/X with a
+    native home; the exporter crate's portables (§3); totals M 129, C 81, W 11, X 40.
+  - All 140 tests listed with tags and port targets — matches
+    `cargo test -p carvepath-engine -- --list` exactly (built with an external CARGO_TARGET_DIR and
+    `--locked`; the read-only tree is untouched, `git status` clean).
+  - All 21 manifest entries + the exporter's, with defaults and units (§4), against the expanded
+    manifest (`python3 tools/manifest.py`, stdout only).
+  - Notable for porting: `zip` in the exporter should be replaced by `crates/io`'s `safe_zip.rs`
+    (plan §4.2, one implementation of one job); the 15 goldens are the P2.3 gate (laser golden
+    waits for D4); `ob_sketch.json` is not portable as-is (plugin sketch JSON).
 
 ## In review
 (none)
@@ -29,9 +40,8 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 (none)
 
 ## Next
-- P0.3 Carvepath inventory (`docs/CARVEPATH_INVENTORY.md`). P0.4 Check D1–D6 against the code map
-  (the CODE_MAP P0.4 notes already cover D1–D3; D2's imprecise GeoRef citation needs a DECISIONS.md
-  note).
+- P0.4 Check D1–D6 against the code map and the inventory (the CODE_MAP P0.4 notes cover D1–D3;
+  D2's imprecise GeoRef citation needs a DECISIONS.md note). Then phase 1 (P1.1).
 
 ## Baseline CI Failures
 The following tests failed on upstream `main` during the P0.1 baseline check (2026-12-10). These are existing issues and not caused by Routing changes.
