@@ -119,8 +119,19 @@ the rule for post-sync runs.
 ## In progress
 - **Upstream sync 2026-12-11, full CI running** on `routing` (`3222bebba2`): post-sync full CI per
   the rule; result goes below and in the PR-independent record when it finishes.
-- **P1.3 V-carve geometry**: branching from the synced `routing`; plan and Carvepath sources being
-  read before the first commit.
+- **P1.3 V-carve geometry**, branch `wp/P1.3-vcarve-geometry` from the synced `routing`
+  (`3222bebba2`). Survey done; scope: `medial.rs` (Axis, `medial_axis` on spade's constrained
+  Delaunay triangulation, `prune`, `chains`, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec` +
+  validate, `vcarve_regions`: depth from width and angle, flat clearing on the ported `inset`/
+  `concentric_loops`, floor-ridge passes, trimming, pass ordering, stats), `inked_regions` in
+  `region.rs` (the sketch-profile nesting, deferred to P1.3 by the P1.1 review), `chamfer.rs`
+  (`VBitSpec` + `chamfer_depth` + `chamfer`), `prism.rs`, `inlay.rs` (plug regions, mirror,
+  z-shift). Oracles: `tests/engine.rs` (minus the two G-code tests, P2.3), the chamfer/inlay
+  tests in `tests/ops.rs` and the prism test in `tests/ops2.rs`; the ramp tests are already ported
+  (P1.1). The OB lettering fixture (44 `Seg2`s) ports from Carvepath's `ob_sketch.json`. Not in
+  scope, noted in the PR: `vcarve_operations`' op assembly (feature crate, P2; `ramp_loop` is
+  already public), `picked_regions` (plugin id-based surface), `sketch_circles` (P1.4). Dependency:
+  spade 2.15, decision #5 (routing#5, owner 2026-12-11).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
