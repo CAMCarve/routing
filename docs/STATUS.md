@@ -200,12 +200,20 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   (`routing-p15`) and the remote branch are removed.
 
 ## In review
-(none)
+- **P1.6 Heightmaps and 3D**: CAMCarve/routing-solidcraft#7 (`wp/P1.6-heightmaps`, `41d4147a03`),
+  implemented by Claude at the owner's request (2026-12-11). Ports relief.rs, image.rs (maths),
+  `Tool::profile_height`/`stepover_base`, `model_depth`/`lower_model` and `compute_relief`'s
+  border as `Heightmap::bordered_for`; 24 new tests, 169 pass; `CHECK EXIT: 0`. Needs review by
+  the reviewer or the owner (Claude implemented it, so Claude doesn't review or merge it).
+  **Decision #2 survey result** (in the PR): the kernel has an exact batched ray query
+  (`solidcore-ops` `Body::fire_rays`) — 19 µs/ray planar, 560–680 µs/ray on curved bodies single
+  thread, 132 µs/ray on 8 threads, height error ≤ 1.7e-13, no hit/miss disagreements. So: exact
+  sampling, no mesh sampling ported; the sampler (rays over `ReliefSource::grid`) is P2/P4 work
+  above layer 3. Cost to know: a curved body at 250k samples ≈ 33 s on 8 threads, ≈ 200 s at the
+  1.5M cap.
 
 ## In progress
-- **P1.6 Heightmaps and 3D**: taken by Claude at the owner's request (2026-12-11); branch
-  `wp/P1.6-heightmaps`. First step per decision #2: the kernel's exact ray/height query survey.
-  Don't start P1.6 in parallel; P1.7 is free.
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -219,9 +227,12 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.6** (Heightmaps and 3D) in plan order — P1.5 is in review (#6); the open question it
-  carries into P1.6: how a body is sampled (exact kernel queries vs the display mesh) must be
-  decided in `docs/DECISIONS.md` before sampling a mesh.
+- **P1.7** in plan order (free).
+- **P2 (relief wiring, when scheduled)**: call `Heightmap::bordered_for` before 3D roughing and
+  finishing (v0.1.5's border fix lives there now, not inside the operations); sample bodies with
+  `Body::fire_rays` over `ReliefSource::grid` on background threads with progress and cancel
+  (≈ 200 s worst case on curved bodies); P2.3's writer feeds Photo V-carve straight to
+  `PhotoSpec::black_depth()` as upstream's did.
 - **P2.1 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
   `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
   `pass_depths` has the same exposure, accepted in P1.1/P1.2).
@@ -316,7 +327,9 @@ hits them. Whether they also fail on upstream `main` under goldens is unknown un
 machine with the upstream clone; re-check at the next sync.
 
 ## Open questions
-(none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
+- Record the decision #2 survey outcome (exact `Body::fire_rays`, no mesh sampling, timings) as a
+  note in `docs/DECISIONS.md`? Proposed in #7; the owner's call.
+- (#4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
