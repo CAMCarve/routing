@@ -249,18 +249,23 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `ImageRelief::heightmap` hung on a subnormal resolution; now `ResolutionTooFine`) and nits 2–5;
   176 tests pass. Gate: fmt, clippy `-D warnings`, tests, the wasm32 check and `cargo xtask layers`
   run by hand in a worktree (the post-sync full CI held the main checkout, so `scripts/check.sh`
-  itself did not run); the worktree and branch are removed.
+  itself did not run); the worktree and branch are removed. The reviewer's own gate pass on the merged tree and the
+  finding-by-finding verification are in `reviews/P1.6.md`'s resolution.
+
+- **Phase-end and post-sync full CI on `routing`** (2026-12-11, `scripts/ci.sh` on `61475de6dc`,
+  67 min, log `solidcraft/target/ci-routing.log`): `CI EXIT: 1` — 18 failed tests, 17 of them
+  Baseline CI Failures (items 1–4, 6–9, 15, 17–24; the timing-sensitive items 5, 10, 13, 14
+  passed this run), and one new: baseline item 25, an upstream regression that came in with the
+  second sync and that no Routing change can reach. The run certifies the phase end and the sync
+  together; #9 landed after it and is solidcore-only, so no further full CI is owed (AGENTS.md
+  §5). Upstream has since moved 22 commits ahead of the sync point (`b019c2ef17`); the next sync
+  will bring them.
 
 ## In review
 (none)
 
 ## In progress
-- **Phase-end and post-sync full CI on `routing`**: running (`scripts/ci.sh` on `61475de6dc`,
-  log `solidcraft/target/ci-routing.log`). A peer session had started a full CI at 15:44 against
-  the phase tip `7f3ca8d99f`; the end-of-Phase-1 sync merged at 15:56, mid-run, so that run
-  tested a mixed tree and certifies neither commit — its log was overwritten by the clean re-run.
-  This run covers both requirements (phase end, and after the sync). Results go under Done when
-  it finishes; failures are checked against Baseline CI Failures below.
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -274,18 +279,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P1.6 review follow-up (the one code fix Phase 1 needs)**: the sample-count coarsening loop
-  hangs on a subnormal resolution at two sites — `image.rs` `ImageRelief::heightmap` (l.317) and
-  `heightmap.rs` `ReliefSource::grid` (l.226). Fix per `reviews/P1.6.md` finding 1: a progress
-  guard (`let next = res * 1.1; if !(next > res) { refuse }`) in both loops, or a resolution
-  floor; one test per site (`5e-324` refused; `1e-6` still coarsens and succeeds). Small
-  solidcore-only PR (`wp/P1.6-review-fixes` or similar), `scripts/check.sh`, no full CI. The
-  review's nits (cutter header wording, the V-bit diameter skip note, the "1e9 lines" comment,
-  the tapered raster-spacing test row) can ride along. Until then, nothing in the app may call
-  `ImageRelief::heightmap` or `ReliefSource::grid` with an explicit resolution from user input
-  without a floor of its own — P2's wiring must remember this.
 - **Phase 2 preparation** (this pass): all prerequisites are in place —
-  - The maths is complete (P1.1–P1.7 merged); the phase-end/post-sync full CI is running (above).
+  - The maths is complete (P1.1–P1.7 merged, plus the P1.6 review fixes, #9); the
+    phase-end/post-sync full CI ran and its only new failure is baseline item 25 (Done).
   - Plan §5's architecture is unchanged by the syncs: `crates/feature-routing` (new),
     `crates/engine-routing` (new, L4), `crates/engine/src/schema/routing.rs`,
     `crates/doc/src/routing.rs` + one `format/pending/` file per change, `crates/io/src/gcode.rs`
@@ -306,7 +302,10 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 - **P2.3 (when scheduled)**: port `estimate_ops` (setup.rs l.730), which writes a program with
   the job's post and calls `estimate`; the writer's `Syntax` holds a `DwellWord`. The app shows
   durations through its message catalog, not `duration_text`'s English.
-- **P2 (relief wiring, when scheduled)**: call `Heightmap::bordered_for` before 3D roughing and
+- **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
+  their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
+  (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
+  `Heightmap::bordered_for` before 3D roughing and
   finishing (v0.1.5's border fix lives there now, not inside the operations); sample bodies with
   `Body::fire_rays` over `ReliefSource::grid` on background threads with progress and cancel
   (≈ 200 s worst case on curved bodies); P2.3's writer feeds Photo V-carve straight to
@@ -382,6 +381,21 @@ Came in with the 2026-12-11 sync; fails on upstream `main` too, and is not in
     (`a61172bd01`, the tip that day): the same failure standalone, same numbers. Nothing a
     Routing change could reach: the app workspace does not build `solidcore-toolpath`.
 
+25. `cmd::component_link::relink_tests::unchanged_link_reports_a_host_record_refused_on_reopen`
+    (solidcraft-engine) — "assertion `left == right` failed: only the host's own box survives;
+    left: 2, right: 1" (`component_relink_tests.rs:2756`). Came in with the second sync: the test
+    and the behaviour it checks arrive with upstream `7f2af92945` ("FreeCAD import: keep solids
+    with far-held lines through a linked save", 2026-12-11), which post-dates the first sync.
+    Verified 2026-12-11 on the phase-end CI commit `61475de6dc`: reproduces deterministically
+    standalone in 0.13 s with a private HOME (not load-sensitive); the engine code there is
+    byte-identical to upstream `18a8fad0a7` for everything but a cosmetic clippy let-chain
+    refactor in `plugin/github_http.rs` (unrelated module, routing's own sync adaptation
+    `bd22f5e803`); none of the 22 upstream commits after the sync touch the component-link
+    files, so upstream `main` (`b019c2ef17` that day) presumably still fails it. Not in
+    `tests/KNOWN_FAILING_TESTS`; the CI runner itself flags it "REGRESSION, failed and not on
+    the known-failing list". Nothing a Routing change could reach: the app workspace does not
+    build `solidcore-toolpath`.
+
 A separate set fails in the solidcore suite when `cargo xtask fast` runs it under
 `--cargo-profile goldens` (first seen 2026-12-11, the P1.2 check run; 11 failures, none reachable
 from any Routing change — nothing outside the crate depends on `solidcore-toolpath`):
@@ -455,9 +469,17 @@ machine with the upstream clone; re-check at the next sync.
   instruction: approved for valid inputs — bit-exact parity with Carvepath `78e6a0c`, decision
   #2 honoured, guards sound, determinism checked — with one Important follow-up: the
   sample-count coarsening loop (`image.rs`, `heightmap.rs`) hangs on a subnormal resolution
-  (`res *= 1.1` is a fixed point there); fix is a progress guard in both loops, one test each,
-  under Next. Four nits documented (cutter header wording, the V-bit diameter skip, a "1e9
+  (`res *= 1.1` is a fixed point there); fix is a progress guard in both loops, one test each —
+  merged the same day as #9, reviewed below. Four nits documented (cutter header wording, the V-bit diameter skip, a "1e9
   lines" comment, the unported tapered raster-spacing test row). Review comment posted on #7.
+- P1.6 review fixes (#9): reviewed 2026-12-11 (`reviews/P1.6.md` resolution) — the diff
+  addresses finding 1 and nits 2–5 exactly as prescribed: a progress guard at both coarsening
+  sites (`ResolutionTooFine`; every input the loop used to terminate on keeps identical steps),
+  tests at both ends of the subnormal fixed-point region with `1e-6` still coarsening, the
+  header/comment nits closed, and the tapered raster-spacing test fully ported. No changes
+  requested. Merged as `4c4e15e056` with the owner's authorisation (merge tree identical to the
+  reviewed head); the reviewer re-ran the solidcore gates on the merged tree — fmt, clippy,
+  176/176 tests, wasm, layers all clean (`target/review-P1.6-fixes-gates.log`).
 - P1.7: post-hoc review 2026-12-11 (`reviews/P1.7.md`), merged without one at the owner's
   instruction: approved as it stands — `estimate.rs` and `cut_length` bit-exact, guards close
   real upstream faults, tests keep every upstream number. One nit recorded for P2.3 (a negative
