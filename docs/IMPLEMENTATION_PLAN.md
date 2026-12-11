@@ -291,7 +291,10 @@ checks, beyond `cargo xtask ci` passing.
 
 - **P1.1 Crate and 2D primitives.** `solidcore-toolpath` (or D1's home): loops and polylines in
   `cad-values` types, offsetting via the existing offset implementation, tolerances; ramps on open
-  and closed loops; pass depths. Port Carvepath's tests for these.
+  and closed loops; pass depths. Port Carvepath's tests for these. The crate is registered on both
+  sides of the seam: a layer in `solidcore/layers.toml` (solidcore's own check), and a place in
+  `NEUTRAL_CRATES` or the public-crates list in `xtask/` (SolidCraft's), consistent with the
+  open-maths layer in `solidcore/docs/layers.md`.
 - **P1.2 Profile and pocket paths.** Inside, outside, on; climb and conventional; final pass;
   tabs (count or spacing, flat or ramped, avoiding corners and curves); pocket clearing (offset and
   raster), staying down between rows, islands.
@@ -301,10 +304,11 @@ checks, beyond `cargo xtask ci` passing.
   and tapers; engrave and fill; helical thread paths.
 - **P1.5 Arc fitting and simplification.** `fit_arc` (G2/G3 direction from the turning sense, not
   three points; Carvepath v0.1.4's fix), helical arcs, simplification, direction ticks.
-- **P1.6 Heightmaps and 3D.** Heightmap from a body (through the kernel's mesh or exact queries:
-  mesh is allowed for this, it is display-like sampling only if D1 agrees; else ask) and from an
-  image; roughing levels; finishing rasters; border past the body (v0.1.5's fix); photo V-carve
-  line depths.
+- **P1.6 Heightmaps and 3D.** Heightmap from a body and from an image; roughing levels;
+  finishing rasters; border past the body (v0.1.5's fix); photo V-carve line depths. How a body is
+  sampled (exact kernel queries, or the display mesh) is an open question: SolidCraft's rule is
+  exact geometry for depths and meshes only for display, export and previews
+  (`cargo xtask mesh-decisions`). Don't sample a mesh until it is decided in `docs/DECISIONS.md`.
 - **P1.7 Time estimates.** Integration of feeds, arcs, rapids and dwells over a program.
 
 Accept for every P1 package: no SolidCraft dependency (`cargo xtask layers`); Carvepath's tests
