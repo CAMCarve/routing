@@ -90,21 +90,38 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     licenses bans sources` all clean. Merges as one package per the reviewer's direction.
   - Second review of the offset half (2026-12-11, `reviews/P1.2.md` second section): changes
     requested — three hostile-input paths gave wrong G-code with no error, or panicked. All five
-    findings addressed in `0919e041d9`: a refused ramp is now an operation error
-    (`RampTooShallow` in both enums, returned at the first refusal; `stay_down` returns `Option`
-    and `pocket()` propagates); `inset` gives no loops for a non-finite `d` and both ops refuse a
-    non-finite allowance or step (the debug-assertion override not widened); `ToolSpec::validate
-    (what)` runs first in both ops with upstream's messages (the 0.05–0.95 fraction stays with
-    the feature crate's tool, P2.1); solidcore's MSRV raised to 1.88 (cavalier 0.9.0 requires
-    it); the PR description's two nits fixed. 93 tests pass (86 + 7 new, the review's probe
-    numbers as tests); fmt and clippy clean; reviewer replied on the PR with the mapping.
+    findings addressed: `0919e041d9` (a refused ramp is now an operation error —
+    `RampTooShallow` in both enums, returned at the first refusal; `stay_down` returns `Option`
+    and `pocket()` propagates; `inset` gives no loops for a non-finite `d` and both ops refuse a
+    non-finite allowance or step, the debug-assertion override not widened; `ToolSpec::validate
+    (what)` runs first in both ops with upstream's messages, the 0.05–0.95 fraction staying with
+    the feature crate's tool, P2.1; the PR description's two nits), `5e3d74e638` (finding 4 as
+    corrected by the reviewer: the workspace stays at 1.85 — at 1.88 clippy's `msrv` lints fail
+    existing `solidcore-nurbs` code — and `solidcore-toolpath` alone declares `rust-version =
+    "1.88"`, as nine solidcore crates already do), `e671bf20a0` (found while checking: the
+    goldens profile now carries the dev profile's cavalier override — this crate's unit tests are
+    the first goldens-profile units that depend on cavalier, and a dense pocket's offset trips one
+    of its self-checks on valid geometry; 93/93 under both profiles). 93 tests pass (86 + 7 new,
+    the review's probe numbers as tests); fmt and clippy clean; reviewer replied on the PR with
+    the mapping.
 
 ## In progress
-- **P1.2**: review fixes committed and pushed (`0919e041d9`); full CI (`scripts/ci.sh`) running
-  on it now (started before the CI rule changed, 2026-12-11; let it finish). When it ends with
-  only the Baseline CI Failures, mark the PR ready; the reviewer or the owner merges. From now on,
-  P1 packages use `scripts/check.sh` only (AGENTS.md section 5): no full CI per package or per
-  review fix, one full CI at the end of Phase 1.
+- **P1.2**: review fixes committed and pushed (`0919e041d9`, `5e3d74e638`, `e671bf20a0`). Full CI
+  (`scripts/ci.sh`, started under the reviewer's direction, before the CI rule changed) finished
+  2026-12-11, 45 min: 19 test failures — all Baseline CI Failures (items above, now including the
+  five upstream-listed kernel tests 19–23) or upstream-known; baseline items 5, 10, 13 and 14
+  passed that run (load/timing variance). Nothing the change could reach: the app workspace does
+  not build `solidcore-toolpath`. The first `scripts/check.sh` run (old script: `xtask fast`)
+  failed on two fixable items — the workspace MSRV bump breaking clippy (fixed `5e3d74e638`, the
+  reviewer's correction) and the goldens-profile cavalier assert (fixed `e671bf20a0`) — and on 11
+  pre-existing solidcore-suite failures (see "Baseline CI Failures"; this machine has no
+  `solidcore/upstream/` clone, so several need missing TestFiles; the rest are kernel refusals in
+  untouched crates). Under the CI rule of 2026-12-11 (`0e2794a`, `9cc8455`) a solidcore-only PR is
+  gated by the new `scripts/check.sh` (affected crates only, about a minute), which is running on
+  `e671bf20a0` now. When it passes, mark the PR ready and attach its `CHECK EXIT:` line (and the
+  full CI result above, which the reviewer asked for); the reviewer or the owner merges. From now
+  on, P1 packages use `scripts/check.sh` only: no full CI per package or per review fix, one full
+  CI at the end of Phase 1.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -123,8 +140,10 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
-only these. Run CI with `scripts/ci.sh` (AGENTS.md section 5): without its private home folder,
-about 40 more plugin, icon and toolbar tests fail on the owner's installed plugins.
+only these (or tests listed in SolidCraft's own `solidcraft/tests/KNOWN_FAILING_TESTS`, which CI
+counts as expected). Run CI with `scripts/ci.sh` and `scripts/check.sh` (AGENTS.md section 5):
+without their private home folder, about 40 more plugin, icon and toolbar tests fail on the
+owner's installed plugins.
 
 Failed on upstream `main` during the P0.1 baseline check (2026-12-10):
 
@@ -152,6 +171,43 @@ re-checked on `routing` after the next upstream sync:
 17. `unit::hole_face_tests::countersunk_hole_on_plane_tangent_to_cylinder_with_flip_succeeds_across_tolerance_band`
 18. `unit::loft_sheet_tests::a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedge`
 
+Fail on this machine as on upstream `main`, and are listed in SolidCraft's own
+`tests/KNOWN_FAILING_TESTS` (so CI counts them as expected; found while reading the P1.2 full CI
+run's junit, 2026-12-11 — they predate it, the P1.1 run counted five kernel-known failures too):
+
+19. `kernel-solidcore::blend::corner_tests::a_round_ending_in_an_earlier_round_matches_both_together`
+20. `kernel-solidcore::blend_corner::tests::issue2422_vertical_after_separate_bottom_rounds`
+21. `kernel-solidcore::corner_g2::tests::a_long_setback_keeps_the_g2_patch_inside_the_box`
+22. `kernel-solidcore::corner_g2::tests::curvature_rounds_meet_at_a_g2_corner`
+23. `kernel-solidcore::corner_g2::tests::the_box_corner_g2_patch_is_a_closed_solid_curvature_continuous_to_its_neighbours`
+
+Load- and timing-sensitive: items 5, 10, 13 and 14 passed in the P1.2 full CI run (2026-12-11)
+though they fail most runs; the list is a ceiling, not a per-run set. That run's 19 failures were
+items 1–4, 6–9, 11, 12, 15–23 — nothing else, and nothing any Routing change could reach: the app
+workspace does not build `solidcore-toolpath`.
+
+A separate set fails in the solidcore suite when `cargo xtask fast` runs it under
+`--cargo-profile goldens` (first seen 2026-12-11, the P1.2 check run; 11 failures, none reachable
+from any Routing change — nothing outside the crate depends on `solidcore-toolpath`):
+
+- Missing upstream TestFiles (6): `topology::brep::p2::tests::*` (5) and
+  `uv_trim_edge_tolerance::a_lazy_trim_raises_its_edge_by_its_proved_distance` fail with
+  `No such file or directory` — this machine has no `solidcore/upstream/` clone (it is gitignored
+  and cloned separately), so tests reading `upstream/TestFiles/pt_TestFiles/...` cannot pass.
+- Kernel refusals/assertions in untouched crates (5): `issue_1570_flat_body_ray_fire`
+  (`InfiniteRegionNotFound`), `heal::tolerance_defects::cone_face_gap_bound_...` (`Nurbs(Parameter)`
+  on knot insertion), `boolean::topology_intersector::curved_strip::the_strip_drop_...`,
+  `wr_342_vase_...::wr_342_vase_shells_closed_with_the_fix` (`LoopGapUncertified`),
+  `topology::brep::mirror::a_near_singular_sheared_revolution_...`.
+- Exact-FP comparison at ~1e-16 relative (1):
+  `issue_17985_projected_arc_vertex_tolerance::the_projected_arcs_end_vertex_covers_its_gap` —
+  platform-sensitive, passes elsewhere.
+
+The solidcore-only `scripts/check.sh` path does not run this suite (affected crates only, dev
+profile), so these do not gate Phase 1 packages; they are recorded here because `xtask fast`
+hits them. Whether they also fail on upstream `main` under goldens is unknown until a run on a
+machine with the upstream clone; re-check at the next sync.
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
 
@@ -163,8 +219,11 @@ re-checked on `routing` after the next upstream sync:
   merged 2026-12-10 as CAMCarve/routing-solidcraft#1 (`f0a67c4f87`).
 - P1.2, first half: approved 2026-12-11 (`reviews/P1.2.md`) with two small fixes and one
   optional — all addressed in `354a6dcf65`. Offset half: changes requested the same day
-  (`reviews/P1.2.md` second section) — findings 1–5 addressed in `0919e041d9`, awaiting the
-  reviewer's re-review and one full CI run.
+  (`reviews/P1.2.md` second section) — findings 1–5 addressed in `0919e041d9`, finding 4 as
+  corrected by the reviewer in `5e3d74e638` (MSRV on `solidcore-toolpath` alone), plus
+  `e671bf20a0` (cavalier's debug assertions off under the goldens profile too); awaiting the
+  reviewer's re-review. Full CI ran on `0919e041d9` as asked: 19 failures, all baseline or
+  upstream-known.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
