@@ -209,12 +209,14 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   `CHECK EXIT: 0`. Decision #2's outcome (exact `Body::fire_rays`, no mesh sampling) is in
   `docs/DECISIONS.md`. A reviewer pass after the fact is still welcome.
 
+- **P1.7 (time estimates)**: merged 2026-12-11 as CAMCarve/routing-solidcraft#8 (`7f3ca8d99f`,
+  pinned to head `0ca55dc400`) **at the owner's instruction, without an independent review**
+  (Claude implemented it at the owner's request). `estimate.rs` (`estimate`, `Estimate`,
+  `duration_text`, `RAPID`, `DwellWord`) and `Toolpath::cut_length`; upstream's 4 tests with
+  their numbers, 6 new tests, 175 pass; `CHECK EXIT: 0`. With it, every Phase 1 package is merged.
+
 ## In review
-- **P1.7 Time estimates**: CAMCarve/routing-solidcraft#8 (`wp/P1.7-time-estimates`,
-  `0ca55dc400`), implemented by Claude at the owner's request (2026-12-11). Ports `estimate.rs`
-  (`estimate`, `Estimate`, `duration_text`, `RAPID`, `DwellWord` for upstream's `setup::Dwell`)
-  and `Operation::cut_length` as `Toolpath::cut_length`; the 4 upstream tests with their numbers,
-  6 new tests, 175 pass; `CHECK EXIT: 0`. Needs review by the reviewer or the owner.
+(none)
 
 ## In progress
 (none)
@@ -231,7 +233,8 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **Phase 1 end**: once #8 merges, the phase-end full CI on `routing` (`scripts/ci.sh`).
+- **Phase 1 end**: all of P1.1–P1.7 merged; the phase-end full CI on `routing` (`scripts/ci.sh`,
+  25–40 min) is due before Phase 2 starts.
 - **P2.3 (when scheduled)**: port `estimate_ops` (setup.rs l.730), which writes a program with
   the job's post and calls `estimate`; the writer's `Syntax` holds a `DwellWord`. The app shows
   durations through its message catalog, not `duration_text`'s English.
