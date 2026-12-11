@@ -54,16 +54,24 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     §13/notes).
 
 ## In review
-(none)
+- **P1.1 Crate and 2D primitives**: draft PR CAMCarve/routing-solidcraft#1 (branch
+  `wp/P1.1-crate-and-2d-primitives`), opened 2026-12-10. `solidcore-toolpath` at layer 3
+  (DECISIONS.md #1: `layers.toml` above `cad-geom`, out of `behind`; root `NEUTRAL_CRATES` +
+  its doc comment + the open-maths test; `solidcore-public.txt` untouched), porting Carvepath's
+  `signed_area`/`Region`/`point_in_loop`/`seg_dist`, `ramp_closed`/`ramp_open`/`ramp_loop`/
+  `layer_step`, `pass_depths`, `flatten`/`Path`/`sketch_paths`/`build_loop` (as `chain_paths`/
+  `chain_loop`). 23 tests pass (5 ported with upstream's numbers, 18 new hand-checked). Checks:
+  fmt/clippy/test on the crate, root `cargo xtask layers` (72 crates ok) + `cargo test -p xtask
+  layers` (45 ok), solidcore `cargo xtask layers` (31 crates ok); full-workspace clippy was still
+  running at session end. Not in the PR, by design: `sketch_regions`/nesting (X-typed plugin
+  JSON; its only test is tagged P1.3) and offsetting (question #3).
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.1** (crate and 2D primitives): create `solidcore-toolpath` in the solidcraft
-  checkout (on branch `routing`, WP branch + PR per AGENTS.md), decide `NEUTRAL_CRATES` vs
-  public-crates list (DECISIONS.md D1 note), and port the first maths items from
-  `docs/CARVEPATH_INVENTORY.md` §1 with hand-derivable tests.
+- Phase 1, **P1.2** (profile and pocket paths) once P1.1's PR is merged; its first step should
+  resolve question #3 (where 2D offsetting lives) before building pocket clearing.
 
 ## Baseline CI Failures
 The following tests failed on upstream `main` during the P0.1 baseline check (2026-12-10). These are existing issues and not caused by Routing changes.
@@ -79,11 +87,25 @@ The following tests failed on upstream `main` during the P0.1 baseline check (20
 9. `tests::fillet_fit_taper_closes_to_a_point`
 
 ## Open questions
-(none: #1 and #2 decided 2026-12-10, see `docs/DECISIONS.md`)
+- #3 (2026-12-10, `question`): the plan's P1.1 "offsetting via the existing offset
+  implementation" has no reachable target — `solidcore-offset` is the 3D kernel's (behind the
+  facade, layer 12) and `crates/sketch/freeform_offset.rs` is app-level. Recommendation: ship
+  P1.1 without offsetting; Carvepath's `inset` is tagged P1.2 anyway. P1.1's PR proceeds on
+  that reading; the reviewer can overrule.
+- (#1 and #2 decided 2026-12-10, see `docs/DECISIONS.md`.)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
   3–5 to fold into later work.
 
 ## Found in the old projects
-(bugs or oddities noticed in the read-only reference projects; never fixed there)
+- Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
+  - `ops.rs::pass_depths` hangs on `pass_depth = 0`: `(depth / 0.0 - 1e-9).ceil()` is `inf`,
+    `as usize` saturates to `usize::MAX`, and `(1..=usize::MAX)` never ends. Ported with a
+    non-positive/non-finite guard (empty result).
+  - `ops.rs::ramp_closed` and `lib.rs::ramp_loop` panic on an empty ring/pass (`ring[0]`,
+    `pass[0]` indexing). Ported gracefully (no moves).
+  - A non-finite ramp angle loops for ever: `angle <= 0.0` is false for NaN, and `z_next <= z`
+    stays false with NaN. Ported: non-finite angle takes the plunge branch.
+  - `lib.rs::build_loop` pops the last point of a single curve unconditionally, so a lone
+    two-point "loop" returns one point. Kept as upstream behaviour (quirk noted, parity first).
