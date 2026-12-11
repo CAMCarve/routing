@@ -443,6 +443,17 @@ machine with the upstream clone; re-check at the next sync.
   `tol`) needs no change here and is recorded under Next. Gate: `scripts/check.sh` exit 0 on
   `7b072f4a9f`, 145 tests. Merged the same day as `218f247bad` (merge pinned to the reviewed
   head).
+- P1.6: post-hoc review 2026-12-11 (`reviews/P1.6.md`), merged without one at the owner's
+  instruction: approved for valid inputs — bit-exact parity with Carvepath `78e6a0c`, decision
+  #2 honoured, guards sound, determinism checked — with one Important follow-up: the
+  sample-count coarsening loop (`image.rs`, `heightmap.rs`) hangs on a subnormal resolution
+  (`res *= 1.1` is a fixed point there); fix is a progress guard in both loops, one test each,
+  under Next. Four nits documented (cutter header wording, the V-bit diameter skip, a "1e9
+  lines" comment, the unported tapered raster-spacing test row). Review comment posted on #7.
+- P1.7: post-hoc review 2026-12-11 (`reviews/P1.7.md`), merged without one at the owner's
+  instruction: approved as it stands — `estimate.rs` and `cut_length` bit-exact, guards close
+  real upstream faults, tests keep every upstream number. One nit recorded for P2.3 (a negative
+  `F` is unguarded — upstream parity; the writer checks feeds). Review comment posted on #8.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
