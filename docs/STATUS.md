@@ -171,13 +171,21 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
     commit corrects the module header's claim that the dwell time is the feature crate's — the
     plan's P1.4 carries "peck and dwell positions", and the writer's dwell line (P2.3) and the
     time estimate (P1.7) read it off the result. Gate: `scripts/check.sh` exit 0 on both commits.
-  - **P1.4b (the four operations)**: in progress on `wp/P1.4b-drill-engrave-flute-thread`,
-    stacked on P1.4a: `drill` (peck cycles with their rapids), `quick_engrave` (+ `Fill`,
-    `cut_width`), `flute` (+ `FluteRamp`, `flute_factor`), `thread_mill`, `sketch_circles`,
-    `Tool::max_cut_depth`, `Toolpath.dwell_s`; the P1.3 review's nit (the `simplify_tol` comment's
-    wording) folds in here. Oracle tests port under upstream's names and numbers; the
-    G-code-shape tests (`drilling_dwell_is_written`, `thread_gcode_rises_one_pitch_per_turn`)
-    wait for P2.3.
+  - **P1.4b (the four operations)**: draft PR CAMCarve/routing-solidcraft#5
+    (`wp/P1.4b-drill-engrave-flute-thread`, head `f63677b422`, stacked on #4): `drill` (peck
+    cycles with their rapids, `Toolpath.dwell_s` landing as P1.4a's doc commit said it would),
+    `quick_engrave` (+ `Fill`, `cut_width`, the V-bit as `Option<VBitSpec>`), `flute`
+    (+ `FluteRamp`), `thread_mill`, `sketch_circles` (the flat `Seg2` seam),
+    `ToolSpec::max_cut_depth` (chamfer.rs, beside `VBitSpec`); the P1.3 review's nit folds in
+    ahead of it as `7b8faccac2` (the `simplify_tol` comment's wording). Eight oracle tests port
+    under upstream's names and numbers (one adapted: the dwell test's G4 line is P2.3's;
+    `thread_gcode_rises_one_pitch_per_turn` waits for P2.3), plus the seam, `max_cut_depth` and
+    five guard tests: 136 tests, all passing. Gate: `scripts/check.sh` exit 0
+    (`solidcraft/target/check-wp-P1.4b-drill-engrave-flute-thread.log`). Note for future `gh`
+    use in these checkouts: the local config lists `remote.upstream` before `remote.origin`,
+    and gh's repo detection picks the first GitHub remote it finds — every `gh` call here needs
+    an explicit `--repo CAMCarve/routing-solidcraft` (two `gh pr create` attempts without it
+    aimed at tangency-labs and failed on the missing refs; nothing was written there).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
