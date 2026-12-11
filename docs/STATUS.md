@@ -102,11 +102,13 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     goldens profile now carries the dev profile's cavalier override — this crate's unit tests are
     the first goldens-profile units that depend on cavalier, and a dense pocket's offset trips one
     of its self-checks on valid geometry; 93/93 under both profiles). 93 tests pass (86 + 7 new,
-    the review's probe numbers as tests); fmt and clippy clean; reviewer replied on the PR with
-    the mapping.
+    the review's probe numbers as tests); fmt and clippy clean. Re-review the same day: approved
+    once two fixes land (`reviews/P1.2.md` third section) — a step of 0 or less gouged the part's
+    corners and infinite tool quantities passed `ToolSpec::validate`; both addressed in
+    `60f75a5ba7`, 93/93 under dev and goldens, `scripts/check.sh` exit 0.
 
 ## In progress
-- **P1.2, ready for re-review 2026-12-11**: review fixes committed and pushed (`0919e041d9`,
+- **P1.2, ready to merge 2026-12-11**: review fixes committed and pushed (`0919e041d9`,
   `5e3d74e638`, `e671bf20a0`); full CI (`scripts/ci.sh`, started under the reviewer's direction,
   before the CI rule changed) ran on `0919e041d9`, 45 min: 19 test failures — all Baseline CI
   Failures (items above, now including the five upstream-listed kernel tests 19–23) or
@@ -116,14 +118,16 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   MSRV bump breaking clippy (fixed `5e3d74e638`, the reviewer's correction) and the goldens-profile
   cavalier assert (fixed `e671bf20a0`) — and on 11 pre-existing solidcore-suite failures (see
   "Baseline CI Failures"; this machine has no `solidcore/upstream/` clone, so several need missing
-  TestFiles; the rest are kernel refusals in untouched crates). The gate proper — the new
-  `scripts/check.sh` (affected crates only, `9cc8455`) on `e671bf20a0` — passed: fmt, workspace
-  clippy `-D warnings` (clean at 1.85, confirming the correction), `solidcore-toolpath` tests,
-  wasm, layers, licences all ok; `CHECK EXIT: 0 (in 1 min)`. The PR comment carries the fix
-  mapping, the full CI result and the check line; PR CAMCarve/routing-solidcraft#2 is marked ready
-  and awaits the reviewer's re-review. The reviewer or the owner merges. From now on, P1 packages
-  use `scripts/check.sh` only: no full CI per package or per review fix, one full CI at the end of
-  Phase 1.
+  TestFiles; the rest are kernel refusals in untouched crates). The gate proper —
+  `scripts/check.sh` (`9cc8455`) — passed on `e671bf20a0` (`CHECK EXIT: 0`, 1 min). Re-review the
+  same day: approved once two fixes land (`reviews/P1.2.md` third section) — a step of 0 or less
+  gouged the part's corners (0.465 mm on the reviewer's 40 mm square probe) and infinite tool
+  quantities passed `ToolSpec::validate`. Both fixed in `60f75a5ba7` (a step must be positive and
+  finite — `StepNotPositive`; all five tool quantities finite), 93/93 under dev and goldens;
+  `scripts/check.sh` on it: `CHECK EXIT: 0 (in 0 min)`. The PR comment carries the mapping and the
+  check line. Per AGENTS.md §5 the implementer never merges: the reviewer or the owner merges.
+  From now on, P1 packages use `scripts/check.sh` only: no full CI per package or per review fix,
+  one full CI at the end of Phase 1.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -223,9 +227,11 @@ machine with the upstream clone; re-check at the next sync.
   optional — all addressed in `354a6dcf65`. Offset half: changes requested the same day
   (`reviews/P1.2.md` second section) — findings 1–5 addressed in `0919e041d9`, finding 4 as
   corrected by the reviewer in `5e3d74e638` (MSRV on `solidcore-toolpath` alone), plus
-  `e671bf20a0` (cavalier's debug assertions off under the goldens profile too); awaiting the
-  reviewer's re-review. Full CI ran on `0919e041d9` as asked: 19 failures, all baseline or
-  upstream-known.
+  `e671bf20a0` (cavalier's debug assertions off under the goldens profile too). Re-review the
+  same day: approved once two fixes land (`reviews/P1.2.md` third section) — a step of 0 or less
+  gouged the part's corners and infinite tool quantities passed `validate`; both addressed in
+  `60f75a5ba7` (step must be positive and finite, `StepNotPositive`; all five tool quantities
+  finite). Full CI ran on `0919e041d9` as asked: 19 failures, all baseline or upstream-known.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
