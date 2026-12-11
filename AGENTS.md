@@ -127,19 +127,35 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Run CI with `scripts/ci.sh`** (from this repo's root), never a bare `cargo xtask ci`. It
-  gives the tests a private, empty home folder: SolidCraft keeps its per-user data (installed
-  plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is the
-  owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing
-  tests fail, and tests must never touch the owner's data. The script runs at full speed (no
+- **Check with `scripts/check.sh`** (from this repo's root): SolidCraft's own `cargo xtask fast`
+  against `origin/routing`. It checks what the branch changes: format, layers, licences, clippy,
+  the tests of the touched packages and, for a `solidcore/` change, every solidcore crate's tests
+  but the two slow ones and the wasm build. It takes minutes. Run it before every push and before
+  marking a PR ready. It writes `solidcraft/target/check-<branch>.log`, ending in
+  `CHECK EXIT: <code> (in N min)`; attach that line to the PR.
+- **Full CI (`scripts/ci.sh`, 25–40 minutes, the whole machine) runs only:**
+  - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
+    when it is otherwise ready;
+  - after an upstream sync, on `routing`;
+  - once at the end of each phase, on `routing`.
+
+  A PR that changes only `solidcore/` (all of Phase 1) never needs it: the app workspace does not
+  build `solidcore-toolpath`, so no app test can reach the change. Never wait for full CI before
+  asking for a review, and never run it again for review fixes that touch only `solidcore/`.
+  Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
+- Both scripts give the tests a private, empty home folder: SolidCraft keeps its per-user data
+  (installed plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is
+  the owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing
+  tests fail, and tests must never touch the owner's data. They keep `CARGO_HOME` and
+  `RUSTUP_HOME` on the real folders (only `HOME` is private: otherwise every run downloads the
+  toolchain and every crate again, about 570 MB and several minutes), and run at full speed (no
   `nice`, no `CARGO_BUILD_JOBS`, no `-j`; SolidCraft's advice to `nice` builds is for *shared*
-  machines, which this is not), writes `solidcraft/target/ci-<branch>.log`, and ends it with
-  `CI EXIT: <code> (in N min)`. Attach that line to the PR. Don't run two full CI runs at once.
-  Any other command that runs SolidCraft's tests or the app (`cargo test`, `solidcraft-cli`)
-  also runs with `HOME` set to an empty temporary folder, with `CARGO_HOME` and `RUSTUP_HOME`
-  kept pointing at the real ones.
-- Before marking a PR ready: `cargo xtask ci` passes locally (attach its last lines), the package's
-  acceptance tests pass, `docs/STATUS.md` in this repo is updated (separate commit here).
+  machines, which this is not). Any other command that runs SolidCraft's tests or the app
+  (`cargo test -p ...`, `solidcraft-cli`) does the same: `HOME` set to an empty temporary folder,
+  `CARGO_HOME=~/.cargo` and `RUSTUP_HOME=~/.rustup` set explicitly, and the folder deleted after.
+- Before marking a PR ready: `scripts/check.sh` passes (attach its last line), full CI too when the
+  rule above asks for it, the package's acceptance tests pass, and `docs/STATUS.md` in this repo
+  is updated (separate commit here).
 
 **Sync** (`scripts/sync-upstream.sh`): at least weekly, and before starting a package. It fetches
 `upstream`, fast-forwards `main`, pushes it, and merges `main` into `routing`. Resolve conflicts

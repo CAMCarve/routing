@@ -101,8 +101,10 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 
 ## In progress
 - **P1.2**: review fixes committed and pushed (`0919e041d9`); full CI (`scripts/ci.sh`) running
-  on it now. When it ends with only the Baseline CI Failures, mark the PR ready; the reviewer or
-  the owner merges.
+  on it now (started before the CI rule changed, 2026-12-11; let it finish). When it ends with
+  only the Baseline CI Failures, mark the PR ready; the reviewer or the owner merges. From now on,
+  P1 packages use `scripts/check.sh` only (AGENTS.md section 5): no full CI per package or per
+  review fix, one full CI at the end of Phase 1.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
