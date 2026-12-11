@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run SolidCraft's full `cargo xtask ci` in solidcraft/, at full speed, with a private home folder
-# (see private-home.sh). It runs every test of the app workspace, 25–40 minutes: only when
+# (see private-home.sh). It runs every test of the app workspace, 60–90 minutes: only when
 # AGENTS.md section 5 asks for it. For everyday checks use scripts/check.sh.
 #
 # Usage: scripts/ci.sh [extra arguments for `cargo xtask ci`]

@@ -136,14 +136,24 @@ In `CAMCarve/routing-solidcraft`:
   every push and before marking a PR ready. It writes `solidcraft/target/check-<branch>.log`,
   ending in `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start
   while another check on the same branch is running (exit 2): wait, don't start a second.
-- **Full CI (`scripts/ci.sh`, 25–40 minutes, the whole machine) runs only:**
+- **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs only:**
   - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
     when it is otherwise ready;
-  - after an upstream sync, on `routing`;
-  - once at the end of each phase, on `routing`.
+  - after an upstream sync, on `routing`, **once `routing` changes the app workspace**;
+  - once at the end of each phase, on `routing`, **once `routing` changes the app workspace**.
 
   A PR that changes only `solidcore/` (all of Phase 1) never needs it: the app workspace does not
-  build `solidcore-toolpath`, so no app test can reach the change. Never wait for full CI before
+  build `solidcore-toolpath`, so no app test can reach the change. For the same reason, while
+  `routing`'s only changes outside `solidcore/` are bookkeeping and sync adaptations (the `xtask`
+  layer lists, the generated `THIRD-PARTY-LICENSES.txt`, a lint fix a sync needed), full CI after
+  a sync or at a phase end would only re-run upstream's own tests on upstream's code: instead,
+  run `CHECK_BASE=main scripts/check.sh` on `routing`, which checks everything `routing` adds on
+  top of SolidCraft's `main` against the newly merged code (`cargo xtask fast` over those files:
+  the quick repository checks, the touched packages' tests, and clippy over both whole
+  workspaces, which catches the macOS-only lint failures upstream's Linux CI never sees, as the
+  first 2026-12-11 sync's did). (Owner, 2026-12-11: the
+  post-sync full CI took about 90 minutes and tested no Routing code.) The first PR that changes
+  the app workspace (P2.1) brings the full runs back. Never wait for full CI before
   asking for a review, and never run it again for review fixes that touch only `solidcore/`.
   Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
 - Both scripts give the tests a private, empty home folder: SolidCraft keeps its per-user data
@@ -162,7 +172,7 @@ In `CAMCarve/routing-solidcraft`:
 
 **Sync** (`scripts/sync-upstream.sh`): at least weekly, and before starting a package. It fetches
 `upstream`, fast-forwards `main`, pushes it, and merges `main` into `routing`. Resolve conflicts
-in `routing` in their own commit with a clear message. If upstream changed something the plan
+in `routing` in their own commit with a clear message. Then check the merge (section 5's full-CI rule says how). If upstream changed something the plan
 relies on (a file moved, an API renamed), note it in `docs/STATUS.md` and adapt; if it changes the
 plan's design, ask first.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The everyday check of a work package, against `routing`, with a private home folder and at full
-# speed (see private-home.sh). Minutes, not the full CI's 25–40.
+# speed (see private-home.sh). Minutes, not the full CI's 60–90.
 #
 # - A change only under solidcore/ (all of Phase 1): the checks that change can fail, in the
 #   solidcore workspace — format; clippy -D warnings on the affected crates (the touched crates and
@@ -8,11 +8,14 @@
 #   changed; the affected crates' tests; the wasm check of the touched crates; then, from the
 #   root, `cargo xtask layers`, and `cargo xtask licences --check` when a manifest or lockfile
 #   changed. The app workspace does not build solidcore-toolpath, so no app test can reach it.
-# - Anything else: SolidCraft's own `cargo xtask fast --base origin/routing` (format, the quick
+# - Anything else: SolidCraft's own `cargo xtask fast --base origin/routing` (or CHECK_BASE's; format, the quick
 #   repository checks, clippy, the touched packages' tests, and solidcore's suite when solidcore
 #   changed too).
 #
 # Usage: scripts/check.sh [extra arguments for `cargo xtask fast`; ignored on the solidcore path]
+# CHECK_BASE=<branch on origin> checks against another base (default `routing`). After an upstream
+# sync, `CHECK_BASE=main scripts/check.sh` on `routing` checks everything routing adds on top of
+# SolidCraft's main against the newly merged upstream code (AGENTS.md section 5).
 # The log goes to solidcraft/target/check-<branch>.log; its last line is `CHECK EXIT: <code>`.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -21,14 +24,16 @@ cd "$here/../solidcraft"
 . "$here/private-home.sh"
 take_lock check
 
-git fetch -q origin routing || { echo "check: could not fetch origin/routing" >&2; exit 1; }
+base_branch=${CHECK_BASE:-routing}
+base="origin/$base_branch"
+git fetch -q origin "$base_branch" || { echo "check: could not fetch $base" >&2; exit 1; }
 log="target/check-${branch:-detached}.log"
 : >"$log"
-echo "Check on $(git rev-parse --short HEAD) ($branch) against origin/routing, log: solidcraft/$log"
+echo "Check on $(git rev-parse --short HEAD) ($branch) against $base, log: solidcraft/$log"
 start=$(date +%s)
 
 changed=$( {
-    git diff --name-only --no-renames origin/routing...HEAD
+    git diff --name-only --no-renames "$base"...HEAD
     git diff --name-only --no-renames HEAD
     git ls-files --others --exclude-standard
 } | sort -u)
@@ -72,7 +77,7 @@ if [ "$scope" = solidcore ] && [ -n "$changed" ]; then
     fi
 else
     echo "check: outside solidcore/: cargo xtask fast" | tee -a "$log"
-    step "xtask fast" cargo xtask fast --base origin/routing "$@"
+    step "xtask fast" cargo xtask fast --base "$base" "$@"
 fi
 
 code=0
