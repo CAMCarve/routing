@@ -203,7 +203,9 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
 (none)
 
 ## In progress
-(none)
+- **P1.6 Heightmaps and 3D**: taken by Claude at the owner's request (2026-12-11); branch
+  `wp/P1.6-heightmaps`. First step per decision #2: the kernel's exact ray/height query survey.
+  Don't start P1.6 in parallel; P1.7 is free.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
