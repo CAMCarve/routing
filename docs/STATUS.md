@@ -327,8 +327,6 @@ hits them. Whether they also fail on upstream `main` under goldens is unknown un
 machine with the upstream clone; re-check at the next sync.
 
 ## Open questions
-- Record the decision #2 survey outcome (exact `Body::fire_rays`, no mesh sampling, timings) as a
-  note in `docs/DECISIONS.md`? Proposed in #7; the owner's call.
 - (#4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
 
 ## Reviews

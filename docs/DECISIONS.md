@@ -50,6 +50,18 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   and reports. Otherwise sample the display mesh behind one sampling trait, so exact queries can
   replace it later, with the mesh use in a single place a `mesh-decisions` entry names. No mesh
   sampling before that report.
+  - **2026-12-11, owner: #2's outcome: exact sampling, no mesh sampling.** P1.6's survey (#7)
+    found the exact batched query already there: `solidcore-ops` `Body::fire_rays(order,
+    &[(origin, dir)])`, which keeps its search cache between rays. Measured with 10k vertical
+    rays, release build: 19 µs/ray on a box and cylinder, 560 µs/ray on a sphere and 680 µs/ray on
+    a torus (single thread); 132 µs/ray overall on 8 threads with one body copy each (4.3×). Worst
+    height error 1.7e-13 mm, no hit/miss disagreements on a 60×60 grid. So bodies are sampled with
+    `Body::fire_rays`, no mesh is sampled, and no `mesh-decisions` entry is needed; Carvepath's
+    `sample_mesh`/`place_mesh` are not ported. The sampler sits above layer 3 (the engine or
+    feature crate, P2/P4); `solidcore-toolpath` takes the samples as numbers
+    (`ReliefSource::grid`, then `ReliefSource::heightmap`). Cost: a curved body at 250k samples
+    takes about 33 s on 8 threads, about 200 s at the 1.5M cap, so sampling runs on background
+    threads with progress and cancel.
 - **2026-12-10, owner: #3, where 2D offsetting lives (P1.1/P1.2).** P1.1 ships without
   offsetting: no 2D polyline offset is reachable from a layer-3 open-maths crate
   (`solidcore-offset` is the kernel's, layer 12 behind the facade; the sketch offsets are
