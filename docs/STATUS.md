@@ -265,7 +265,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+- **P2.1 Models** (started 2026-12-11): `crates/feature-routing` written on branch
+  `wp/P2.1-models` from `4c4e15e056` — `setup.rs` (JobSetup/MachineSetup/Setup, both `Side`
+  enums), `tool.rs` (Tool + validate, laser branch in, setup/params parked per D4), `ops.rs`
+  (all kinds' params, VCarveParams::validate), `relief.rs`, `image.rs` (no image names — a
+  P3.2 source reference), `job.rs` (ToolpathDef/Job, id-keyed list editing, job_tools). Pure
+  model + serde, no `solidcore-toolpath` dependency (conversions land at P4.3 compute time).
+  32 tests porting upstream's C-tagged model tests; clippy/layers/app-geometry/maths-copies
+  clean. Deviations (flipped mirror → solidcore with P4.3; check_against/check_tools → P2.3;
+  Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR open
+  against `routing`; `scripts/check.sh` result to be attached when it passes.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -294,7 +303,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   - CODE_MAP's hook points were verified against the morning sync; the second sync moved the
     tree (301 files), so re-verify the symbols' line numbers when P2.1 starts.
   - Suggested order, per the plan: **P2.1 Models** (`feature-routing`: setups, tools, operation
-    parameter types with defaults and limits — where the carried bounds below land, cutting
+    parameter types with defaults and limits, cutting
     order, serde) → **P2.2 Tool library format** (independent of P2.1's UI) → **P2.3 G-code
     writer** (needs P2.1's post/dialect data; the goldens are the gate) → **P2.4 Export planning**
     (`file_plan`, zip through `crates/io`). P2.2 could run in parallel with P2.1 if two agents
@@ -310,9 +319,14 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `Body::fire_rays` over `ReliefSource::grid` on background threads with progress and cancel
   (≈ 200 s worst case on curved bodies); P2.3's writer feeds Photo V-carve straight to
   `PhotoSpec::black_depth()` as upstream's did.
-- **P2.1 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
+- **P5 (when scheduled)**: bound the operations' parameters in the UI — a tiny positive `step`,
   `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
-  `pass_depths` has the same exposure, accepted in P1.1/P1.2).
+  `pass_depths` has the same exposure, accepted in P1.1/P1.2). Carried to P5 from P2.1: the model
+  validates finiteness and sign only; the offered range belongs to the panels.
+- **P2.3 (when scheduled)**: `check_against`/`check_tools` (setup.rs l.469/766) — the inventory
+  tagged them C→P2.1, but they warn on *computed* results (a cut past the flute length, off the
+  material, into the bed), which need name+tool attached and do not exist until P4.3; the plan's
+  P2.3 line lists "warnings". P2.1 shipped the setups' own limits instead. Reviewer to confirm.
 - **P2.3 (when scheduled)**: the writer must check feed finiteness when it emits F words — the
   P1 operations keep upstream's `> 0` checks, which let `+∞` feeds through (feeds never reach a
   P1 move, only timing and the writer; noted in the P1.4 review reply). Two more carried from the

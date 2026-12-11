@@ -292,22 +292,22 @@ circles-as-arcs, air assist — all P8, ported only if the phase-8 decision says
 | `pub enum Resolution` + `detail` | 77–86 | C | P2.1 (modeling resolution) |
 | `pub enum Side` (double-sided) | 97 | C | P2.1 |
 | `pub struct JobSetup` | 105 | C | P2.1 |
-| `JobSetup::origin`/`z_shift`/`z_shift_for`/`flipped` | 162–195 | M | P1 (datum/coordinate maths) |
+| `JobSetup::origin`/`z_shift`/`z_shift_for`/`flipped` | 162–195 | M | P1 (datum/coordinate maths) — P2.1 disposition: `origin`/`z_shift`/`z_shift_for` live in `feature-routing` as the setup's interpretation of where the zero is (the app-geometry ratchet does not grade them); `flipped` is a point mirror — coordinate maths, lands in solidcore with P4.3's side-2 compute, and its M-tagged oracle test (`side_two_is_mirrored_...`) comes with it |
 | `JobSetup::double_sided`/`check` | 190, 201 | C | P2.1 |
 | `pub enum Units`/`ToolChange`/`SpindleStart`/`ModelPosition` | 221–253 | C | P2.1/P2.3 (post data) |
 | `pub struct MachineSetup` | 266 | C | P2.1 |
 | `Setup::machine_or_default`/`spindle_start`/`model_gap_above`/`check` | 300–348 | C | P2.1 (`spindle_start` carries the legacy `spindle_delay` migration — keep the rule, not the key) |
-| `pub struct Setup` + `laser_or_default`/`model_placement`/`model_gap_above` | 382–420 | C | P2.1 |
+| `pub struct Setup` + `laser_or_default`/`model_placement`/`model_gap_above` | 382–420 | C | P2.1 — taken without `laser`/`laser_or_default` (D4: phase 8 adds them; serde defaults keep older designs reading fine) |
 | `pub fn stored`/`stored_in_reply` | 431, 437 | X | metadata reads |
-| `pub fn place`/`place_side` | 446, 453 | M | P1 (machine placement; side mirroring) |
-| `pub fn check_against` | 469 | C | P2.1 warnings (bed, material edges) |
+| `pub fn place`/`place_side` | 446, 453 | M | P1 (machine placement; side mirroring) — P2.1 disposition: P4.3, with `JobSetup::flipped` (see above) |
+| `pub fn check_against` | 469 | C | P2.1 warnings (bed, material edges) — P2.1 disposition: reassigned to P2.3; it warns on *computed* results (a cut past the flute length, off the material, into the bed), which need name+tool attached and do not exist until P4.3; the plan's P2.3 line lists "warnings". P2.1 ships the setups' own limits (`JobSetup::check`, `MachineSetup::check`) |
 | `pub struct Post` + `for_side`/`plain`/`from_setup` | 504–697 | W | P2.3 |
 | `pub struct Syntax` + `dwell_code` + `Syntax::GRBL` | 528–560 | W | P2.3 |
-| `pub enum Dialect` + `ALL`/`name`/`syntax` | 577–606 | W | P2.3 (GRBL, Mach/UCCNC, Masso, LinuxCNC, Marlin) |
+| `pub enum Dialect` + `ALL`/`name`/`syntax` | 577–606 | W | P2.3 (GRBL, Mach/UCCNC, Masso, LinuxCNC, Marlin) — P2.1 took `Dialect` + `ALL` + `name` + `has_m6` (only Marlin lacks M6, what `MachineSetup::check` needs) into `feature-routing` as data; `syntax()`/`Syntax`/`Post` stay P2.3 |
 | `pub enum Comment`/`Pause`/`Dwell` | 634–653 | W | P2.3 |
 | `pub fn estimate_ops` | 730 | M | P1.7 |
 | `pub fn model_depth`/`lower_model`/`gap_for_map` | 745–759 | M | P1.6 |
-| `pub fn check_tools` | 766 | C | P2.1 warnings |
+| `pub fn check_tools` | 766 | C | P2.1 warnings — P2.1 disposition: reassigned to P2.3, as `check_against` |
 
 ### store.rs (170) — chunked metadata blobs: **all X, not ported**
 
