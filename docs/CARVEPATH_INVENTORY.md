@@ -188,7 +188,7 @@ where they matter to porting (they are load-bearing inside the crate).
 | `pub struct ReliefSource` | 22 | C | P2.1 (body-vs-image choice, model thickness) |
 | `pub struct GridSpec` + `count`/`point` | 45–58 | M | P1.6 |
 | `pub const MAX_SAMPLES` | 64 | M | P1.6 |
-| `GridSpec::check` | 67 | M | P1.6 |
+| `GridSpec::check` | 67 | M | P1.6 (the check lives on `ReliefSource`, not `GridSpec`; ported there) |
 | `GridSpec::grid` | 82 | M | P1.6 |
 | `ReliefSource::heightmap` | 114 | M | P1.6 (placement of samples) |
 | `pub fn parse_pick` | 141 | X | parses a host pick reply; native queries the kernel in-process |
@@ -208,10 +208,10 @@ where they matter to porting (they are load-bearing inside the crate).
 | `pub fn roughing` | 662 | M | P1.6 |
 | `pub fn thin_for_preview` | 726 | X | 3D-sketch drawing budget; native: display decimation (P6.1) |
 | `pub fn bbox_from_measure` | 754 | X | host inspect reply |
-| `RAYS_PER_PICK` / `MESH_BUDGET_TRIANGLES` | 770, 773 | M | P1.6 policy constants |
-| `pub type Mesh` / `pub fn parse_mesh` | 776, 779 | M / X | mesh type is P1.6; parsing the host reply is X |
-| `pub fn sample_mesh` | 800 | M | P1.6 (mesh sampling — allowed for display-like sampling per D1) |
-| `pub fn place_mesh` | 843 | M | P1.6 |
+| `RAYS_PER_PICK` / `MESH_BUDGET_TRIANGLES` | 770, 773 | M | ~~P1.6 policy constants~~ superseded by decision #2's outcome (2026-12-11): exact `Body::fire_rays` sampling, no mesh budgeting; not ported |
+| `pub type Mesh` / `pub fn parse_mesh` | 776, 779 | M / X | ~~mesh type is P1.6~~ superseded by decision #2's outcome (2026-12-11): no mesh sampling; not ported |
+| `pub fn sample_mesh` | 800 | M | ~~P1.6 (mesh sampling — allowed for display-like sampling per D1)~~ superseded by decision #2's outcome (2026-12-11): exact `Body::fire_rays` sampling above layer 3; not ported |
+| `pub fn place_mesh` | 843 | M | ~~P1.6~~ superseded by decision #2's outcome (2026-12-11); not ported |
 | `pub enum ReadBy` | 870 | C | reporting which read path was used |
 | `SECONDS_PER_RAY` / `AUTO_RAY_LIMIT` | 881, 885 | C | policy |
 | `CACHE_KEY`/`LEGACY_CACHE_KEY`/`CACHE_ENTRIES`/`cache_key` | 888–896 | X | heightmap cache in design metadata; native: D2 derived cache, not saved |
@@ -433,7 +433,7 @@ P2.3).
 | `finishing_follows_the_surface` | 155 | M | P1.6 |
 | `heightmap_from_samples_places_the_model` | 181 | M | P1.6 |
 | `pick_replies_keep_the_named_body` | 205 | X | host pick replies |
-| `meshes_are_sampled_from_above` | 218 | M | P1.6 |
+| `meshes_are_sampled_from_above` | 218 | M | ~~P1.6~~ not ported: decision #2's outcome (2026-12-11) drops mesh sampling (exact `Body::fire_rays` instead) |
 | `bodies_within_the_budget_are_read_as_meshes` | 264 | X | host read paths (mesh-vs-ray budgeting is X; the sampling maths is M) |
 | `height_maps_survive_encoding` | 324 | X | metadata encoding (D2: not saved) |
 | `a_bodys_sides_are_cut_down_to_the_floor_all_round` | 367 | M | P1.6 (v0.1.5's border fix) |

@@ -225,8 +225,23 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `sample_mesh`/`place_mesh` (exact `Body::fire_rays` sampling, no mesh); all four
   `estimate.rs` inline oracles and the image oracles (`photo_grooves_follow_darkness` and
   companions) are ported under upstream's names. P1.6 and P1.7 went in at the owner's instruction
-  without an independent review; a post-hoc reviewer pass is still welcome (the verification above
-  is a scope and gate check, not a line-by-line review).
+  without an independent review; the post-hoc review below is that pass.
+
+- **P1.6 and P1.7 post-hoc review** (2026-12-11, `reviews/P1.6.md` and `reviews/P1.7.md`):
+  line-by-line parity against Carvepath `78e6a0c` (relief/heightmap/cutter/image vs
+  `relief.rs`, `image.rs`, `ops.rs`, `setup.rs`, `job.rs`, `clearing.rs`, and the oracle tests).
+  **P1.7 approved as it stands** (one nit: a negative `F` is unguarded — upstream parity, and the
+  feed check is the P2.3 writer's). **P1.6 approved for valid inputs, with one Important
+  follow-up**: the sample-count coarsening loop (`image.rs` `ImageRelief::heightmap` and
+  `heightmap.rs` `ReliefSource::grid`) hangs on a subnormal resolution — `res *= 1.1` is a fixed
+  point for subnormals, `w/res` stays `inf`, and the loop never terminates; reachable from the
+  public API with inputs that pass every guard, where upstream panicked (debug) or made a
+  degenerate grid. Fix: a progress guard in both loops (or a resolution floor), one test each —
+  see Next. Nits (cutter header wording, the undocumented V-bit diameter skip, a "1e9 lines"
+  comment, the unported tapered raster-spacing test row) are in `reviews/P1.6.md`. The review
+  also annotated the inventory's mesh rows (decision #2's outcome) and the `GridSpec::check`
+  row. Determinism checked: the marching-squares `HashMap`/`HashSet` never leaks iteration order
+  (loop starts sorted, set membership-only).
 
 ## In review
 (none)
@@ -251,6 +266,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
+- **P1.6 review follow-up (the one code fix Phase 1 needs)**: the sample-count coarsening loop
+  hangs on a subnormal resolution at two sites — `image.rs` `ImageRelief::heightmap` (l.317) and
+  `heightmap.rs` `ReliefSource::grid` (l.226). Fix per `reviews/P1.6.md` finding 1: a progress
+  guard (`let next = res * 1.1; if !(next > res) { refuse }`) in both loops, or a resolution
+  floor; one test per site (`5e-324` refused; `1e-6` still coarsens and succeeds). Small
+  solidcore-only PR (`wp/P1.6-review-fixes` or similar), `scripts/check.sh`, no full CI. The
+  review's nits (cutter header wording, the V-bit diameter skip note, the "1e9 lines" comment,
+  the tapered raster-spacing test row) can ride along. Until then, nothing in the app may call
+  `ImageRelief::heightmap` or `ReliefSource::grid` with an explicit resolution from user input
+  without a floor of its own — P2's wiring must remember this.
 - **Phase 2 preparation** (this pass): all prerequisites are in place —
   - The maths is complete (P1.1–P1.7 merged); the phase-end/post-sync full CI is running (above).
   - Plan §5's architecture is unchanged by the syncs: `crates/feature-routing` (new),
