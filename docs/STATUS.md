@@ -61,10 +61,11 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   `signed_area`/`Region`/`point_in_loop`/`seg_dist`, `ramp_closed`/`ramp_open`/`ramp_loop`/
   `layer_step`, `pass_depths`, `flatten`/`Path`/`sketch_paths`/`build_loop` (as `chain_paths`/
   `chain_loop`). 23 tests pass (5 ported with upstream's numbers, 18 new hand-checked). Checks:
-  fmt/clippy/test on the crate, root `cargo xtask layers` (72 crates ok) + `cargo test -p xtask
-  layers` (45 ok), solidcore `cargo xtask layers` (31 crates ok); full-workspace clippy was still
-  running at session end. Not in the PR, by design: `sketch_regions`/nesting (X-typed plugin
-  JSON; its only test is tagged P1.3) and offsetting (question #3).
+  fmt clean (both workspaces); clippy clean (crate, solidcore workspace, root xtask; `-D
+  warnings`); wasm check clean; root `cargo xtask layers` (72 crates ok) + `cargo test -p xtask`
+  (401 ok); solidcore `cargo xtask layers` (31 crates ok). Full `cargo xtask ci` still to run
+  before the PR is marked ready. Not in the PR, by design: `sketch_regions`/nesting (X-typed
+  plugin JSON; its only test is tagged P1.3) and offsetting (question #3).
 
 ## In progress
 (none)
