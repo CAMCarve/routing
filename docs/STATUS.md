@@ -185,16 +185,21 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   literal text as a comment body once (restored since); use `--input` with a JSON body.
 
 ## In review
-- **P1.5 (arc fitting and simplification)**: PR CAMCarve/routing-solidcraft#6 (draft), branch
-  `wp/P1.5-arc-fitting`, commit `fd32727f25`, worktree
-  `/Users/mark/projects/routing-p15/solidcraft`. `arcs.rs` (`fit_arc` with the v0.1.4 turning-sense
-  fix, helical arcs, the three `ARC_*` constants), `curve.rs` (`simplify_indices`,
-  `dist_to_segment`), `passes.rs` (`with_direction_ticks`). Six new tests: the five oracle tests
-  from Carvepath's `tests/ops.rs` under upstream's names and numbers, plus the simplification
-  tolerance test adapted from the relief job's passes (P1.6's) to arcs sampled at 0.15 mm.
-  `an_outside_profile_writes_its_corners_as_arcs` (tests/ops.rs:839) deferred to P2.3 — it counts
-  the writer's G2/G3 lines. Gate: `scripts/check.sh` exit 0 (`CHECK EXIT: 0 (in 1 min)`); solidcore
-  only, so no full CI needed. 143 tests, all passing.
+- **P1.5 (arc fitting and simplification)**: PR CAMCarve/routing-solidcraft#6, branch
+  `wp/P1.5-arc-fitting`, worktree `/Users/mark/projects/routing-p15/solidcraft`. `arcs.rs`
+  (`fit_arc` with the v0.1.4 turning-sense fix, helical arcs, the three `ARC_*` constants),
+  `curve.rs` (`simplify_indices`, `dist_to_segment`), `passes.rs` (`with_direction_ticks`). Six new
+  tests: the five oracle tests from Carvepath's `tests/ops.rs` under upstream's names and numbers,
+  plus the simplification tolerance test adapted from the relief job's passes (P1.6's) to arcs
+  sampled at 0.15 mm. `an_outside_profile_writes_its_corners_as_arcs` (tests/ops.rs:839) deferred to
+  P2.3 — it counts the writer's G2/G3 lines.
+  - Reviewed 2026-12-11 (`reviews/P1.5.md`): **approved once two guards land** — `fit_arc` with a
+    NaN or infinite `tol` accepted any one-way run as an arc (both of `run_turn`'s checks are
+    `x > tol`, which refuse nothing), and `with_direction_ticks` with a zero or negative spacing
+    spent the whole budget piling ticks at the start point. Both addressed in `7b072f4a9f` (guards
+    + one test each; the review's section 3 needs no change here), reply posted on the PR. Gate:
+    `scripts/check.sh` exit 0 on `7b072f4a9f`; 145 tests, all passing. Awaiting merge by the
+    reviewer/owner.
 
 ## In progress
 (none)
@@ -219,7 +224,12 @@ on to `a61172bd01` (the sync's `44480b7eb9` is an ancestor); the next sync picks
   `pass_depths` has the same exposure, accepted in P1.1/P1.2).
 - **P2.3 (when scheduled)**: the writer must check feed finiteness when it emits F words — the
   P1 operations keep upstream's `> 0` checks, which let `+∞` feeds through (feeds never reach a
-  P1 move, only timing and the writer; noted in the P1.4 review reply).
+  P1 move, only timing and the writer; noted in the P1.4 review reply). Two more carried from the
+  P1.5 review (`reviews/P1.5.md` section 3): the writer must keep upstream's `ARC_MAX_POINTS`
+  (4096, ops.rs l.1439/1659) cap on run length — `fit_arc` is quadratic in it (a 20 000-point
+  gentle arc took 5.2 s in a release build) — and `simplify_indices` keeps only the endpoints on a
+  NaN/∞ `tol` (like P1.3's `simplify`); guard it as P1.3 guarded `simplify_tol` if P2.3 or P6.1
+  calls it with a user value.
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
@@ -341,6 +351,12 @@ machine with the upstream clone; re-check at the next sync.
   probe on the feeds (they pass `> 0` at `+∞` but never reach a move) is recorded for P2.3's
   writer. Marked ready 2026-12-11 after `scripts/check.sh` exit 0 on `e99df7d3fa`; re-review
   approved and merged the same day as `7cffebb6da` (merge pinned to the reviewed head).
+- P1.5: approved once two guards land 2026-12-11 (`reviews/P1.5.md`) — a NaN or infinite `tol`
+  made `fit_arc` accept any one-way run as an arc, and a zero or negative tick spacing spent the
+  whole budget piling ticks at the start point. Both addressed in `7b072f4a9f` with one test
+  each; the review's section 3 (the writer's `ARC_MAX_POINTS` cap, `simplify_indices`' NaN/∞
+  `tol`) needs no change here and is recorded under Next. Gate: `scripts/check.sh` exit 0 on
+  `7b072f4a9f`, 145 tests. Awaiting merge.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
