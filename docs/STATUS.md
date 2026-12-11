@@ -63,19 +63,23 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
 
 ## In review
 - **P1.2 Profile and pocket paths**, offset-independent half: draft PR
-  CAMCarve/routing-solidcraft#2, branch `wp/P1.2-profile-and-pocket-paths`, commit `1963f67da1`
-  (2026-12-11). Ports into `solidcore-toolpath`: the tab machinery (`TabShape`, `tab_slope`,
-  `ring_length`, `tab_centres`, `tab_intervals`, `apply_tabs`, `apply_ramped_tabs`),
-  `Direction`/`orient`, pocket clearing (`Piece`, `raster_paths`, `region_loops_contain`,
-  `stay_down`, `start_nearest`, `link_stays_in`), `joined_by_travel`, and `simplify` — pulled
-  forward from P1.5 because `stay_down` needs it (the PR notes the deviation; `simplify_indices`
-  stays P1.5). Two Carvepath oracle tests ported with the same numbers (`joined_by_travel`'s
-  12-point program; the simplify invariant), the rest hand-checked with the derivations in the
-  test comments. 52 tests pass; fmt, clippy `-D warnings` and `cargo xtask layers` clean. No
-  full CI run on this push yet; it runs before the PR is marked ready. The offset half
-  (`inset`, `Side`/`side_loops`, `profile()`, `pocket()`, `PocketStyle`, and the end-to-end
-  oracle tests) is unblocked: #4 decided 2026-12-11 (`cavalier_contours`). First half reviewed
-  (`reviews/P1.2.md`): approved with two small fixes; merges as one package with the offset half.
+  CAMCarve/routing-solidcraft#2, branch `wp/P1.2-profile-and-pocket-paths`, commits `1963f67da1`
+  (the port) and `354a6dcf65` (the review fixes) (2026-12-11). Ports into `solidcore-toolpath`:
+  the tab machinery (`TabShape`, `tab_slope`, `ring_length`, `tab_centres`, `tab_intervals`,
+  `apply_tabs`, `apply_ramped_tabs`), `Direction`/`orient`, pocket clearing (`Piece`,
+  `raster_paths`, `region_loops_contain`, `stay_down`, `start_nearest`, `link_stays_in`),
+  `joined_by_travel`, and `simplify` — pulled forward from P1.5 because `stay_down` needs it (the
+  PR notes the deviation; `simplify_indices` stays P1.5). Two Carvepath oracle tests ported with
+  the same numbers (`joined_by_travel`'s 12-point program; the simplify invariant), the rest
+  hand-checked with the derivations in the test comments. 54 tests pass; fmt, clippy
+  `-D warnings` and `cargo xtask layers` clean. No full CI run on this push yet; it runs before
+  the PR is marked ready. First half reviewed 2026-12-11 (`reviews/P1.2.md`): approved with two
+  small fixes and one optional — all three addressed in `354a6dcf65` (whole-pass order assertions
+  in the open-runs test; the scanline-margin units corrected to 1 nm; the non-finite-segment skip
+  in both tab functions, pinned by two tests that fail without it). Merges as one package with
+  the offset half. The offset half (`inset`, `Side`/`side_loops`, `profile()`, `pocket()`,
+  `PocketStyle`, and the end-to-end oracle tests) is unblocked: #4 decided 2026-12-11
+  (`cavalier_contours`).
 
 ## In progress
 (none)
@@ -85,7 +89,12 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   of `cavalier_contours`' `parallel_offset`), `Side`/`side_loops`, `profile()` and `pocket()`
   with `PocketStyle`, then the end-to-end oracle tests in `crates/engine/tests/ops.rs` (the 15
   `profile_*`, the 6 `pocket_*`, and the pass-order and multi-shape ordering tests), ported by
-  constructing `Region`s directly and asserting the same numbers.
+  constructing `Region`s directly and asserting the same numbers. The decision's conditions: pin
+  the version, add the solidcore licence-ledger row, pass `cargo xtask licences --check`,
+  `deny.toml`, the wasm build and `cargo xtask layers`, and keep every offset call behind
+  `inset`'s signature. Also port upstream's version of the simplify test (its `simplify_indices`
+  on `two_cups()`, which needs `pocket()`) — the P1.2 review noted the ported invariant test is
+  not upstream's.
 - Then Phase 1, **P1.3** (V-carve geometry) in plan order.
 
 ## Baseline CI Failures
