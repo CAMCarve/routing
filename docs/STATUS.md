@@ -273,10 +273,30 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR
   CAMCarve/routing-solidcraft#10 open against `routing`; `scripts/check.sh` on `edc841a1e9`:
   CHECK EXIT: 0 (in 1 min). Full CI running (required once for the first app-workspace change).
-  Reviewed 2026-12-11 on `edc841a1e9`: changes requested (`reviews/P2.1.md`).
+  Reviewed 2026-12-11 on `edc841a1e9`: changes requested (`reviews/P2.1.md`). Fixes in progress
+  (finding 1 — the five geometry checks in `VCarveParams::validate` are dropped, solidcore's
+  `VCarveSpec::validate` runs them, more strictly, at P4.3, and `ImagePlace::check` is dropped,
+  solidcore's is strictly stronger and needs the image; finding 2 — `Tool::validate` refuses an rpm
+  that is negative or not finite, 0 staying allowed as the message and test say, and
+  `VCarveParams::validate` stays for exactly that one check, the rpm, which no solidcore spec
+  carries; nit 4 — `Tool::validate` refuses a negative or non-finite V-bit tip diameter, matching
+  `VBitSpec::validate`'s message; nit 3 — the two deviations go into the PR body's list). They land
+  on `wp/P2.1-models` once the running CI finishes — it owns the main checkout meanwhile — and the
+  merge waits for this run's result against the baseline; re-review on the fix commit.
 
 ## In progress
-(none)
+- **P2.2 Tool library** (started 2026-12-11): `crates/feature-routing/src/library.rs` on branch
+  `wp/P2.2-tool-library` (worktree `~/projects/routing-solidcraft-p22`), stacked on #10 — the
+  library format ported verbatim (every body diffed against upstream `78e6a0c`: FILE_NAME/VERSION,
+  Cutting/Number/Geometry/LibTool/Group/Library, parse/to_text/check, find/fresh_id,
+  cutting_for/number_on/tool_for/units, starter(), job_context, feeds_for_job),
+  `Kind::use_library_tool`/`tool_mut`, and `ToolSnapshot` (the design's tools; replaces the
+  plugin's whole-library metadata copy, which stays X for P10.1). tooldb checked: same
+  `carvepath-tools.json` schema, so the unchanged port keeps both compatible. 11 new tests (43
+  total, incl. the `a_v_bit_toolpath_takes_its_bit_s_diameter_from_the_library` oracle's
+  assertions); the version guard names SolidCraft instead of the plugin — the one user-visible
+  wording change. `cargo xtask fast` running; draft PR CAMCarve/routing-solidcraft#11 open against
+  `routing`, stacked on #10 (the diff is P2.2 alone once #10 merges).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -337,6 +357,15 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   gentle arc took 5.2 s in a release build) — and `simplify_indices` keeps only the endpoints on a
   NaN/∞ `tol` (like P1.3's `simplify`); guard it as P1.3 guarded `simplify_tol` if P2.3 or P6.1
   calls it with a user value.
+- **P2.3 (when scheduled)**: `Dialect::has_m6` (feature-routing setup.rs) holds the M6 fact the
+  writer's `Syntax::m6` will hold too (carried from the P2.1 review, `reviews/P2.1.md` section 5):
+  derive one from the other so there is one source.
+- **P3.1 (when scheduled)**: a document with two toolpaths under one `ToolpathId` makes `upsert`/
+  `move_to` act on the first and `remove` drop both (P2.1 review carry). Ids are minted unique,
+  but a loaded file is hostile input: refuse or repair duplicates on load.
+- **P4/P5 (when scheduled)**: `Kind::label`, `Tool::name` and `fresh_name`'s bases are English
+  (P2.1 review carry). Names stored in a design may stay as data; anything the UI shows must go
+  through the message catalogs (`solidcraft-ui-text`).
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails

@@ -157,7 +157,7 @@ where they matter to porting (they are load-bearing inside the crate).
 | `pub enum InlayPart` | 28 | C | P2.1 |
 | `pub enum Kind` | 37 | C | P2.1 (toolpath kinds) |
 | `Kind::tool_mut` / `tool` / `depth` / `accepts` | 56–106 | C | P2.1 |
-| `Kind::use_library_tool` | 122 | C | P2.2 (library tool into a definition) |
+| `Kind::use_library_tool` | 122 | C | P2.2 (library tool into a definition) — ported in PR #11 with `Kind::tool_mut`; the oracle test `a_v_bit_toolpath_takes_its_bit_s_diameter_from_the_library` (tests/job.rs:177) is covered by `use_library_tool_takes_the_libraries_shape` |
 | `Kind::label` | 152 | C | P2.1 |
 | `Kind::relief` / `image` | 175, 183 | C | P2.1 accessors |
 | `pub struct ToolpathDef` | 194 | C | P2.1 (a definition; native adds stable id — plan §5.1) |
@@ -250,9 +250,9 @@ where they matter to porting (they are load-bearing inside the crate).
 | `pub struct Group` / `pub struct Library` | 178, 185 | C | P2.2 |
 | `Library::tools`/`find`/`find_mut`/`fresh_id` | 199–214 | C | P2.2 |
 | `Library::parse`/`to_text`/`check` | 225–239 | C | P2.2 |
-| `pub fn starter` | 286 | C | P2.2 (the researched starter set) |
-| `DESIGN_KEY` | 540 | X | design-metadata copy of the library |
-| `pub fn copy_value`/`copy_in`/`design_library` | 543–556 | X→C | metadata plumbing is X; the design's tool snapshot itself is P2.2 document data |
+| `pub fn starter` | 286 | C | P2.2 (the researched starter set) — ported verbatim in PR #11, laser entry and all (a file written here must read back in Carvepath; laser toolpaths are P8, so the entry is data nothing runs until then) |
+| `DESIGN_KEY` | 540 | X | design-metadata copy of the library — not ported; `routing.import_carvepath` (P10.1) reads the plugin's metadata with serde_json directly |
+| `pub fn copy_value`/`copy_in`/`design_library` | 543–556 | X→C | metadata plumbing is X; the design's tool snapshot itself is P2.2 document data — ported in PR #11 as `ToolSnapshot { library, tools }` with `Library::find`'s lookup (a new type, not a port: upstream copied its whole library; plan §5.1's `RoutingJob.tools` is this type, P3.1 stores it in `Document.routing`) |
 | `pub fn job_context` | 562 | C | P2.2 (material + machine selection) |
 | `pub fn feeds_for_job` | 574 | C | P2.2 (apply library cutting data to the job) |
 
@@ -377,7 +377,7 @@ goldens as the P2.3 gate; the laser golden waits for D4.**
 | `deleting_a_drawing_deletes_its_toolpath` | 99 | X | not ported (no drawings) |
 | `to_machine_needs_an_xy_plane` | 122 | M | P1 |
 | `an_inlay_cutting_both_parts_puts_the_plug_beside_the_pocket` | 142 | M | P1.3 |
-| `a_v_bit_toolpath_takes_its_bit_s_diameter_from_the_library` | 177 | C | P2.2 |
+| `a_v_bit_toolpath_takes_its_bit_s_diameter_from_the_library` | 177 | C | P2.2 — ported in PR #11 (its assertions live in `use_library_tool_takes_the_libraries_shape`) |
 | `inlay_plug_needs_a_clearing_tool_and_then_clears_its_background` | 195 | M | P1.2/P1.3 |
 | `picked_profiles_pocket_only_those` | 257 | M | P1.2/P3.2 |
 | `an_outside_profile_of_a_picked_square_runs_outside_it` | 303 | M | P1.2 |
@@ -386,14 +386,18 @@ goldens as the P2.3 gate; the laser golden waits for D4.**
 | `a_toolpath_is_out_of_date_when_its_sketch_body_or_setup_changes` | 392 | X→P3.3 | the *rules* port (relevant edit → stale; unrelated → up to date); the mechanism is native fingerprints |
 | `a_body_s_source_is_its_shape` | 461 | X→P3.3 | as above |
 
-### tests/library.rs — 9 → P2.2 (all)
+### tests/library.rs — 9 → P2.2 (5 ported in PR #11, 4 gate maths elsewhere)
 
-`starter_library_is_valid_and_round_trips` (5), `tools_are_found_by_id_name_or_number` (16),
-`exact_profiles` (35), `a_tapered_ball_nose_leaves_less_in_a_narrow_valley_than_a_wide_ball` (59),
-`cuts_deeper_than_the_tool_reaches_are_flagged` (75), `a_tool_shows_its_own_units` (91),
-`a_tapered_ball_nose_steps_over_a_fraction_of_its_tip` (103),
+Ported in PR #11: `starter_library_is_valid_and_round_trips` (5),
+`tools_are_found_by_id_name_or_number` (16), `a_tool_shows_its_own_units` (91),
 `the_starter_set_has_its_own_speeds_per_tool_and_material` (121),
-`an_export_for_another_material_takes_its_feeds_and_speed` (139).
+`an_export_for_another_material_takes_its_feeds_and_speed` (139, its metadata-copy half as the
+`ToolSnapshot` round-trip).
+Not ported (they gate maths that lives elsewhere; their model-side halves are covered):
+`exact_profiles` (35) and `a_tapered_ball_nose_steps_over_a_fraction_of_its_tip` (103) —
+`profile_height`/`stepover_width` are solidcore's `Cutter`/P2.1; the tapered-valley heightmap
+test (59) is P1.6's compensation maths; `cuts_deeper_than_the_tool_reaches_are_flagged` (75)
+needs `check_tools`, which went to P2.3.
 (`exact_profiles`/`stepover_width` also gate P1 tool-geometry maths.)
 
 ### tests/ops.rs — 47 → P1.2/P1.3/P1.4/P1.5 / P2.3
