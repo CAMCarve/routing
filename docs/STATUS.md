@@ -106,22 +106,24 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     the mapping.
 
 ## In progress
-- **P1.2**: review fixes committed and pushed (`0919e041d9`, `5e3d74e638`, `e671bf20a0`). Full CI
-  (`scripts/ci.sh`, started under the reviewer's direction, before the CI rule changed) finished
-  2026-12-11, 45 min: 19 test failures — all Baseline CI Failures (items above, now including the
-  five upstream-listed kernel tests 19–23) or upstream-known; baseline items 5, 10, 13 and 14
-  passed that run (load/timing variance). Nothing the change could reach: the app workspace does
-  not build `solidcore-toolpath`. The first `scripts/check.sh` run (old script: `xtask fast`)
-  failed on two fixable items — the workspace MSRV bump breaking clippy (fixed `5e3d74e638`, the
-  reviewer's correction) and the goldens-profile cavalier assert (fixed `e671bf20a0`) — and on 11
-  pre-existing solidcore-suite failures (see "Baseline CI Failures"; this machine has no
-  `solidcore/upstream/` clone, so several need missing TestFiles; the rest are kernel refusals in
-  untouched crates). Under the CI rule of 2026-12-11 (`0e2794a`, `9cc8455`) a solidcore-only PR is
-  gated by the new `scripts/check.sh` (affected crates only, about a minute), which is running on
-  `e671bf20a0` now. When it passes, mark the PR ready and attach its `CHECK EXIT:` line (and the
-  full CI result above, which the reviewer asked for); the reviewer or the owner merges. From now
-  on, P1 packages use `scripts/check.sh` only: no full CI per package or per review fix, one full
-  CI at the end of Phase 1.
+- **P1.2, ready for re-review 2026-12-11**: review fixes committed and pushed (`0919e041d9`,
+  `5e3d74e638`, `e671bf20a0`); full CI (`scripts/ci.sh`, started under the reviewer's direction,
+  before the CI rule changed) ran on `0919e041d9`, 45 min: 19 test failures — all Baseline CI
+  Failures (items above, now including the five upstream-listed kernel tests 19–23) or
+  upstream-known; baseline items 5, 10, 13 and 14 passed that run (load/timing variance). Nothing
+  the change could reach: the app workspace does not build `solidcore-toolpath`. The first
+  `scripts/check.sh` run (old script: `xtask fast`) failed on two fixable items — the workspace
+  MSRV bump breaking clippy (fixed `5e3d74e638`, the reviewer's correction) and the goldens-profile
+  cavalier assert (fixed `e671bf20a0`) — and on 11 pre-existing solidcore-suite failures (see
+  "Baseline CI Failures"; this machine has no `solidcore/upstream/` clone, so several need missing
+  TestFiles; the rest are kernel refusals in untouched crates). The gate proper — the new
+  `scripts/check.sh` (affected crates only, `9cc8455`) on `e671bf20a0` — passed: fmt, workspace
+  clippy `-D warnings` (clean at 1.85, confirming the correction), `solidcore-toolpath` tests,
+  wasm, layers, licences all ok; `CHECK EXIT: 0 (in 1 min)`. The PR comment carries the fix
+  mapping, the full CI result and the check line; PR CAMCarve/routing-solidcraft#2 is marked ready
+  and awaits the reviewer's re-review. The reviewer or the owner merges. From now on, P1 packages
+  use `scripts/check.sh` only: no full CI per package or per review fix, one full CI at the end of
+  Phase 1.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
