@@ -57,5 +57,19 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   clearing, its first user. The plan's P1.1 phrase "offsetting via the existing offset
   implementation" is read as P1.2's.
 
+- **2026-12-11, owner: #4, the 2D offset for `inset` (P1.2).** Option 1: `cavalier_contours`
+  0.9.0 (MIT OR Apache-2.0) becomes a dependency of `solidcore-toolpath`. It is the version
+  Carvepath and `crates/io` already use, so the ported `inset` cuts what Carvepath cut and the
+  oracle tests keep upstream's numbers. It is the solidcore workspace's first third-party
+  dependency besides `thiserror`. The port must:
+  - pin the version;
+  - add the solidcore licence-ledger row;
+  - pass `cargo xtask licences --check`, `deny.toml`, the wasm build and `cargo xtask layers`;
+  - carry over the `[profile.dev.package.cavalier_contours]` debug-assertion setting, if the
+    solidcore workspace needs it.
+
+  Known risk: SolidCraft's maintainers may refuse a new dependency in solidcore. If they do,
+  the offset is replaced behind `inset`'s signature, so keep every call going through `inset`.
+
 ## Open
 (none)

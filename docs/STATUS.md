@@ -74,13 +74,14 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   test comments. 52 tests pass; fmt, clippy `-D warnings` and `cargo xtask layers` clean. No
   full CI run on this push yet; it runs before the PR is marked ready. The offset half
   (`inset`, `Side`/`side_loops`, `profile()`, `pocket()`, `PocketStyle`, and the end-to-end
-  oracle tests) is blocked on issue #4.
+  oracle tests) is unblocked: #4 decided 2026-12-11 (`cavalier_contours`). First half reviewed
+  (`reviews/P1.2.md`): approved with two small fixes; merges as one package with the offset half.
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.2**, offset half, when #4 is answered: port `inset` (Carvepath's ~30-line wrap
+- Phase 1, **P1.2**, offset half (#4 decided: `cavalier_contours` 0.9.0, see DECISIONS.md): port `inset` (Carvepath's ~30-line wrap
   of `cavalier_contours`' `parallel_offset`), `Side`/`side_loops`, `profile()` and `pocket()`
   with `PocketStyle`, then the end-to-end oracle tests in `crates/engine/tests/ops.rs` (the 15
   `profile_*`, the 6 `pocket_*`, and the pass-order and multi-shape ordering tests), ported by
@@ -119,11 +120,7 @@ re-checked on `routing` after the next upstream sync:
 18. `unit::loft_sheet_tests::a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedge`
 
 ## Open questions
-- **#4** (label `question`, filed 2026-12-11): the offset implementation for `inset` — add
-  `cavalier_contours` 0.9.0 to `solidcore-toolpath` (recommended: parity with Carvepath's cuts,
-  already vetted in both workspaces, MIT OR Apache-2.0, already in the root
-  THIRD-PARTY-LICENSES.txt) or hand-roll a 2D offsetter (breaks parity). Blocks the offset half
-  of P1.2. (#3 decided 2026-12-10, see `docs/DECISIONS.md`.)
+(none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`, see `docs/DECISIONS.md`)
 
 ## Reviews
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
