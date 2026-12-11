@@ -53,28 +53,22 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
     forward: the G-code export command id must land in the `file` group deliberately (CODE_MAP
     §13/notes).
 
+- **P1.1 Crate and 2D primitives**: merged into `routing` 2026-12-10 (PR
+  CAMCarve/routing-solidcraft#1, merge `f0a67c4f87`, reviewed in `reviews/P1.1.md`).
+  `solidcore-toolpath` at layer 3 with Carvepath's region, ramp, pass-depth and flatten/chaining
+  maths, 25 tests. Full CI on `bc04606985` (`scripts/ci.sh`, 24 min): 18 failures, all in tests
+  that cannot reach the new crate (the app workspace does not contain it), listed under
+  "Baseline CI Failures". Not in it, by design: `sketch_regions`/nesting (P1.3) and offsetting
+  (P1.2, question #3).
+
 ## In review
-- **P1.1 Crate and 2D primitives**: draft PR CAMCarve/routing-solidcraft#1 (branch
-  `wp/P1.1-crate-and-2d-primitives`), opened 2026-12-10. `solidcore-toolpath` at layer 3
-  (DECISIONS.md #1: `layers.toml` above `cad-geom`, out of `behind`; root `NEUTRAL_CRATES` +
-  its doc comment + the open-maths test; `solidcore-public.txt` untouched), porting Carvepath's
-  `signed_area`/`Region`/`point_in_loop`/`seg_dist`, `ramp_closed`/`ramp_open`/`ramp_loop`/
-  `layer_step`, `pass_depths`, `flatten`/`Path`/`sketch_paths`/`build_loop` (as `chain_paths`/
-  `chain_loop`). Review 2026-12-10: changes requested (`reviews/P1.1.md`), five findings, all
-  fixed one commit each and pushed (`eb785fac9a` ramps end on every angle — ≥ 90° plunges, a
-  point cap refuses past it, `Option` refusal; `e028ad6bd0` `flatten`'s chord count capped;
-  `2be388f6df` `chain_loop` refuses a lone open curve; `5468936a0c` one distance function,
-  `Vec2Geom::dist`; `8a911130c6` nits; `bc04606985` pins `ramp_loop`'s refusal), hashes replied
-  on the PR. 25 tests pass; crate clippy and fmt clean. Full `cargo xtask ci` running now; the
-  PR is marked ready with its last lines once it passes. Not in the PR, by design:
-  `sketch_regions`/nesting (X-typed plugin JSON; its only test is tagged P1.3); offsetting —
-  decided for P1.2 (question #3, option 1, DECISIONS.md).
+(none)
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.2** (profile and pocket paths) once P1.1's PR is merged. Scoping done 2026-12-10
+- Phase 1, **P1.2** (profile and pocket paths): ready to start, P1.1 is merged. Scoping done 2026-12-10
   (read-only): Carvepath's `inset` (a ~30-line wrap of `cavalier_contours`' `parallel_offset`)
   ports into `solidcore-toolpath` per the #3 decision; the tab machinery (`TabShape`,
   `apply_tabs`, `apply_ramped_tabs`, `tab_centres`, `tab_intervals`, `straight_stretches`),
@@ -84,7 +78,11 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   port by constructing `Region`s directly and asserting the same numbers.
 
 ## Baseline CI Failures
-The following tests failed on upstream `main` during the P0.1 baseline check (2026-12-10). These are existing issues and not caused by Routing changes.
+Known failures that are not caused by Routing changes. A CI run passes for review when it fails
+only these. Run CI with `scripts/ci.sh` (AGENTS.md section 5): without its private home folder,
+about 40 more plugin, icon and toolbar tests fail on the owner's installed plugins.
+
+Failed on upstream `main` during the P0.1 baseline check (2026-12-10):
 
 1. `cmd::component_link::tests::legacy_whole_file_digest_uses_read_buffer_without_second_disk_read`
 2. `cmd::drawing::tests::a_drawing_file_opens_on_the_design_it_draws_and_saves_back_to_its_file`
@@ -95,6 +93,20 @@ The following tests failed on upstream `main` during the P0.1 baseline check (20
 7. `extent_tests::a_plain_to_on_an_edge_whose_face_the_profile_never_reaches_is_refused`
 8. `extent_tests::extend_to_face_on_an_edge_keeps_the_snapped_face_in_an_old_design`
 9. `tests::fillet_fit_taper_closes_to_a_point`
+
+Fail on this machine whatever the branch (CI on P1.1's `bc04606985`, 2026-12-10: none of them can
+reach P1.1's crate). Load-sensitive timings, byte comparisons and kernel cases; to be
+re-checked on `routing` after the next upstream sync:
+
+10. `dialogs_save_mesh::tests::the_app_runs_send_to_app_only_for_what_the_user_added` (ui-egui)
+11. `forms::tests::circular_surface_default_and_denser_guides_share_the_native_skin_before_and_after_sculpt`
+12. `primitive_units_tests::wedge_dialog_makes_a_wedge_and_edits_it_into_a_prismatoid`
+13. `step_export_keeps_its_bytes_and_reads_back` (kernel-solidcore, `step_export_bytes`)
+14. `tests::many_line_symmetries_solve_in_linear_time` (sketch; a timing test)
+15. `unit::boolean_regression_tests::crossed_hollow_twisted_vanes_join`
+16. `unit::boolean_regression_tests::two_sided_revolve_cut_tangent_to_a_bore_matches_the_other_order`
+17. `unit::hole_face_tests::countersunk_hole_on_plane_tangent_to_cylinder_with_flip_succeeds_across_tolerance_band`
+18. `unit::loft_sheet_tests::a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedge`
 
 ## Open questions
 (none: #3 decided 2026-12-10, see `docs/DECISIONS.md`)
