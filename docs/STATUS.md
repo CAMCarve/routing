@@ -79,7 +79,14 @@ The following tests failed on upstream `main` during the P0.1 baseline check (20
 9. `tests::fillet_fit_taper_closes_to_a_point`
 
 ## Open questions
-(none yet)
+- #1 D1: how `solidcore-toolpath` is registered (`solidcore/layers.toml` layer, `NEUTRAL_CRATES` or
+  public list). **Blocks P1.1's crate setup.**
+- #2 P1.6: may 3D toolpaths sample the display mesh, or must they query exact geometry? Blocks
+  only P1.6's body sampling.
+
+## Reviews
+- Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
+  3–5 to fold into later work.
 
 ## Found in the old projects
 (bugs or oddities noticed in the read-only reference projects; never fixed there)
