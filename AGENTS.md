@@ -127,6 +127,10 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
+- **Run builds and `cargo xtask ci` at full speed:** plain `cargo xtask ci`, with no `nice`, no
+  `CARGO_BUILD_JOBS` and no `-j` limit. SolidCraft's skills say to build with `nice` on a
+  *shared* machine; this machine is not shared, so that advice does not apply here. Don't run
+  two full CI runs at once: let one finish, or stop it, before starting another.
 - Before marking a PR ready: `cargo xtask ci` passes locally (attach its last lines), the package's
   acceptance tests pass, `docs/STATUS.md` in this repo is updated (separate commit here).
 
