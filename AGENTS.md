@@ -127,12 +127,15 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Check with `scripts/check.sh`** (from this repo's root): SolidCraft's own `cargo xtask fast`
-  against `origin/routing`. It checks what the branch changes: format, layers, licences, clippy,
-  the tests of the touched packages and, for a `solidcore/` change, every solidcore crate's tests
-  but the two slow ones and the wasm build. It takes minutes. Run it before every push and before
-  marking a PR ready. It writes `solidcraft/target/check-<branch>.log`, ending in
-  `CHECK EXIT: <code> (in N min)`; attach that line to the PR.
+- **Check with `scripts/check.sh`** (from this repo's root), against `origin/routing`. For a
+  change only under `solidcore/` it runs what that change can fail: solidcore format; clippy
+  `-D warnings` on the touched crates and every crate depending on them (on the whole solidcore
+  workspace when its `Cargo.toml` or lockfile changed); those crates' tests; the touched crates'
+  wasm check; `cargo xtask layers`; and `cargo xtask licences --check` when a manifest changed.
+  About a minute. For anything else it runs SolidCraft's own `cargo xtask fast`. Run it before
+  every push and before marking a PR ready. It writes `solidcraft/target/check-<branch>.log`,
+  ending in `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start
+  while another check on the same branch is running (exit 2): wait, don't start a second.
 - **Full CI (`scripts/ci.sh`, 25–40 minutes, the whole machine) runs only:**
   - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
     when it is otherwise ready;

@@ -34,3 +34,15 @@ unset XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME
 
 branch=$(git branch --show-current | tr '/' '-')
 mkdir -p target
+
+# One run per kind and branch at a time: a second run would share the log and fight over the
+# build folder. `take_lock ci` or `take_lock check`; the lock goes when the script exits.
+take_lock() {
+    lock="target/$1-${branch:-detached}.lock"
+    if ! mkdir "$lock" 2>/dev/null; then
+        echo "$1: another $1 run on this branch is going (pid $(cat "$lock/pid" 2>/dev/null)); wait for it" >&2
+        exit 2
+    fi
+    echo $$ >"$lock/pid"
+    trap 'rm -rf "$ci_home" "$lock"' EXIT
+}

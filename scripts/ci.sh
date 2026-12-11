@@ -10,6 +10,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/../solidcraft"
 # shellcheck source=private-home.sh
 . "$here/private-home.sh"
+take_lock ci
 
 log="target/ci-${branch:-detached}.log"
 echo "CI on $(git rev-parse --short HEAD) ($branch), log: solidcraft/$log"
