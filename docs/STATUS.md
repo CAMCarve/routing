@@ -60,19 +60,28 @@ Last upstream sync: 2026-12-10 (`main` mirrored from tangency-labs/solidcraft `m
   its doc comment + the open-maths test; `solidcore-public.txt` untouched), porting Carvepath's
   `signed_area`/`Region`/`point_in_loop`/`seg_dist`, `ramp_closed`/`ramp_open`/`ramp_loop`/
   `layer_step`, `pass_depths`, `flatten`/`Path`/`sketch_paths`/`build_loop` (as `chain_paths`/
-  `chain_loop`). 23 tests pass (5 ported with upstream's numbers, 18 new hand-checked). Checks:
-  fmt clean (both workspaces); clippy clean (crate, solidcore workspace, root xtask; `-D
-  warnings`); wasm check clean; root `cargo xtask layers` (72 crates ok) + `cargo test -p xtask`
-  (401 ok); solidcore `cargo xtask layers` (31 crates ok). Full `cargo xtask ci` still to run
-  before the PR is marked ready. Not in the PR, by design: `sketch_regions`/nesting (X-typed
-  plugin JSON; its only test is tagged P1.3) and offsetting (question #3).
+  `chain_loop`). Review 2026-12-10: changes requested (`reviews/P1.1.md`), five findings, all
+  fixed one commit each and pushed (`eb785fac9a` ramps end on every angle — ≥ 90° plunges, a
+  point cap refuses past it, `Option` refusal; `e028ad6bd0` `flatten`'s chord count capped;
+  `2be388f6df` `chain_loop` refuses a lone open curve; `5468936a0c` one distance function,
+  `Vec2Geom::dist`; `8a911130c6` nits; `bc04606985` pins `ramp_loop`'s refusal), hashes replied
+  on the PR. 25 tests pass; crate clippy and fmt clean. Full `cargo xtask ci` running now; the
+  PR is marked ready with its last lines once it passes. Not in the PR, by design:
+  `sketch_regions`/nesting (X-typed plugin JSON; its only test is tagged P1.3); offsetting —
+  decided for P1.2 (question #3, option 1, DECISIONS.md).
 
 ## In progress
 (none)
 
 ## Next
-- Phase 1, **P1.2** (profile and pocket paths) once P1.1's PR is merged; its first step should
-  resolve question #3 (where 2D offsetting lives) before building pocket clearing.
+- Phase 1, **P1.2** (profile and pocket paths) once P1.1's PR is merged. Scoping done 2026-12-10
+  (read-only): Carvepath's `inset` (a ~30-line wrap of `cavalier_contours`' `parallel_offset`)
+  ports into `solidcore-toolpath` per the #3 decision; the tab machinery (`TabShape`,
+  `apply_tabs`, `apply_ramped_tabs`, `tab_centres`, `tab_intervals`, `straight_stretches`),
+  `orient`, `stay_down`, `raster_paths` and `joined_by_travel` need no offset; `simplify`
+  (tagged P1.5) is called by `profile`/`pocket` at 0.002 mm, so it either pulls forward or the
+  PR notes the deviation; the P1.2-tagged Carvepath tests are end-to-end `vcarve()` tests and
+  port by constructing `Region`s directly and asserting the same numbers.
 
 ## Baseline CI Failures
 The following tests failed on upstream `main` during the P0.1 baseline check (2026-12-10). These are existing issues and not caused by Routing changes.
@@ -94,7 +103,9 @@ The following tests failed on upstream `main` during the P0.1 baseline check (20
 - Phase 0: accepted 2026-12-10 (`reviews/P0.md`), with findings 1–2 above as questions and nits
   3–5 to fold into later work.
 - P1.1: changes requested 2026-12-10 (`reviews/P1.1.md`): bound the ramps and `flatten`,
-  `chain_loop` refuses a lone open curve, plus minor items. See the comment on PR #1.
+  `chain_loop` refuses a lone open curve, plus minor items. All five addressed in six commits
+  pushed 2026-12-10 (hashes in the comment on PR #1); awaiting re-review once the full
+  `cargo xtask ci` passes and the PR is marked ready.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
