@@ -273,8 +273,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   model + serde, no `solidcore-toolpath` dependency (conversions land at P4.3 compute time).
   32 tests porting upstream's C-tagged model tests; clippy/layers/app-geometry/maths-copies
   clean. Deviations (flipped mirror → solidcore with P4.3; check_against/check_tools → P2.3;
-  Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR open
-  against `routing`; `scripts/check.sh` result to be attached when it passes.
+  Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR
+  CAMCarve/routing-solidcraft#10 open against `routing`; `scripts/check.sh` on `edc841a1e9`:
+  CHECK EXIT: 0 (in 1 min). Full CI running (required once for the first app-workspace change).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
