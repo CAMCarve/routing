@@ -1,0 +1,48 @@
+Routing: fingerprints of a toolpath's inputs, and the stale rules (P3.3)
+
+A toolpath can now tell whether it is still up to date. Each toolpath saves
+the fingerprint of everything it was last computed from — its sources' exact
+solved geometry, its parameters and tool, and the Job and Machine Setups —
+as `ToolpathDef::inputs`, a SHA-256 digest in hex (plan §5.1). The new
+`routing_fingerprint` in doc takes that fingerprint from the design as it
+stands, and `toolpath_state` is the rule: a source that is not found needs
+attention first (P3.2's statuses — a lost source must be picked again, not
+queued for a computation that cannot run); otherwise the saved fingerprint
+against the inputs now — none, never computed; the same, up to date;
+different, stale, to be recomputed in the background (P4.4's adoption rule
+keys on this).
+
+The rules are Carvepath's, ported (engine job.rs at 78e6a0c): every number
+is rounded to 0.1 µm and the solver's flags (`fixed`, `fully_constrained`)
+are dropped at any depth, so solver noise and moves far below a micron do
+not count; a sketch counts through its solved geometry — plane, points,
+curves, 3D wires, the profiles' curve membership — never through its
+constraints; a body through its measured shape (volume, area, centroid,
+box). Where the two differ, toward the plan: the toolpath's own parameters
+and tool are in the fingerprint (the plugin recomputed on every edit, so
+Carvepath's did not carry them, and the native compute is a background job
+that has to), the digest is SHA-256 and not FNV-1a (the inventory), and it
+rides on the toolpath under its stable id, not on a map keyed by name — a
+rename, a reordering or a duplicate-repair renumbering leaves the toolpath
+up to date.
+
+The fingerprint is cache state: a toolpath never computed saves no `inputs`
+field (skipped when None, the pending change has no step, no older design is
+rewritten), and the load refuses a fingerprint that is not 64 hex digits as
+damaged, the way the source bounds are.
+
+Tests: doc's routing_fingerprint_tests ports Carvepath's oracle
+(a_toolpath_is_out_of_date_when_its_sketch_body_or_setup_changes): an
+unrelated edit (another sketch's curve, an unrelated body) leaves the
+toolpath up to date; a moved curve, a thinner job, a changed machine, a
+changed material, a changed depth, a changed bit, a resized body, an
+answered split make it stale; a 1e-9 mm move and the solver's fixed flags
+are inert; a deleted curve needs attention, naming the curve, not merely
+stale. doc's routing.rs pins the round trip, the refusal shapes and the
+duplicate-repair keeping each toolpath's own fingerprint; feature-routing
+pins the fingerprint type's rule.
+
+The format change is one file, crates/doc/src/format/pending/routing-toolpath-inputs.rs,
+note only, per the one-file-per-change rule.
+
+Co-Authored-By: OpenCode <noreply@opencode.ai>

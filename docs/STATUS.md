@@ -504,7 +504,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+- **P3.3 fingerprints and staleness** (`wp/P3.3-fingerprints`): fingerprints of a toolpath's
+  inputs — sources' exact solved geometry, its parameters and tool, the setups — and the stale /
+  needs-attention rules. Carvepath's rules ported (`settled`'s 0.1 µm quantum and flag drop,
+  whole-sketch geometry, measured bodies), widened per the plan to carry the toolpath's own
+  parameters and tool (the plugin recomputed on every edit, so its fingerprint did not); SHA-256
+  instead of FNV-1a; the digest rides on the toolpath (`ToolpathDef::inputs`, plan §5.1), so the
+  duplicate-id repair needs no remap. Pending format change `routing-toolpath-inputs`. Tests
+  port Carvepath's oracle (`a_toolpath_is_out_of_date_when_its_sketch_body_or_setup_changes`):
+  unrelated edits up to date, moved curve / setup / parameter / tool / body stale, solver noise
+  and flags inert, gone sources needs-attention.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
