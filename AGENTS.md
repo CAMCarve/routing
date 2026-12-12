@@ -152,25 +152,27 @@ In `CAMCarve/routing-solidcraft`:
   a shared `CARGO_TARGET_DIR`, starts cold again. Reviewers' short-lived worktrees build only the
   package under review, never `check.sh`.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs only:**
-  - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
-    when it is otherwise ready;
-  - after an upstream sync, on `routing`, **once `routing` changes the app workspace**;
-  - once at the end of each phase, on `routing`, **once `routing` changes the app workspace**.
+  - once at the end of each phase, on `routing` (from Phase 2 on: Phase 1's end used the check
+    below);
+  - for a PR that changes a crate other app-workspace crates depend on (a dependent, not the
+    crate's own tests, is what `check.sh` cannot reach), or workspace-wide files: the root
+    `Cargo.toml`, `xtask/`, `deny.toml`. Once, when the PR is otherwise ready;
+  - after an upstream sync, on `routing`, once `routing` has such a crate.
 
-  A PR that changes only `solidcore/` (all of Phase 1) never needs it: the app workspace does not
-  build `solidcore-toolpath`, so no app test can reach the change. For the same reason, while
-  `routing`'s only changes outside `solidcore/` are bookkeeping and sync adaptations (the `xtask`
-  layer lists, the generated `THIRD-PARTY-LICENSES.txt`, a lint fix a sync needed), full CI after
-  a sync or at a phase end would only re-run upstream's own tests on upstream's code: instead,
-  run `CHECK_BASE=main scripts/check.sh` on `routing`, which checks everything `routing` adds on
-  top of SolidCraft's `main` against the newly merged code (`cargo xtask fast` over those files:
-  the quick repository checks, the touched packages' tests, and clippy over both whole
-  workspaces, which catches the macOS-only lint failures upstream's Linux CI never sees, as the
-  first 2026-12-11 sync's did). (Owner, 2026-12-11: the
-  post-sync full CI took about 90 minutes and tested no Routing code.) The first PR that changes
-  the app workspace (P2.1) brings the full runs back. Never wait for full CI before
-  asking for a review, and never run it again for review fixes that touch only `solidcore/`.
-  Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
+  Everything else is checked by `scripts/check.sh` alone. `cargo xtask fast` tests the packages a
+  change touches; full CI adds only the packages that depend on them. So a PR whose changes sit in
+  crates nothing else builds on needs no full run: all of Phase 1 (`solidcore/`, which the app
+  workspace does not build) and all of Phase 2 (`crates/feature-routing`, which no app crate
+  depends on until `doc` takes it in P3.1). (Owner, 2026-12-11: P2.1's and P2.2's full runs
+  re-tested upstream's code and found only the baseline failures.) Check what depends on a crate
+  with `grep -l <crate> crates/*/Cargo.toml apps/*/Cargo.toml`. After a sync while no such crate
+  exists, run `CHECK_BASE=main scripts/check.sh` on `routing` instead: it checks everything
+  `routing` adds on top of SolidCraft's `main` against the newly merged code (`cargo xtask fast`
+  over those files: the quick repository checks, the touched packages' tests, and clippy over both
+  whole workspaces, which catches the macOS-only lint failures upstream's Linux CI never sees, as
+  the first 2026-12-11 sync's did). Never wait for full CI before asking for a review, and never
+  run it again for review fixes unless they change a depended-on crate. Never run a bare
+  `cargo xtask ci`. Don't run two full CI runs at once.
 - Both scripts give the tests a private, empty home folder: SolidCraft keeps its per-user data
   (installed plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is
   the owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing

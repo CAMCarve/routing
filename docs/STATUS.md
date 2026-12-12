@@ -304,8 +304,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `routing`, stacked on #10 (the diff is P2.2 alone once #10 merges).
   Reviewed 2026-12-11 on `2c378df58f` (`reviews/P2.2.md`): approved once `scripts/check.sh`
   passes and the PR is ready; nit 1 (one shared lookup for `Library::find`/`ToolSnapshot::find`)
-  recommended before the merge. Real Carvepath library files round-trip byte-identical. Full CI
-  needed once (app workspace).
+  recommended before the merge. Real Carvepath library files round-trip byte-identical. No full CI
+  (AGENTS.md §5 as amended 2026-12-11; the P2.2 run was stopped on the owner's word). Nit 1
+  landed as `38e64f42dd`; `check.sh` on it: CHECK EXIT: 0 (in 28 min, a cold worktree build).
   #10 merged, so the branch absorbed it (`0787a7cc15`; no overlap with the review fixes — P2.2
   touches Cargo.toml/job.rs/lib.rs/library.rs, the fixes tool.rs/ops.rs/image.rs) and nit 1 landed
   as `38e64f42dd`: one private `find_tool` over an iterator of `&LibTool`, called from both `find`s,
