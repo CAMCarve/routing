@@ -1,0 +1,17 @@
+Routing: feature-routing joins the model cache's key (P3.4)
+
+P3.1 made `doc` depend on `feature-routing` without naming it in
+EVALUATION_CRATES (crates/io/build.rs), so an edit to feature-routing
+would not invalidate saved models: a design could open with a model the
+code before the edit computed. The Phase 3 end CI caught it in
+the_cache_key_covers_every_crate_the_model_is_computed_from (2026-12-12,
+full CI on 437d041563); check.sh compiled io as a dependent but does not
+run dependents' tests, and the routing repo's guard (c6bbfd3) now runs
+that test whenever an app manifest changes.
+
+One line: feature-routing keyed between feature-route and
+feature-shaft-spline. feature-routing has no solidcraft-* dependencies,
+so the walk from doc gains exactly the one crate, and the test's
+set-equality assertion passes with it.
+
+Co-Authored-By: OpenCode <noreply@opencode.ai>

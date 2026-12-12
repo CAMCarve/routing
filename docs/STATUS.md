@@ -537,7 +537,12 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+- **P3.4 Model cache key** (draft PR
+  [routing-solidcraft#17](https://github.com/CAMCarve/routing-solidcraft/pull/17)): `feature-routing`
+  added to `EVALUATION_CRATES` in `crates/io/build.rs` — the fix scheduled from the Phase 3 end CI
+  (above). Branch `wp/P3.4-model-cache-key` from `origin/routing` (`437d041563`), in the long-lived
+  worktree, commit `730ff80bdc`. The failing test passes
+  (`the_cache_key_covers_every_crate_the_model_is_computed_from`, 1/1); `check.sh` running.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
