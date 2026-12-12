@@ -379,6 +379,12 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     `cargo xtask fast`; full CI moved to phase ends only). On the final head `91e30abd6f`:
     `CHECK EXIT: 0 (in 1 min)`, 15/15 steps ok, `app-geometry` included; the fix pushed and PR
     #12 marked ready 2026-12-12.
+  Reviewed 2026-12-11 on `91e30abd6f` (`reviews/P2.3.md`): changes requested — finding 1, the
+  writer writes non-finite numbers for everything but the feeds (`M3 SNaN`, `G0 Zinf`,
+  `G1 ZNaN`, `G0 XNaN`, `G4 Pinf`, probed); refuse them before writing. Goldens independently
+  confirmed (14 byte for byte), deviations 1–7 accepted (4 confirmed). `check.sh` on the head:
+  CHECK EXIT: 0 (in 1 min). The owner asked for the merge once approved.
+
 
 ## In progress
 (none)
