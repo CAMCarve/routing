@@ -16,10 +16,14 @@
 # CHECK_BASE=<branch on origin> checks against another base (default `routing`). After an upstream
 # sync, `CHECK_BASE=main scripts/check.sh` on `routing` checks everything routing adds on top of
 # SolidCraft's main against the newly merged upstream code (AGENTS.md section 5).
-# The log goes to solidcraft/target/check-<branch>.log; its last line is `CHECK EXIT: <code>`.
+# Run it from a SolidCraft checkout (solidcraft/ or a worktree) to check that checkout; from
+# anywhere else it checks solidcraft/. The log goes to <checkout>/target/check-<branch>.log;
+# its last line is `CHECK EXIT: <code>`.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-cd "$here/../solidcraft"
+# Check the SolidCraft checkout this runs from (a worktree too), else solidcraft/.
+top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+if [[ -n "$top" && -d "$top/xtask" && -d "$top/solidcore" ]]; then cd "$top"; else cd "$here/../solidcraft"; fi
 # shellcheck source=private-home.sh
 . "$here/private-home.sh"
 take_lock check
@@ -29,7 +33,7 @@ base="origin/$base_branch"
 git fetch -q origin "$base_branch" || { echo "check: could not fetch $base" >&2; exit 1; }
 log="target/check-${branch:-detached}.log"
 : >"$log"
-echo "Check on $(git rev-parse --short HEAD) ($branch) against $base, log: solidcraft/$log"
+echo "Check on $(git rev-parse --short HEAD) ($branch) against $base, log: $PWD/$log"
 start=$(date +%s)
 
 changed=$( {

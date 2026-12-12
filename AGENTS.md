@@ -133,9 +133,15 @@ In `CAMCarve/routing-solidcraft`:
   workspace when its `Cargo.toml` or lockfile changed); those crates' tests; the touched crates'
   wasm check; `cargo xtask layers`; and `cargo xtask licences --check` when a manifest changed.
   About a minute. For anything else it runs SolidCraft's own `cargo xtask fast`. Run it before
-  every push and before marking a PR ready. It writes `solidcraft/target/check-<branch>.log`,
-  ending in `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start
-  while another check on the same branch is running (exit 2): wait, don't start a second.
+  every push and before marking a PR ready. It writes `target/check-<branch>.log` in the
+  checkout it checked, ending in `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It
+  refuses to start while another check on the same branch is running (exit 2): wait, don't
+  start a second.
+- **Working in a worktree** of `solidcraft/`: run `~/projects/routing/scripts/check.sh` (and
+  `ci.sh`) from inside the worktree; both check the SolidCraft checkout they are run from, and
+  `solidcraft/` when run from anywhere else. Never run a bare `cargo xtask fast` or `xtask ci`
+  instead: the scripts give the private home folder, the lock and the log (which the owner's
+  build monitor reads).
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs only:**
   - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
     when it is otherwise ready;

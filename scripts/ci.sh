@@ -4,16 +4,20 @@
 # AGENTS.md section 5 asks for it. For everyday checks use scripts/check.sh.
 #
 # Usage: scripts/ci.sh [extra arguments for `cargo xtask ci`]
-# The log goes to solidcraft/target/ci-<branch>.log; its last line is `CI EXIT: <code>`.
+# Run it from a SolidCraft checkout (solidcraft/ or a worktree) to check that checkout; from
+# anywhere else it checks solidcraft/. The log goes to <checkout>/target/ci-<branch>.log;
+# its last line is `CI EXIT: <code>`.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-cd "$here/../solidcraft"
+# Check the SolidCraft checkout this runs from (a worktree too), else solidcraft/.
+top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+if [[ -n "$top" && -d "$top/xtask" && -d "$top/solidcore" ]]; then cd "$top"; else cd "$here/../solidcraft"; fi
 # shellcheck source=private-home.sh
 . "$here/private-home.sh"
 take_lock ci
 
 log="target/ci-${branch:-detached}.log"
-echo "CI on $(git rev-parse --short HEAD) ($branch), log: solidcraft/$log"
+echo "CI on $(git rev-parse --short HEAD) ($branch), log: $PWD/$log"
 start=$(date +%s)
 HOME="$ci_home" cargo xtask ci "$@" >"$log" 2>&1
 code=$?
