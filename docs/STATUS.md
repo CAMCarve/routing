@@ -318,12 +318,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   head `38e64f42dd` (nit 1's shared `find_tool`, looked at before the merge).
 
 ## In review
-(none)
-
-## In progress
-- **P2.3 G-code writer** (started 2026-12-11): branch `wp/P2.3-gcode-writer` from `origin/routing`
-  (`a2882e989d`), in the long-lived worktree (its CI run was the one stopped on the owner's word;
-  the worktree is free). Plan: `.opencode/plans/p2.3-gcode-writer.md` (routing repo). Scope settled
+- **P2.3 G-code writer** (started 2026-12-11; draft PR #12, gate passed, full CI pending):
+  branch `wp/P2.3-gcode-writer` from `origin/routing` (`a2882e989d`), in the long-lived worktree
+  (its CI run was the one stopped on the owner's word; the worktree is free). Plan: `.opencode/plans/p2.3-gcode-writer.md` (routing repo). Scope settled
   from the inventory and the two P2.x reviews: port `Out`, `job_gcode`/`job_gcode_post`/
   `job_gcode_notes`, `Post` + `plain`/`for_side`/`from_setup`, `Syntax` + `dwell_code` +
   `Syntax::GRBL`, `Comment`/`Pause` (the writer's `Syntax` holds solidcore's `DwellWord` — one
@@ -370,6 +367,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     need `vcarve_operations` and the OB fixture); the inventory and PR say so.
   - Gate: `scripts/check.sh` on `2e505f6bd3` — `CHECK EXIT: 0 (in 19 min)`, `xtask fast ok`
     (log `target/check-wp-P2.3-gcode-writer.log`).
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
