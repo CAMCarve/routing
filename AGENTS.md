@@ -127,18 +127,23 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Check with `scripts/check.sh`**, against `origin/routing`. It checks what the change can
-  break, in both workspaces, and nothing else: `scripts/affected.py` finds the packages whose
-  files changed, the packages a root manifest or lockfile change names, and every package that
-  depends on them (into the app for the solidcore crates it uses). On those: format, clippy
-  `-D warnings` (the whole workspace when its lints or shared package fields changed), their tests,
-  and the touched library crates' wasm check; then always `cargo xtask layers`, `app-geometry`,
-  `maths-copies`, `lists`, and `licences --check` when a manifest changed. A few minutes. It never
-  runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere: for a change that
-  touched `solidcore/` and a manifest it ran every solidcore test and built every shared crate, 49
-  minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3, 2026-12-11). Run
-  it before every push and before marking a PR ready; `-p <package>` adds a package to clippy and
-  test. It writes `target/check-<branch>.log` in the checkout it checked, ending in
+- **Check with `scripts/check.sh`**, against `origin/routing`. It runs only what the change
+  needs: `scripts/affected.py` finds the *touched* packages (whose files changed, or which a root
+  manifest or lockfile change names) and their *dependents* (every package depending on them, into
+  the app for the solidcore crates it uses). The touched packages get format, clippy `-D warnings`
+  (the whole workspace when its lints or shared package fields changed), their tests and the
+  library crates' wasm check; the dependents are only compiled (`cargo check`), to prove the change
+  doesn't break their build. Tests use the incremental dev profile. Dependents' tests are not run: `doc` and `engine` have most of the app
+  as dependents, the UI's thousands of tests among them, and running those kept P3.1's check going
+  past 25 minutes (2026-12-12); the phase-end full CI runs them. Then always `cargo xtask layers`,
+  `app-geometry`, `maths-copies`, `lists`, and `licences --check` when a manifest changed. A few
+  minutes. It never runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere:
+  for a change that touched `solidcore/` and a manifest it ran every solidcore test and built every
+  shared crate, 49 minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3,
+  2026-12-11). Run it before every push and before marking a PR ready, not after every edit (the
+  inner loop is `cargo test -p <the package you are changing>`); `-p <package>` adds a package to
+  clippy and test, for a change meant to alter a dependent's behaviour. It writes
+  `target/check-<branch>.log` in the checkout it checked, ending in
   `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start while another
   check on the same branch is running (exit 2): wait, don't start a second.
 - **Working in a worktree** of `solidcraft/`: run `~/projects/routing/scripts/check.sh` (and

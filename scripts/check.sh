@@ -2,13 +2,18 @@
 # The everyday check of a work package, against `routing`, with a private home folder and at full
 # speed (see private-home.sh). Minutes, not the full CI's 60–90.
 #
-# It checks what the change can break, in both workspaces, and nothing else (affected.py works it
-# out: the packages whose files changed, the packages a root manifest or lockfile change names, and
-# every package depending on them, across into the app for the solidcore crates it uses):
-# - format of the changed files' packages;
-# - clippy -D warnings on the affected packages (the whole workspace when its lints or shared
-#   package fields changed);
-# - the affected packages' tests (nextest, the `ci` profile, so the full CI's builds are reused);
+# It runs only what the change needs (affected.py works out the "touched" packages, whose files
+# changed or which a root manifest or lockfile change names, and the "dependents", every package
+# depending on them, across into the app for the solidcore crates it uses):
+# - format of the touched packages;
+# - clippy -D warnings on the touched packages, all targets (the whole workspace when its lints or
+#   shared package fields changed);
+# - a compile check of the dependents (`cargo check`, their libraries and binaries): a change must
+#   not break the build of anything that uses it. Their code did not change, so they are not
+#   linted, and their tests are not run: a crate such as `doc` has most of the app as dependents
+#   (the UI's thousands of tests among them), and the phase-end full CI runs all of those;
+# - the touched packages' tests (nextest, dev profile: incremental, so a re-run after an edit
+#   rebuilds only what changed; the `ci` profile recompiled all of `doc` each time, 7 min vs 2);
 # - the wasm check of the touched library packages;
 # - the quick repository checks: `cargo xtask layers`, `app-geometry`, `maths-copies`, `lists`,
 #   and `licences --check` when a manifest or lockfile changed.
@@ -16,7 +21,8 @@
 # (every solidcore test for any solidcore change, every shared crate for a manifest change), close
 # to an hour here. The full CI at each phase end runs everything (AGENTS.md section 5).
 #
-# Usage: scripts/check.sh [-p <package> ...]   (extra app packages to clippy and test)
+# Usage: scripts/check.sh [-p <package> ...]   (extra app packages to clippy and test, when a
+# change is known to alter a dependent's behaviour)
 # CHECK_BASE=<branch on origin> checks against another base (default `routing`). CHECK_CLIPPY_ALL=1
 # runs clippy over both whole workspaces. After an upstream sync, `CHECK_BASE=main
 # CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` checks everything routing adds on top of
@@ -64,16 +70,20 @@ sc_global=$(field solidcore global)
 read -r -a app_aff <<<"$(field app affected)"
 read -r -a app_touch <<<"$(field app touched)"
 app_global=$(field app global)
+app_touch+=(${extra[@]+"${extra[@]}"})
+# The dependents: affected but not touched; compiled, not linted or tested.
+not_in() { local x=$1; shift; for y in "$@"; do [ "$x" = "$y" ] && return 1; done; return 0; }
+sc_dep=(); for c in ${sc_aff[@]+"${sc_aff[@]}"}; do not_in "$c" ${sc_touch[@]+"${sc_touch[@]}"} && sc_dep+=("$c"); done
+app_dep=(); for c in ${app_aff[@]+"${app_aff[@]}"}; do not_in "$c" ${app_touch[@]+"${app_touch[@]}"} && app_dep+=("$c"); done
 [ "${CHECK_CLIPPY_ALL:-0}" = 1 ] && { sc_global=yes; app_global=yes; }
 manifest=no
 [ "$(field solidcore manifest)" = yes ] || [ "$(field app manifest)" = yes ] && manifest=yes
 unowned="$(field solidcore unowned) $(field app unowned)"
-app_aff+=(${extra[@]+"${extra[@]}"})
 
 {
     echo "check: $(printf '%s\n' "$changed" | grep -c .) changed file(s)"
-    echo "check: solidcore: touched ${sc_touch[*]:-none}; affected ${sc_aff[*]:-none}; whole workspace: $sc_global"
-    echo "check: app: touched ${app_touch[*]:-none}; affected ${app_aff[*]:-none}; whole workspace: $app_global"
+    echo "check: solidcore: touched ${sc_touch[*]:-none}; dependents (compile only) ${sc_dep[*]:-none}; whole workspace: $sc_global"
+    echo "check: app: touched ${app_touch[*]:-none}; dependents (compile only) ${app_dep[*]:-none}; whole workspace: $app_global"
     [ -n "${unowned// /}" ] && echo "check: files no package owns (the phase-end full CI covers them):$unowned"
 } | tee -a "$log"
 
@@ -94,16 +104,22 @@ step() {
 setp() { P=(); for c in "$@"; do P+=(-p "$c"); done; }
 
 # solidcore/
-if [ ${#sc_aff[@]} -gt 0 ] || [ "$sc_global" = yes ]; then
+if [ ${#sc_aff[@]} -gt 0 ] || [ ${#sc_touch[@]} -gt 0 ] || [ "$sc_global" = yes ]; then
     step "solidcore fmt" bash -c 'cd solidcore && cargo fmt --all --check'
     if [ "$sc_global" = yes ]; then
         step "solidcore clippy (workspace)" bash -c 'cd solidcore && cargo clippy --workspace --all-targets -- -D warnings'
     else
-        setp ${sc_aff[@]+"${sc_aff[@]}"}
-        step "solidcore clippy" bash -c 'cd solidcore && cargo clippy "$@" --all-targets -- -D warnings' _ "${P[@]}"
+        if [ ${#sc_touch[@]} -gt 0 ]; then
+            setp "${sc_touch[@]}"
+            step "solidcore clippy" bash -c 'cd solidcore && cargo clippy "$@" --all-targets -- -D warnings' _ "${P[@]}"
+        fi
     fi
-    if [ ${#sc_aff[@]} -gt 0 ]; then
-        setp "${sc_aff[@]}"
+    if [ ${#sc_dep[@]} -gt 0 ]; then
+        setp "${sc_dep[@]}"
+        step "solidcore dependents compile" bash -c 'cd solidcore && cargo check "$@"' _ "${P[@]}"
+    fi
+    if [ ${#sc_touch[@]} -gt 0 ]; then
+        setp "${sc_touch[@]}"
         step "solidcore tests" bash -c 'cd solidcore && cargo nextest run --no-tests=pass "$@"' _ "${P[@]}"
     fi
     for t in ${sc_touch[@]+"${sc_touch[@]}"}; do
@@ -113,7 +129,7 @@ if [ ${#sc_aff[@]} -gt 0 ] || [ "$sc_global" = yes ]; then
 fi
 
 # The app workspace.
-if [ ${#app_aff[@]} -gt 0 ] || [ "$app_global" = yes ]; then
+if [ ${#app_aff[@]} -gt 0 ] || [ ${#app_touch[@]} -gt 0 ] || [ "$app_global" = yes ]; then
     if [ ${#app_touch[@]} -gt 0 ]; then
         setp "${app_touch[@]}"
         step "app fmt" cargo fmt "${P[@]}" --check
@@ -121,12 +137,18 @@ if [ ${#app_aff[@]} -gt 0 ] || [ "$app_global" = yes ]; then
     if [ "$app_global" = yes ]; then
         step "app clippy (workspace)" cargo clippy --workspace --all-targets -- -D warnings
     else
-        setp ${app_aff[@]+"${app_aff[@]}"}
-        step "app clippy" cargo clippy "${P[@]}" --all-targets -- -D warnings
+        if [ ${#app_touch[@]} -gt 0 ]; then
+            setp "${app_touch[@]}"
+            step "app clippy" cargo clippy "${P[@]}" --all-targets -- -D warnings
+        fi
     fi
-    if [ ${#app_aff[@]} -gt 0 ]; then
-        setp "${app_aff[@]}"
-        step "app tests" cargo nextest run --cargo-profile ci --no-tests=pass "${P[@]}"
+    if [ ${#app_dep[@]} -gt 0 ]; then
+        setp "${app_dep[@]}"
+        step "app dependents compile" cargo check "${P[@]}"
+    fi
+    if [ ${#app_touch[@]} -gt 0 ]; then
+        setp "${app_touch[@]}"
+        step "app tests" cargo nextest run --no-tests=pass "${P[@]}"
     fi
     for t in ${app_touch[@]+"${app_touch[@]}"}; do
         # The wasm build is of the library crates: the apps and xtask are native.
