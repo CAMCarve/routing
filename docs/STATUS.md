@@ -420,6 +420,13 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   reserved file names (`Aux.nc`), the zip through `crates/io`, `Tool::validate` after
   `feeds_for_job`. Owner, 2026-12-12: the "(Job Setup)" wording stays.
 
+- **Phase 2 end: full CI on `routing`** (2026-12-12, `scripts/ci.sh` on `e6d61d3c45`, 74 min, log
+  `solidcraft/target/ci-routing.log`): `CI EXIT: 1` — 37,691 tests run, 19 failed, all 19 on the
+  Baseline CI Failures list, nothing new. All 67 `feature-routing` tests passed; steps 1–16 (fmt,
+  the repository checks, clippy over the app workspace) passed. Step 18 (`web-offline-test`) did
+  not run, as `xtask ci` stops at step 17's baseline failures, as in every earlier run. Phase 2
+  (P2.1–P2.4) is done.
+
 ## In review
 (none)
 
