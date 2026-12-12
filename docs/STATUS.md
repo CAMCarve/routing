@@ -395,6 +395,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   merged 2026-12-11 as CAMCarve/routing-solidcraft#12 (`26b1a0cf9d`), pinned to the reviewed head.
 
 ## In review
+(none)
 
 ## In progress
 (none)
