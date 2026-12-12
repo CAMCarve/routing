@@ -532,15 +532,13 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   change to `feature-routing` would not invalidate cached models. `check.sh` compiled `io` (a
   dependent) but does not run dependents' tests, which is how it got through. Fix scheduled as
   work package P3.4 (below); Phase 3 is done once it merges.
+- **P3.4 Model cache key** (merged 2026-12-12 as `7f111bebf1`): `feature-routing` joins
+  `EVALUATION_CRATES` in `crates/io/build.rs` (P3.1 made `doc` depend on it), the regression the
+  Phase 3 full CI found. Reviewed on `730ff80bdc` (`reviews/P3.4.md`): approved; verified by the
+  cache-key test and `io`'s 115 design tests. Merged on the owner's word as
+  CAMCarve/routing-solidcraft#17, pinned to the reviewed head. **Phase 3 is done.**
 
 ## In review
-- **P3.4 Model cache key** (PR
-  [routing-solidcraft#17](https://github.com/CAMCarve/routing-solidcraft/pull/17)): `feature-routing`
-  added to `EVALUATION_CRATES` in `crates/io/build.rs` — the fix scheduled from the Phase 3 end CI
-  (above). Branch `wp/P3.4-model-cache-key` from `origin/routing` (`437d041563`), commit
-  `730ff80bdc`. The failing test passes
-  (`the_cache_key_covers_every_crate_the_model_is_computed_from`, 1/1); `check.sh` on the fix:
-  `CHECK EXIT: 0 (in 6 min)`. PR marked ready for review.
 
 ## In progress
 - **P4.1 The routing command family** (draft PR
@@ -584,10 +582,6 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
-- **P3.4 Model cache key (fix, found at the Phase 3 end CI, 2026-12-12)**: add `feature-routing`
-  to `EVALUATION_CRATES` in `crates/io/build.rs` (P3.1 made `doc` depend on it), so
-  `solidcraft-io`'s `the_cache_key_covers_every_crate_the_model_is_computed_from` passes. One
-  line plus the test run: `scripts/check.sh -p solidcraft-io`.
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
   pre-existing third-party dependencies (`thiserror`, `serde`, `serde_json`, `spade`
   (solidcore-meshfit), `cadmpeg-ir` (solidcore-cadir), `pedantic` (dev lint)). Decision #4's
