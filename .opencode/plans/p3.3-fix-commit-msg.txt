@@ -1,0 +1,26 @@
+Routing: the body's faces join its fingerprint (P3.3 review, finding 1)
+
+A body source was fingerprinted by four whole-body numbers — volume,
+area, centroid and box — that a symmetric edit leaves unchanged: the
+review's probe moves two pockets 10 mm inwards on a plate and all four
+numbers stay, so the toolpath stayed "up to date" and would have cut the
+old pockets (AGENTS.md §7's first priority, failing silently).
+
+The body's shape now rides face by face: each B-rep face's area and
+centroid, from the kernel's face_count/face_centroid, sorted so the face
+order does not matter, beside the four whole-body numbers. Any face
+moving or changing size changes the digest. A mesh body has no B-rep
+faces (face_centroid gives None for it); its four whole-body numbers
+still ride. A face the kernel cannot integrate is a needs-attention
+reason, the way a failed measure is.
+
+This also restores Carvepath's dropped faces key, in stronger form:
+Carvepath's body_source kept the inspect output's faces; this keeps each
+face's area and centre.
+
+Tests: the review's probe (two pockets moved symmetrically: the four
+whole-body numbers equal at the 0.1 µm quantum, the state Stale) and the
+mirror case (one pocket moved to its mirror position across the centre
+plane).
+
+Co-Authored-By: OpenCode <noreply@opencode.ai>

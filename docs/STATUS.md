@@ -524,7 +524,8 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   inwards stay "up to date" and would cut the old shape). The fix per the review: the body's
   per-face `(area, centroid)` list, sorted, joins the fingerprint through the kernel's
   `face_count`/`face_centroid`, the four whole-body numbers stay, and the probe plus a mirror
-  case become tests. Fix in progress.
+  case become tests. Fix in `b1f7af13b1` (14/14 fingerprint tests pass); re-review pending,
+  `check.sh` re-running on the fix.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
