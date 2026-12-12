@@ -13,7 +13,11 @@
 #   linted, and their tests are not run: a crate such as `doc` has most of the app as dependents
 #   (the UI's thousands of tests among them), and the phase-end full CI runs all of those;
 # - the touched packages' tests (nextest, dev profile: incremental, so a re-run after an edit
-#   rebuilds only what changed; the `ci` profile recompiled all of `doc` each time, 7 min vs 2);
+#   rebuilds only what changed; the `ci` profile recompiled all of `doc` each time, 7 min vs 2).
+#   test-filter.py picks them: all of a small package's tests, but in SolidCraft's big crates
+#   (engine, UI, kernel, apps) only the tests in the files the change edits, none when those files
+#   hold no tests (P3.1's one-line field additions to engine and ui-egui built their test binaries
+#   for hours); and never the Baseline CI Failures (scripts/baseline-tests.txt);
 # - the wasm check of the touched library packages;
 # - the quick repository checks: `cargo xtask layers`, `app-geometry`, `maths-copies`, `lists`,
 #   and `licences --check` when a manifest or lockfile changed.
@@ -119,8 +123,14 @@ if [ ${#sc_aff[@]} -gt 0 ] || [ ${#sc_touch[@]} -gt 0 ] || [ "$sc_global" = yes 
         step "solidcore dependents compile" bash -c 'cd solidcore && cargo check "$@"' _ "${P[@]}"
     fi
     if [ ${#sc_touch[@]} -gt 0 ]; then
-        setp "${sc_touch[@]}"
-        step "solidcore tests" bash -c 'cd solidcore && cargo nextest run --no-tests=pass "$@"' _ "${P[@]}"
+        sel=$(printf '%s\n' "$changed" | python3 -I "$here/test-filter.py" solidcore "${sc_touch[@]}")
+        read -r -a tp <<<"$(printf '%s\n' "$sel" | sed -n 1p)"
+        if [ ${#tp[@]} -gt 0 ]; then
+            setp "${tp[@]}"
+            step "solidcore tests" bash -c 'cd solidcore && cargo nextest run --no-tests=pass "$@"' _ "${P[@]}" -E "$(printf '%s\n' "$sel" | sed -n 2p)"
+        else
+            echo "check: solidcore tests: none in the changed files of ${sc_touch[*]}" | tee -a "$log"
+        fi
     fi
     for t in ${sc_touch[@]+"${sc_touch[@]}"}; do
         [ "$t" = xtask ] || [ "$t" = goldens ] && continue
@@ -147,8 +157,14 @@ if [ ${#app_aff[@]} -gt 0 ] || [ ${#app_touch[@]} -gt 0 ] || [ "$app_global" = y
         step "app dependents compile" cargo check "${P[@]}"
     fi
     if [ ${#app_touch[@]} -gt 0 ]; then
-        setp "${app_touch[@]}"
-        step "app tests" cargo nextest run --no-tests=pass "${P[@]}"
+        sel=$(printf '%s\n' "$changed" | python3 -I "$here/test-filter.py" . "${app_touch[@]}" -- ${extra[@]+"${extra[@]}"})
+        read -r -a tp <<<"$(printf '%s\n' "$sel" | sed -n 1p)"
+        if [ ${#tp[@]} -gt 0 ]; then
+            setp "${tp[@]}"
+            step "app tests" cargo nextest run --no-tests=pass "${P[@]}" -E "$(printf '%s\n' "$sel" | sed -n 2p)"
+        else
+            echo "check: app tests: none in the changed files of ${app_touch[*]}" | tee -a "$log"
+        fi
     fi
     for t in ${app_touch[@]+"${app_touch[@]}"}; do
         # The wasm build is of the library crates: the apps and xtask are native.

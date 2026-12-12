@@ -132,7 +132,11 @@ In `CAMCarve/routing-solidcraft`:
   manifest or lockfile change names) and their *dependents* (every package depending on them, into
   the app for the solidcore crates it uses). The touched packages get format, clippy `-D warnings`
   (the whole workspace when its lints or shared package fields changed), their tests and the
-  library crates' wasm check; the dependents are only compiled (`cargo check`), to prove the change
+  library crates' wasm check. Tests (`scripts/test-filter.py`): all of a small package's, but in
+  SolidCraft's big crates (engine, UI, kernel, apps) only the tests in the files the change edits,
+  and none when those files hold no tests (P3.1's one-line field additions to `engine` and
+  `ui-egui` built their test binaries for over four hours); never the Baseline CI Failures, which
+  `scripts/baseline-tests.txt` lists (keep it in step with STATUS); the dependents are only compiled (`cargo check`), to prove the change
   doesn't break their build. Tests use the incremental dev profile. Dependents' tests are not run: `doc` and `engine` have most of the app
   as dependents, the UI's thousands of tests among them, and running those kept P3.1's check going
   past 25 minutes (2026-12-12); the phase-end full CI runs them. Then always `cargo xtask layers`,
