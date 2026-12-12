@@ -502,12 +502,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   source stayed `Found`); fixed in `fb2e47e5eb` (`Ambiguous` until each piece is answered for in
   `seen_pieces`), approved, and merged on the owner's word as CAMCarve/routing-solidcraft#15
   (`d6d60b9331`), pinned to the reviewed head. Gate: `CHECK EXIT: 0 (in 2 min)`.
-
-## In review
-(none)
-
-## In progress
-- **P3.3 fingerprints and staleness** (`wp/P3.3-fingerprints`): fingerprints of a toolpath's
+- **P3.3 fingerprints and staleness** (merged 2026-12-12 as `437d041563`; `wp/P3.3-fingerprints`): fingerprints of a toolpath's
   inputs — sources' exact solved geometry, its parameters and tool, the setups — and the stale /
   needs-attention rules. Carvepath's rules ported (`settled`'s 0.1 µm quantum and flag drop,
   whole-sketch geometry, measured bodies), widened per the plan to carry the toolpath's own
@@ -526,6 +521,17 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `face_count`/`face_centroid`, the four whole-body numbers stay, and the probe plus a mirror
   case become tests. Fix in `b1f7af13b1` (14/14 fingerprint tests pass; `check.sh` on the fix:
   `CHECK EXIT: 0`, 5 min); re-review pending.
+  Reviewed 2026-12-12 on `0e110dfa82` (`reviews/P3.3.md`): changes requested (a body source was
+  fingerprinted by volume, area, centroid and box only; a symmetric pocket move stayed up to
+  date, probed); fixed in `b1f7af13b1` (each face's area and centre), approved, merged on the
+  owner's word as CAMCarve/routing-solidcraft#16 (`437d041563`), pinned to the reviewed head. Gate:
+  `CHECK EXIT: 0 (in 5 min)`. Carried to P4: mesh bodies' fingerprint (hash the rounded mesh).
+
+## In review
+(none)
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
