@@ -522,6 +522,17 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   and the faces sorted after rounding each, so a near-tie cannot reorder them (over-stales today,
   the safe direction).
 
+- **Phase 3 end: full CI on `routing`** (2026-12-12, `scripts/ci.sh` on `437d041563`, after the
+  0.62 sync, 83 min, log `solidcraft/target/ci-routing.log`): `CI EXIT: 1` — 38,067 tests, 19
+  failed. 18 are Baseline CI Failures; 7 baseline items passed this run (5, 10, 11, 12, 13, 14,
+  16; kept on the list until they pass twice). **One is new and is Routing's:**
+  `solidcraft-io design::tests::the_cache_key_covers_every_crate_the_model_is_computed_from` —
+  "crates/feature-routing computes models: add it to EVALUATION_CRATES in crates/io/build.rs".
+  P3.1 made `doc` depend on `feature-routing` without adding it to the model cache's key, so a
+  change to `feature-routing` would not invalidate cached models. `check.sh` compiled `io` (a
+  dependent) but does not run dependents' tests, which is how it got through. Fix scheduled as
+  work package P3.4 (below); Phase 3 is done once it merges.
+
 ## In review
 (none)
 
@@ -529,6 +540,11 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
+
+- **P3.4 Model cache key (fix, found at the Phase 3 end CI, 2026-12-12)**: add `feature-routing`
+  to `EVALUATION_CRATES` in `crates/io/build.rs` (P3.1 made `doc` depend on it), so
+  `solidcraft-io`'s `the_cache_key_covers_every_crate_the_model_is_computed_from` passes. One
+  line plus the test run: `scripts/check.sh -p solidcraft-io`.
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
   pre-existing third-party dependencies (`thiserror`, `serde`, `serde_json`, `spade`
   (solidcore-meshfit), `cadmpeg-ir` (solidcore-cadir), `pedantic` (dev lint)). Decision #4's
