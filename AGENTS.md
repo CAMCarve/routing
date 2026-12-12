@@ -140,8 +140,10 @@ In `CAMCarve/routing-solidcraft`:
   doesn't break their build. Tests use the incremental dev profile. Dependents' tests are not run: `doc` and `engine` have most of the app
   as dependents, the UI's thousands of tests among them, and running those kept P3.1's check going
   past 25 minutes (2026-12-12); the phase-end full CI runs them. Then always `cargo xtask layers`,
-  `app-geometry`, `maths-copies`, `lists`, and `licences --check` when a manifest changed. A few
-  minutes. It never runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere:
+  `app-geometry`, `maths-copies`, `lists`, and `licences --check` when a manifest changed; and
+  when an app `Cargo.toml` changed, `io`'s model-cache-key test (every crate the model is
+  computed from must be in `crates/io/build.rs`'s `EVALUATION_CRATES`; P3.1's new `doc` →
+  `feature-routing` edge broke it unseen until the Phase 3 full CI). A few minutes. It never runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere:
   for a change that touched `solidcore/` and a manifest it ran every solidcore test and built every
   shared crate, 49 minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3,
   2026-12-11). Run it before every push and before marking a PR ready, not after every edit (the
