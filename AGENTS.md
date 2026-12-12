@@ -127,52 +127,46 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Check with `scripts/check.sh`** (from this repo's root), against `origin/routing`. For a
-  change only under `solidcore/` it runs what that change can fail: solidcore format; clippy
-  `-D warnings` on the touched crates and every crate depending on them (on the whole solidcore
-  workspace when its `Cargo.toml` or lockfile changed); those crates' tests; the touched crates'
-  wasm check; `cargo xtask layers`; and `cargo xtask licences --check` when a manifest changed.
-  About a minute. For anything else it runs SolidCraft's own `cargo xtask fast`. Run it before
-  every push and before marking a PR ready. It writes `target/check-<branch>.log` in the
-  checkout it checked, ending in `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It
-  refuses to start while another check on the same branch is running (exit 2): wait, don't
-  start a second.
+- **Check with `scripts/check.sh`**, against `origin/routing`. It checks what the change can
+  break, in both workspaces, and nothing else: `scripts/affected.py` finds the packages whose
+  files changed, the packages a root manifest or lockfile change names, and every package that
+  depends on them (into the app for the solidcore crates it uses). On those: format, clippy
+  `-D warnings` (the whole workspace when its lints or shared package fields changed), their tests,
+  and the touched library crates' wasm check; then always `cargo xtask layers`, `app-geometry`,
+  `maths-copies`, `lists`, and `licences --check` when a manifest changed. A few minutes. It never
+  runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere: for a change that
+  touched `solidcore/` and a manifest it ran every solidcore test and built every shared crate, 49
+  minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3, 2026-12-11). Run
+  it before every push and before marking a PR ready; `-p <package>` adds a package to clippy and
+  test. It writes `target/check-<branch>.log` in the checkout it checked, ending in
+  `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start while another
+  check on the same branch is running (exit 2): wait, don't start a second.
 - **Working in a worktree** of `solidcraft/`: run `~/projects/routing/scripts/check.sh` (and
   `ci.sh`) from inside the worktree; both check the SolidCraft checkout they are run from, and
   `solidcraft/` when run from anywhere else. Never run a bare `cargo xtask fast` or `xtask ci`
-  instead: the scripts give the private home folder, the lock and the log (which the owner's
+  instead (nor a hand-picked subset of `check.sh`'s steps): the scripts give the private home folder, the lock and the log (which the owner's
   build monitor reads).
 - **One long-lived implementer worktree**, never a new one per package: today
   `~/projects/routing-solidcraft-p22` (keep that path even though the name is P2.2's). Start each
   package with `git switch -c wp/<id>-<name> origin/routing` inside it, and never move, rename or
-  delete it. Each worktree has its own `target/`, and `xtask fast` builds every test binary of the
-  workspace (`nextest run --workspace`, filtered only when the tests run), so a fresh worktree's
-  first check is a near-full CI build (28 minutes and about 80 GB on 2026-12-11) where a warm one
-  takes a minute or two. Cargo keys the workspace's crates by their path, so a moved worktree, or
-  a shared `CARGO_TARGET_DIR`, starts cold again. Reviewers' short-lived worktrees build only the
-  package under review, never `check.sh`.
-- **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs only:**
-  - once at the end of each phase, on `routing` (from Phase 2 on: Phase 1's end used the check
-    below);
-  - for a PR that changes a crate other app-workspace crates depend on (a dependent, not the
-    crate's own tests, is what `check.sh` cannot reach), or workspace-wide files: the root
-    `Cargo.toml`, `xtask/`, `deny.toml`. Once, when the PR is otherwise ready;
-  - after an upstream sync, on `routing`, once `routing` has such a crate.
+  delete it. Each worktree has its own `target/` and Cargo keys the workspace's crates by their
+  path, so a new or moved worktree, or a shared `CARGO_TARGET_DIR`, builds from cold: a few
+  minutes for `check.sh` now, but the phase-end full CI there is a near-full build (28 minutes and
+  about 80 GB for a cold worktree on 2026-12-11). Reviewers may run `check.sh` in their
+  short-lived worktrees.
+- **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
+  phase**, on `routing` (from Phase 2 on; Phase 1's end used the check below), and at no other
+  time. `check.sh` already tests every package a change can reach, dependents included, so a PR
+  never needs a full run, nor do its review fixes. The phase-end run is the one place everything
+  runs: upstream's whole suite, the shared crates on their own, the files no package owns (which
+  `check.sh` lists), and the goldens. (Owner, 2026-12-11: P2.1's and P2.2's per-PR full runs
+  re-tested upstream's code and found only the baseline failures.)
 
-  Everything else is checked by `scripts/check.sh` alone. `cargo xtask fast` tests the packages a
-  change touches; full CI adds only the packages that depend on them. So a PR whose changes sit in
-  crates nothing else builds on needs no full run: all of Phase 1 (`solidcore/`, which the app
-  workspace does not build) and all of Phase 2 (`crates/feature-routing`, which no app crate
-  depends on until `doc` takes it in P3.1). (Owner, 2026-12-11: P2.1's and P2.2's full runs
-  re-tested upstream's code and found only the baseline failures.) Check what depends on a crate
-  with `grep -l <crate> crates/*/Cargo.toml apps/*/Cargo.toml`. After a sync while no such crate
-  exists, run `CHECK_BASE=main scripts/check.sh` on `routing` instead: it checks everything
-  `routing` adds on top of SolidCraft's `main` against the newly merged code (`cargo xtask fast`
-  over those files: the quick repository checks, the touched packages' tests, and clippy over both
-  whole workspaces, which catches the macOS-only lint failures upstream's Linux CI never sees, as
-  the first 2026-12-11 sync's did). Never wait for full CI before asking for a review, and never
-  run it again for review fixes unless they change a depended-on crate. Never run a bare
-  `cargo xtask ci`. Don't run two full CI runs at once.
+  After an upstream sync, run `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing`:
+  it checks everything `routing` adds on top of SolidCraft's `main` against the newly merged code,
+  and clippy over both whole workspaces, which catches the macOS-only lint failures upstream's
+  Linux CI never sees, as the first 2026-12-11 sync's did. Never wait for full CI before asking
+  for a review. Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
 - Both scripts give the tests a private, empty home folder: SolidCraft keeps its per-user data
   (installed plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is
   the owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing
@@ -183,8 +177,8 @@ In `CAMCarve/routing-solidcraft`:
   machines, which this is not). Any other command that runs SolidCraft's tests or the app
   (`cargo test -p ...`, `solidcraft-cli`) does the same: `HOME` set to an empty temporary folder,
   `CARGO_HOME=~/.cargo` and `RUSTUP_HOME=~/.rustup` set explicitly, and the folder deleted after.
-- Before marking a PR ready: `scripts/check.sh` passes (attach its last line), full CI too when the
-  rule above asks for it, the package's acceptance tests pass, and `docs/STATUS.md` in this repo
+- Before marking a PR ready: `scripts/check.sh` passes (attach its last line), the package's
+  acceptance tests pass, and `docs/STATUS.md` in this repo
   is updated (separate commit here).
 
 **Sync** (`scripts/sync-upstream.sh`): at least weekly, and before starting a package. It fetches
