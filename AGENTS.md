@@ -142,6 +142,15 @@ In `CAMCarve/routing-solidcraft`:
   `solidcraft/` when run from anywhere else. Never run a bare `cargo xtask fast` or `xtask ci`
   instead: the scripts give the private home folder, the lock and the log (which the owner's
   build monitor reads).
+- **One long-lived implementer worktree**, never a new one per package: today
+  `~/projects/routing-solidcraft-p22` (keep that path even though the name is P2.2's). Start each
+  package with `git switch -c wp/<id>-<name> origin/routing` inside it, and never move, rename or
+  delete it. Each worktree has its own `target/`, and `xtask fast` builds every test binary of the
+  workspace (`nextest run --workspace`, filtered only when the tests run), so a fresh worktree's
+  first check is a near-full CI build (28 minutes and about 80 GB on 2026-12-11) where a warm one
+  takes a minute or two. Cargo keys the workspace's crates by their path, so a moved worktree, or
+  a shared `CARGO_TARGET_DIR`, starts cold again. Reviewers' short-lived worktrees build only the
+  package under review, never `check.sh`.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs only:**
   - for a PR that changes anything outside `solidcore/` (the app workspace: from P2.1 on), once,
     when it is otherwise ready;
