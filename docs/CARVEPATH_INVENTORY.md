@@ -331,12 +331,12 @@ Tag legend as §Tags; "port to" gives the WP. Tests verify the item above them u
 | `ob_groove_never_cuts_past_the_letter_edges` | 72 | M | P1.3 |
 | `ob_depth_matches_stroke_width` | 98 | M | P1.3 |
 | `max_depth_clamps` | 111 | M | P1.3 |
-| `gcode_is_well_formed` | 119 | W/M | P2.3 + P1.3 |
+| `gcode_is_well_formed` | 119 | W/M | P4.3 (was P2.3 + P1.3: the writer landed, but the test also needs `vcarve_operations` and the OB fixture, which is test-private in solidcore-toolpath — sharing it is P4.3's call; the well-formedness the writer side adds is byte-for-byte in the goldens) |
 | `no_flat_tool_means_no_clearing` | 148 | M | P1.2 |
 | `rectangle_floor_is_pocketed_and_walls_traced` | 156 | M | P1.2 |
 | `ob_clearing_stays_off_the_walls` | 193 | M | P1.2 |
 | `stepdown_makes_layers` | 216 | M | P1.2 |
-| `two_tool_gcode_orders_clearing_first_with_a_pause` | 226 | W | P2.3 |
+| `two_tool_gcode_orders_clearing_first_with_a_pause` | 226 | W | P4.3 (was P2.3: as above — needs `vcarve_operations`' clearing-then-V order and the OB fixture; the writer's two-tool ordering with a pause between is byte-for-byte in the goldens) |
 | `narrow_floor_gets_vbit_floor_passes_with_low_ridges` | 235 | M | P1.2/P1.3 |
 | `floor_passes_skip_what_the_end_mill_cleared` | 264 | M | P1.2 |
 | `end_mill_ramps_in_and_cuts_every_loop_fully_at_depth` | 319 | M | P1.1/P1.2 |
@@ -406,11 +406,11 @@ needs `check_tools`, which went to P2.3.
 |---|---|---|---|
 | Profile | `profile_outside_keeps_the_tool_radius_off_the_part` (32), `profile_climb_and_conventional_run_opposite_ways` (47), `profile_outside_of_a_plate_with_a_hole_cuts_into_the_hole` (60), `profile_tabs_hold_the_part` (73), `profile_shapes_too_short_for_their_tabs_get_as_many_as_fit_and_a_warning` (110), `profile_tabs_by_spacing_follow_each_shapes_size` (145), `profile_ramped_tabs_ride_over_without_stopping` (179), `profile_ramped_tabs_with_a_ramped_entry_and_a_final_pass` (222), `profile_tabs_keep_off_corners_when_asked` (268), `profile_tabs_stay_put_where_there_is_no_straight_stretch` (300), `profile_tabs_off_corners_on_a_big_sheet_part` (324), `profile_final_pass_leaves_a_skin_then_takes_it_off_at_full_depth` (346), `profile_final_pass_keeps_the_tabs_in_line` (363), `profile_final_pass_needs_a_side_and_less_than_the_radius` (401), `profile_ramps_in_at_the_angle` (410) | M | P1.2 |
 | Pocket | `pocket_offset_clears_around_an_island` (479), `pocket_raster_clears_around_an_island` (484), `pocket_raster_at_an_angle_also_clears` (489), `pocket_final_pass_clears_short_of_the_walls_then_laps_them_at_full_depth` (504), `pocket_final_pass_must_be_less_than_the_radius` (530), `pocket_too_small_for_the_tool_is_an_error` (538) | M | P1.2 |
-| Drilling | `drilling_pecks_every_circle_to_depth` (560), `drilling_filters_by_diameter_and_chip_breaks` (586), `drilling_dwell_is_written` (596) | M (dwell text W) | P1.4 (+P2.3 for the G4 line) |
+| Drilling | `drilling_pecks_every_circle_to_depth` (560), `drilling_filters_by_diameter_and_chip_breaks` (586), `drilling_dwell_is_written` (596) | M (dwell text W) | P1.4; the G4 line ported in P2.3 (`drilling_dwell_is_written`, tests/writer_oracles.rs) |
 | Chamfer | `chamfer_depth_and_offsets` (606), `chamfer_inside_a_hole_goes_into_the_hole` (635) | M | P1.3 |
 | Inlay | `inlay_female_and_mirrored_male` (654), `inlay_rejects_start_deeper_than_pocket` (680) | M | P1.3 |
-| Job G-code | `job_groups_tools_and_starts_the_spindle` (689), `same_tool_at_another_speed_sets_the_new_speed` (714) | W | P2.3 |
-| Ticks and arcs | `ticks_point_the_way_the_tool_moves` (731), `points_along_a_circle_are_one_arc_turning_their_way` (775), `a_nearly_straight_arc_turns_the_way_its_points_go_round_the_centre` (790), `a_steady_ramp_around_a_circle_is_one_helical_arc` (810), `lines_coarse_polygons_and_uneven_depths_are_not_arcs` (821), `an_outside_profile_writes_its_corners_as_arcs` (839) | M (last one W-side output) | P1.5 |
+| Job G-code | `job_groups_tools_and_starts_the_spindle` (689), `same_tool_at_another_speed_sets_the_new_speed` (714) | W | P2.3 — covered, not ported: their whole-program assertions (grouping, spindle starts, M0 counts, the M5/M30 ending, the only-tool filter, the speed set at safe Z) are byte for byte in the goldens, and `job_tools`' grouping is P2.1's `job_tools_group_consecutive_runs` on the definitions the port reads |
+| Ticks and arcs | `ticks_point_the_way_the_tool_moves` (731), `points_along_a_circle_are_one_arc_turning_their_way` (775), `a_nearly_straight_arc_turns_the_way_its_points_go_round_the_centre` (790), `a_steady_ramp_around_a_circle_is_one_helical_arc` (810), `lines_coarse_polygons_and_uneven_depths_are_not_arcs` (821), `an_outside_profile_writes_its_corners_as_arcs` (839) | M (last one W-side output) | P1.5; the last ported in P2.3 (it counts the writer's G2/G3 lines — tests/writer_oracles.rs) |
 | Pass order | `a_pocket_of_several_shapes_finishes_each_before_the_next` (899), `a_profile_of_several_shapes_finishes_each_before_the_next` (907), `a_raster_pocket_zigzags_and_laps_its_edge_without_lifting` (922), `an_offset_pocket_steps_out_loop_to_loop_at_depth_without_lifting` (933), `a_pocket_never_links_across_an_island` (951), `passes_are_joined_by_the_moves_between_them` (990) | M | P1.2 |
 | Drawing | `a_dense_drawing_is_simplified_to_fit_a_sketch` (1042), `simplifying_keeps_every_point_within_the_tolerance` (1056), `a_small_drawing_is_the_path_point_for_point` (1074), `simplifying_keeps_the_rapid_moves` (1087), `a_drawing_that_cannot_fit_is_cut_short_and_says_so` (1105) | M / X | `simplify_indices` tests → P1.5; the budget/drawing tests (1042, 1105) are X — the native overlay decimates instead |
 
@@ -420,7 +420,7 @@ needs `check_tools`, which went to P2.3.
 P1.4), `fluting_ramps_in_and_out` (70, M, P1.4), `prism_peaks_at_the_surface_by_default` (98, M,
 P1.3), `internal_right_hand_thread_climbs_counter_clockwise` (150, M, P1.4),
 `external_and_left_hand_threads` (176, M, P1.4), `thread_gcode_rises_one_pitch_per_turn` (202, W,
-P2.3).
+P2.3 — ported in tests/writer_oracles.rs).
 
 ### tests/paths.rs — 1 → P1.1
 
@@ -457,6 +457,16 @@ C), `without_a_setup_the_program_is_unchanged_but_for_the_spindle_pause` (41, W)
 `the_model_placement_is_the_job_setups_with_older_designs_read_from_the_machine_setup` (243, C),
 `the_post_s_dialect_defaults_to_grbl_and_marlin_has_no_m6` (265, W),
 `g_code_units_follow_the_job_s_until_a_machine_setup_is_saved` (283, C).
+
+P2.1 ported the M/C-tagged ones (under its names, where the test follows the port's shape). The
+W-tagged ones are writer behaviour, covered by P2.3's goldens rather than ported whole:
+`without_a_setup_the_program_is_unchanged_but_for_the_spindle_pause` (41) is the `no-setup`
+golden, `machine_setup_writes_home_units_tool_changes_and_spindle_wait` (52) and
+`plunge_gap_rapids_down_before_feeding_in` (164) are `m6-inch-wait` (home, inches, M6, spindle
+wait, Z2 rapids), `a_tool_without_a_number_is_never_given_another_tool_s_number` (87) is the
+V-carve's "not in the tool database" comment in every golden, and
+`the_spindle_start_pauses_waits_or_goes_on` (195) is the pause/wait/none spread across the
+goldens; `side_two_is_mirrored_...` (122) comes with P4.3's `flipped`.
 
 ### Inline unit tests — 11
 
