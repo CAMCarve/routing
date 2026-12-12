@@ -302,6 +302,10 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   assertions); the version guard names SolidCraft instead of the plugin — the one user-visible
   wording change. `cargo xtask fast` running; draft PR CAMCarve/routing-solidcraft#11 open against
   `routing`, stacked on #10 (the diff is P2.2 alone once #10 merges).
+  Reviewed 2026-12-11 on `2c378df58f` (`reviews/P2.2.md`): approved once `scripts/check.sh`
+  passes and the PR is ready; nit 1 (one shared lookup for `Library::find`/`ToolSnapshot::find`)
+  recommended before the merge. Real Carvepath library files round-trip byte-identical. Full CI
+  needed once (app workspace).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
