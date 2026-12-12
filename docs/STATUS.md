@@ -591,7 +591,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `CHECK EXIT: 0 (in 2 min)`.
 
 ## In review
-(none)
+- **P4.2 Tool commands and libraries**: PR #19 (`wp/P4.2-tool-commands`, draft, head `72eceea9ac`),
+  implemented by Claude (the reviewer's agent) at the owner's request, so it needs another review
+  and the owner's word to merge. `routing.tool.add/edit/copy/delete` change the design's own tools
+  (no file); `routing.library.open/save/new/import/list` keep JSON libraries in the per-user data
+  folder (`tool-libraries`) through `io::vfs`, all five in the `file` group. Open copies a library's
+  tools into the design; save merges them back. `routing.list` gains `tools` and `library`.
+  `check.sh`: `CHECK EXIT: 0 (in 12 min)`. Open questions in the PR: labels, the folder and
+  "My tools" group names, `file` for all five library commands, the agent scope on app data.
+  Found on the way: the engine may not dev-depend on a family crate (`cargo xtask layers`); its
+  tests reach family internals through engine-app re-exports (`routing_libraries`).
 
 ## In progress
 (none)
@@ -609,10 +618,11 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P4.2 Tool commands and libraries** (plan §Phase 4): app data through SolidCraft's storage,
-  wasm-safe. P4.3 (toolpath commands) and P4.4 (background regeneration) build on this family's
-  registration; remember the `gather_command_specs` extend for any new family id, and that
-  `check.sh` now follows the nested `tests/unit/...` tree (commit `4d4d5a6`).
+- **P4.3 Toolpath commands** (plan §Phase 4), after P4.2 (PR #19): a toolpath picks its tool from
+  the design's tools (`RoutingJob.tools`, `ToolSnapshot::find`) and copies it into its kind (via
+  `LibTool::tool_for` with the job's material and machine); no file is read. Remember the
+  `gather_command_specs` extend for any new family id, and that `check.sh` follows the nested
+  `tests/unit/...` tree (commit `4d4d5a6`).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
