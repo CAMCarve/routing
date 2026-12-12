@@ -543,6 +543,9 @@ machine with the upstream clone; re-check at the next sync.
   `tip_diameter` unchecked in `Tool::validate`. Confirmed the `check_against`/`check_tools`
   deferral to P2.3. Carry-notes: one source for the M6 fact (P2.3), duplicate ids on load
   (P3.1), English labels through the catalogs (P4/P5).
+  Re-review of the fix commit `2af8609c19` the same day: **approved** (`reviews/P2.1.md` second
+  section) — all four findings fixed; full CI on `edc841a1e9` had 18 failures, all on the
+  baseline list. Awaiting the owner's merge.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
