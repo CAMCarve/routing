@@ -418,7 +418,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   Reviewed 2026-12-12 on `c6056c3b92` (`reviews/P2.4.md`): approved; merged as
   CAMCarve/routing-solidcraft#13 (`e6d61d3c45`), pinned to the reviewed head. Carried to P4.5: Windows
   reserved file names (`Aux.nc`), the zip through `crates/io`, `Tool::validate` after
-  `feeds_for_job`. For the owner: "(Job Setup)" wording in `require_job`.
+  `feeds_for_job`. Owner, 2026-12-12: the "(Job Setup)" wording stays.
 
 ## In review
 (none)
