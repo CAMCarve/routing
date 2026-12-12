@@ -316,9 +316,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   reviewer's merge.
   Merged 2026-12-11 as CAMCarve/routing-solidcraft#11 (`f990c8faba`), pinned to the reviewed
   head `38e64f42dd` (nit 1's shared `find_tool`, looked at before the merge).
-
-## In review
-- **P2.3 G-code writer** (started 2026-12-11; PR #12 ready for review 2026-12-12):
+- **P2.3 G-code writer** (merged 2026-12-11 as `26b1a0cf9d`; started 2026-12-11; PR #12 ready for review 2026-12-12):
   branch `wp/P2.3-gcode-writer` from `origin/routing` (`a2882e989d`), in the long-lived worktree
   (its CI run was the one stopped on the owner's word; the worktree is free). Plan: `.opencode/plans/p2.3-gcode-writer.md` (routing repo). Scope settled
   from the inventory and the two P2.x reviews: port `Out`, `job_gcode`/`job_gcode_post`/
@@ -393,7 +391,10 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     18 goldens still byte for byte, 59/59 tests. `check.sh` on `7363b54ece`: CHECK EXIT: 0
     (in 1 min); pushed and replied on the review comment. Awaiting the reviewer's approval —
     they merge, per the owner's word.
+  Re-review of the fix `7363b54ece` the same day: approved (`reviews/P2.3.md` second section);
+  merged 2026-12-11 as CAMCarve/routing-solidcraft#12 (`26b1a0cf9d`), pinned to the reviewed head.
 
+## In review
 
 ## In progress
 (none)
