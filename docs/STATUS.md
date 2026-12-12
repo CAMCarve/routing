@@ -318,7 +318,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   head `38e64f42dd` (nit 1's shared `find_tool`, looked at before the merge).
 
 ## In review
-- **P2.3 G-code writer** (started 2026-12-11; draft PR #12, gate passed, full CI pending):
+- **P2.3 G-code writer** (started 2026-12-11; PR #12 ready for review 2026-12-12):
   branch `wp/P2.3-gcode-writer` from `origin/routing` (`a2882e989d`), in the long-lived worktree
   (its CI run was the one stopped on the owner's word; the worktree is free). Plan: `.opencode/plans/p2.3-gcode-writer.md` (routing repo). Scope settled
   from the inventory and the two P2.x reviews: port `Out`, `job_gcode`/`job_gcode_post`/
@@ -367,6 +367,18 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     need `vcarve_operations` and the OB fixture); the inventory and PR say so.
   - Gate: `scripts/check.sh` on `2e505f6bd3` — `CHECK EXIT: 0 (in 19 min)`, `xtask fast ok`
     (log `target/check-wp-P2.3-gcode-writer.log`).
+  - Full CI (the root `Cargo.toml` touch, then required per PR) failed at its app-geometry step:
+    the writer carried four component-arithmetic sites upstream's engine computed inline — the
+    plunge detection and the arc's I and J. `91e30abd6f` moves both to solidcore-toolpath as
+    `straight_down` and `arc_offsets`, each with a unit test; the writer's output is unchanged,
+    all 18 goldens still byte for byte. The same `xtask fast` run also failed on 34 upstream
+    solidcore kernel tests (the missing `upstream/TestFiles` clone and load/FP-sensitive cases in
+    crates no Routing crate depends on); the reviewer confirmed they are upstream's, not this
+    PR's.
+  - `scripts/check.sh` was rewritten the same day (`819de74`: the affected packages only, never
+    `cargo xtask fast`; full CI moved to phase ends only). On the final head `91e30abd6f`:
+    `CHECK EXIT: 0 (in 1 min)`, 15/15 steps ok, `app-geometry` included; the fix pushed and PR
+    #12 marked ready 2026-12-12.
 
 ## In progress
 (none)
@@ -539,6 +551,13 @@ The solidcore-only `scripts/check.sh` path does not run this suite (affected cra
 profile), so these do not gate Phase 1 packages; they are recorded here because `xtask fast`
 hits them. Whether they also fail on upstream `main` under goldens is unknown until a run on a
 machine with the upstream clone; re-check at the next sync.
+
+Superseded as a gate concern (2026-12-12): P2.3's `xtask fast` run — the first mixed change to
+reach the suite — failed on 34 of these (the same corpus-missing and kernel-quirk classes, more
+of them under that run's conditions; the list above is P1.2's subset). The reviewer confirmed
+all 34 are upstream's, not any Routing PR's, and `scripts/check.sh`'s rewrite (`819de74`) no
+longer runs `cargo xtask fast`, so no Routing gate runs this suite any more; only upstream's own
+CI does, on machines with the clone.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
