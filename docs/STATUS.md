@@ -431,7 +431,32 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+- **P3.1 `Document.routing`** (started 2026-12-12; draft PR
+  [routing-solidcraft#14](https://github.com/CAMCarve/routing-solidcraft/pull/14)): branch
+  `wp/P3.1-document-format` from `origin/routing` (`e6d61d3c45`), in the long-lived worktree,
+  commit `4c627e43bf`. Plan: `.opencode/plans/p3.1-document-format.md` (routing repo).
+  `Document.routing: Option<RoutingJob>` — `RoutingJob { setup: Setup, tools: ToolSnapshot,
+  job: Job }`, composing feature-routing's own serde types (the plan's flat-field sketch is
+  superseded by the bundled `Setup`; `sources`/`inputs` are P3.2/P3.3, each with its own pending
+  file). Toolpath ids chain into `next_item_id`. Load repairs duplicate ids (first keeps its id,
+  repeats renumbered from `next_id`, one `load_warnings` note each — repair not refuse, flagged
+  in the PR as the review carry's answer) and refuses past 10,000 toolpaths (`MAX_TOOLPATHS`,
+  tied to `MAX_FEATURES`; an addition to the plan, flagged). The three exhaustive `Document`
+  patterns are decided: placement reuse inert, engine comparison and authoring-source comparison
+  compare. Format change: `format/pending/routing-job.rs`, note only, no step.
+  - Tests: 6 in `crates/doc/src/routing.rs` (13-kind round-trip; no-routing saves no field;
+    duplicate repair + self-heal; cap 10,000/10,001; five hostile shapes refused; newer file
+    keeps the section), all passing.
+  - Gate (`scripts/check.sh` new version, `453764f`): `CHECK EXIT: 1 (in 266 min)` — everything
+    passes except the touched packages' tests, which stop at the first failure (baseline item
+    25). Full `--no-fail-fast` re-run: 26,746/26,763 pass; 12 engine failures are exact baseline
+    items (1, 2, 3, 4, 6, 7, 8, 9, 15, 17, 18, 25, all failing on `origin/routing` itself);
+    5 ui-egui failures are not on the baseline list (end-plate canvas x2, pen input sources,
+    canvas trace wheel, pen tap discovery) — none in code this PR touches, they appeared in a
+    manual re-run missing `private-home.sh`'s environment, and the gate-environment re-run was
+    stopped by the owner's decision to commit and move on. Flagged in the PR for the reviewer.
+  - Next: reviewer's pass on #14; resolve its comments; then the upstream sync + full CI the
+    owner asked for once reviews are complete.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
