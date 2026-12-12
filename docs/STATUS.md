@@ -285,12 +285,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   nit 3 — the two deviations are in the PR body's list (11, 12). 31 tests pass; check.sh on
   `2af8609c19`: CHECK EXIT: 0 (in 2 min). PR marked ready for re-review on the fix commit;
   merged as `a2882e989d`.
-
-## In review
-(none)
-
-## In progress
-- **P2.2 Tool library** (started 2026-12-11): `crates/feature-routing/src/library.rs` on branch
+- **P2.2 Tool library** (started 2026-12-11; merged 2026-12-11 as `f990c8faba`): `crates/feature-routing/src/library.rs` on branch
   `wp/P2.2-tool-library` (worktree `~/projects/routing-solidcraft-p22`), stacked on #10 — the
   library format ported verbatim (every body diffed against upstream `78e6a0c`: FILE_NAME/VERSION,
   Cutting/Number/Geometry/LibTool/Group/Library, parse/to_text/check, find/fresh_id,
@@ -314,6 +309,13 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `scripts/check.sh` on `38e64f42dd`: CHECK EXIT: 0 (in 28 min). Reply posted on #11 with both gate
   lines; nit 2's stale PR text fixed in the body; PR marked ready 2026-12-11 — awaiting the
   reviewer's merge.
+  Merged 2026-12-11 as CAMCarve/routing-solidcraft#11 (`f990c8faba`), pinned to the reviewed
+  head `38e64f42dd` (nit 1's shared `find_tool`, looked at before the merge).
+
+## In review
+(none)
+
+## In progress
 - **P2.3 G-code writer** (started 2026-12-11): branch `wp/P2.3-gcode-writer` from `origin/routing`
   (`a2882e989d`), in the long-lived worktree (its CI run was the one stopped on the owner's word;
   the worktree is free). Plan: `.opencode/plans/p2.3-gcode-writer.md` (routing repo). Scope settled
