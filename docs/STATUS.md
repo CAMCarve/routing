@@ -426,12 +426,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   the repository checks, clippy over the app workspace) passed. Step 18 (`web-offline-test`) did
   not run, as `xtask ci` stops at step 17's baseline failures, as in every earlier run. Phase 2
   (P2.1–P2.4) is done.
-
-## In review
-(none)
-
-## In progress
-- **P3.1 `Document.routing`** (started 2026-12-12; draft PR
+- **P3.1 `Document.routing`** (merged 2026-12-12 as `0d1b373fe0`; started 2026-12-12; draft PR
   [routing-solidcraft#14](https://github.com/CAMCarve/routing-solidcraft/pull/14)): branch
   `wp/P3.1-document-format` from `origin/routing` (`e6d61d3c45`), in the long-lived worktree,
   commit `4c627e43bf`. Plan: `.opencode/plans/p3.1-document-format.md` (routing repo).
@@ -457,6 +452,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     stopped by the owner's decision to commit and move on. Flagged in the PR for the reviewer.
   - Next: reviewer's pass on #14; resolve its comments; then the upstream sync + full CI the
     owner asked for once reviews are complete.
+  Reviewed 2026-12-12 on `4c627e43bf` (`reviews/P3.1.md`): approved; merged as
+  CAMCarve/routing-solidcraft#14 (`0d1b373fe0`), pinned to the reviewed head. Gate (reviewer, reworked
+  `check.sh` `261ba8a`): `CHECK EXIT: 0 (in 12 min)`. Carried to P4/P5: measure the joint
+  re-solve and render-source invalidation `routing`'s comparison causes on each toolpath edit.
+
+## In review
+(none)
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
