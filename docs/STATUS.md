@@ -513,19 +513,14 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   unrelated edits up to date, moved curve / setup / parameter / tool / body stale, solver noise
   and flags inert, gone sources needs-attention. Draft PR
   CAMCarve/routing-solidcraft#16.
-  Reviewed 2026-12-12 on `0e110dfa82` (`reviews/P3.3.md`): changes requested, one Important
-  finding — a body source is fingerprinted by four whole-body numbers (volume, area, centroid,
-  box) that a symmetric edit leaves unchanged (the reviewer's probe: two pockets moved 10 mm
-  inwards stay "up to date" and would cut the old shape). The fix per the review: the body's
-  per-face `(area, centroid)` list, sorted, joins the fingerprint through the kernel's
-  `face_count`/`face_centroid`, the four whole-body numbers stay, and the probe plus a mirror
-  case become tests. Fix in `b1f7af13b1` (14/14 fingerprint tests pass; `check.sh` on the fix:
-  `CHECK EXIT: 0`, 5 min); re-review pending.
   Reviewed 2026-12-12 on `0e110dfa82` (`reviews/P3.3.md`): changes requested (a body source was
   fingerprinted by volume, area, centroid and box only; a symmetric pocket move stayed up to
   date, probed); fixed in `b1f7af13b1` (each face's area and centre), approved, merged on the
   owner's word as CAMCarve/routing-solidcraft#16 (`437d041563`), pinned to the reviewed head. Gate:
-  `CHECK EXIT: 0 (in 5 min)`. Carried to P4: mesh bodies' fingerprint (hash the rounded mesh).
+  `CHECK EXIT: 0 (in 5 min)`, 3,103 tests. Carried to P4 (re-review notes 1–2): mesh bodies'
+  fingerprint — they have no B-rep faces, so hash their rounded mesh when the 3D toolpaths land;
+  and the faces sorted after rounding each, so a near-tie cannot reorder them (over-stales today,
+  the safe direction).
 
 ## In review
 (none)
