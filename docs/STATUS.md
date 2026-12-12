@@ -456,13 +456,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   CAMCarve/routing-solidcraft#14 (`0d1b373fe0`), pinned to the reviewed head. Gate (reviewer, reworked
   `check.sh` `261ba8a`): `CHECK EXIT: 0 (in 12 min)`. Carried to P4/P5: measure the joint
   re-solve and render-source invalidation `routing`'s comparison causes on each toolpath edit.
-
-## In review
-(none)
-
-## In progress
-
-- **P3.2 Source references and their outcomes** (started 2026-12-12; draft PR
+- **P3.2 Source references and their outcomes** (merged 2026-12-12 as `d6d60b9331`; started 2026-12-12; draft PR
   [routing-solidcraft#15](https://github.com/CAMCarve/routing-solidcraft/pull/15)): branch
   `wp/P3.2-source-references` from `origin/routing` (`0d1b373fe0`), in the long-lived worktree,
   head `fb2e47e5eb` (review fix on top of `090db5dc7c`). Plan:
@@ -497,6 +491,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     doc tests passed (33 skipped: the baseline filter), clippy `-D warnings` clean over both
     packages, dependents compile, repository checks ok.
   - Next: reviewer's re-review of the fix commit; on approval the reviewer merges (owner asked).
+  Reviewed 2026-12-12 on `090db5dc7c` (`reviews/P3.2.md`): changes requested (a split body's
+  source stayed `Found`); fixed in `fb2e47e5eb` (`Ambiguous` until each piece is answered for in
+  `seen_pieces`), approved, and merged on the owner's word as CAMCarve/routing-solidcraft#15
+  (`d6d60b9331`), pinned to the reviewed head. Gate: `CHECK EXIT: 0 (in 2 min)`.
+
+## In review
+(none)
+
+## In progress
+
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
