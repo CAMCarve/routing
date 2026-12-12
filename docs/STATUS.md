@@ -516,7 +516,15 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   duplicate-id repair needs no remap. Pending format change `routing-toolpath-inputs`. Tests
   port Carvepath's oracle (`a_toolpath_is_out_of_date_when_its_sketch_body_or_setup_changes`):
   unrelated edits up to date, moved curve / setup / parameter / tool / body stale, solver noise
-  and flags inert, gone sources needs-attention.
+  and flags inert, gone sources needs-attention. Draft PR
+  CAMCarve/routing-solidcraft#16.
+  Reviewed 2026-12-12 on `0e110dfa82` (`reviews/P3.3.md`): changes requested, one Important
+  finding — a body source is fingerprinted by four whole-body numbers (volume, area, centroid,
+  box) that a symmetric edit leaves unchanged (the reviewer's probe: two pockets moved 10 mm
+  inwards stay "up to date" and would cut the old shape). The fix per the review: the body's
+  per-face `(area, centroid)` list, sorted, joins the fingerprint through the kernel's
+  `face_count`/`face_centroid`, the four whole-body numbers stay, and the probe plus a mirror
+  case become tests. Fix in progress.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
