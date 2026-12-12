@@ -272,17 +272,21 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   clean. Deviations (flipped mirror → solidcore with P4.3; check_against/check_tools → P2.3;
   Dialect as data with `has_m6`; list editing keyed on id) listed in the PR. Draft PR
   CAMCarve/routing-solidcraft#10 open against `routing`; `scripts/check.sh` on `edc841a1e9`:
-  CHECK EXIT: 0 (in 1 min). Full CI running (required once for the first app-workspace change).
-  Reviewed 2026-12-11 on `edc841a1e9`: changes requested (`reviews/P2.1.md`). Fixes in progress
-  (finding 1 — the five geometry checks in `VCarveParams::validate` are dropped, solidcore's
-  `VCarveSpec::validate` runs them, more strictly, at P4.3, and `ImagePlace::check` is dropped,
-  solidcore's is strictly stronger and needs the image; finding 2 — `Tool::validate` refuses an rpm
-  that is negative or not finite, 0 staying allowed as the message and test say, and
-  `VCarveParams::validate` stays for exactly that one check, the rpm, which no solidcore spec
-  carries; nit 4 — `Tool::validate` refuses a negative or non-finite V-bit tip diameter, matching
-  `VBitSpec::validate`'s message; nit 3 — the two deviations go into the PR body's list). They land
-  on `wp/P2.1-models` once the running CI finishes — it owns the main checkout meanwhile — and the
-  merge waits for this run's result against the baseline; re-review on the fix commit.
+  CHECK EXIT: 0 (in 1 min). Full CI on `edc841a1e9` (required once for the first app-workspace
+  change): CI EXIT: 1 (in 37 min) — 18 failed tests, all 18 Baseline CI Failures (items 1–4,
+  6–9, 15, 17–25; the timing-sensitive 5, 10, 13, 14 passed), nothing new, all 32 Routing tests
+  passed.
+  Reviewed 2026-12-11 on `edc841a1e9`: changes requested (`reviews/P2.1.md`). Fixes landed as
+  `2af8609c19`: finding 1 — the five geometry checks in `VCarveParams::validate` are dropped
+  (solidcore's `VCarveSpec::validate` runs them, more strictly, at P4.3) and `ImagePlace::check`
+  is dropped (solidcore's is strictly stronger and needs the image); finding 2 — `Tool::validate`
+  refuses an rpm that is negative or not finite, 0 staying allowed as the message and test say,
+  and `VCarveParams::validate` stays for exactly that one check, the rpm, which no solidcore spec
+  carries (the one reconciliation with finding 1, flagged in the reply); nit 4 — `Tool::validate`
+  refuses a negative or non-finite V-bit tip diameter, matching `VBitSpec::validate`'s message;
+  nit 3 — the two deviations are in the PR body's list (11, 12). 31 tests pass; check.sh on
+  `2af8609c19`: CHECK EXIT: 0 (in 2 min). PR marked ready for re-review on the fix commit; the
+  merge waits for the reviewer's approval.
 
 ## In progress
 - **P2.2 Tool library** (started 2026-12-11): `crates/feature-routing/src/library.rs` on branch
