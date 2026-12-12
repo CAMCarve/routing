@@ -260,9 +260,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   together; #9 landed after it and is solidcore-only, so no further full CI is owed (AGENTS.md
   §5). Upstream has since moved 22 commits ahead of the sync point (`b019c2ef17`); the next sync
   will bring them.
-
-## In review
-- **P2.1 Models** (started 2026-12-11): `crates/feature-routing` written on branch
+- **P2.1 Models** (started 2026-12-11; merged 2026-12-11 as `a2882e989d`): `crates/feature-routing` written on branch
   `wp/P2.1-models` from `4c4e15e056` — `setup.rs` (JobSetup/MachineSetup/Setup, both `Side`
   enums), `tool.rs` (Tool + validate, laser branch in, setup/params parked per D4), `ops.rs`
   (all kinds' params, VCarveParams::validate), `relief.rs`, `image.rs` (no image names — a
@@ -287,6 +285,9 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   nit 3 — the two deviations are in the PR body's list (11, 12). 31 tests pass; check.sh on
   `2af8609c19`: CHECK EXIT: 0 (in 2 min). PR marked ready for re-review on the fix commit; the
   merge waits for the reviewer's approval.
+
+## In review
+(none)
 
 ## In progress
 - **P2.2 Tool library** (started 2026-12-11): `crates/feature-routing/src/library.rs` on branch
@@ -545,7 +546,8 @@ machine with the upstream clone; re-check at the next sync.
   (P3.1), English labels through the catalogs (P4/P5).
   Re-review of the fix commit `2af8609c19` the same day: **approved** (`reviews/P2.1.md` second
   section) — all four findings fixed; full CI on `edc841a1e9` had 18 failures, all on the
-  baseline list. Awaiting the owner's merge.
+  baseline list. Merged 2026-12-11 as CAMCarve/routing-solidcraft#10 (`a2882e989d`), pinned to
+  the reviewed head.
 
 ## Found in the old projects
 - Carvepath engine (`~/projects/carvepath`, read-only, 2026-12-10, while porting P1.1):
