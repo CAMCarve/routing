@@ -461,7 +461,32 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+
+- **P3.2 Source references and their outcomes** (started 2026-12-12; draft PR
+  [routing-solidcraft#15](https://github.com/CAMCarve/routing-solidcraft/pull/15)): branch
+  `wp/P3.2-source-references` from `origin/routing` (`0d1b373fe0`), in the long-lived worktree,
+  commit `090db5dc7c`. Plan: `.opencode/plans/p3.2-source-references.md` (routing repo).
+  `ToolpathDef.sources: Vec<SourceRef>` — new `source.rs` in feature-routing: profiles picked by
+  curve-id sets (sheet metal's content-based identity, not Carvepath's profile indices), curves by
+  id, bodies by name; bounds (64 profiles, 512 curve ids) enforced at load as damaged. New
+  `doc`'s `routing_follow.rs`, mirroring `weld_follow.rs`: `SourceStatus { Found, Lost,
+  Ambiguous, Suppressed, Failed }` — the `WeldStatus` mirror minus `NoLongerFits` (P4's
+  regeneration decides that) — strict resolution, never silently retargeted (D2), computed, never
+  saved. The `Image` variant is deferred to P4 (images are read through SolidCraft's I/O and
+  grants there); both flagged in the PR. Rename precedent: renaming a body does not rewrite
+  sources, the way it does not rewrite weld picks — the old name is lost until picked again.
+  Format change: `format/pending/routing-sources.rs`, note only, no step.
+  - Tests: 22 passing — 9 in `crates/doc/src/routing.rs` (3 new: sources round-trip with type
+    tags; no sources saves no field; load bounds) and 13 in `crates/doc/src/routing_follow_tests.rs`
+    (sketch edited → found / deleted curve → lost, never retargeted; profiles reordered → same
+    profile found from content; bodies split → original found, piece never answers to it; renamed
+    body → lost; suppressed sketch and body; ambiguous twins → offered, never taken; deleted
+    sketch → lost; unsolvable sketch → failed; curve picks; per-toolpath ordering).
+    feature-routing: 66 + 3 new (serde shape, unknown variant, bounds).
+  - Gate (`scripts/check.sh` `261ba8a`, from the worktree): `CHECK EXIT: 0 (in 4 min)` — 3,054
+    doc tests passed (33 skipped: the baseline filter), clippy `-D warnings` clean over both
+    packages, dependents compile, repository checks ok.
+  - Next: reviewer's pass on #15; resolve its comments.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
