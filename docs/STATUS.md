@@ -537,11 +537,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   Phase 3 full CI found. Reviewed on `730ff80bdc` (`reviews/P3.4.md`): approved; verified by the
   cache-key test and `io`'s 115 design tests. Merged on the owner's word as
   CAMCarve/routing-solidcraft#17, pinned to the reviewed head. **Phase 3 is done.**
-
-## In review
-
-## In progress
-- **P4.1 The routing command family** (PR
+- **P4.1 The routing command family** (merged 2026-12-12 as `cb9177643a`; PR
   [routing-solidcraft#18](https://github.com/CAMCarve/routing-solidcraft/pull/18)): new crate
   `crates/engine-routing` — `routing.job_setup`, `routing.machine_setup` (read-or-write single
   commands; the model's own `check()` is the authority; a write touches only the fields given, one
@@ -588,6 +584,17 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   in size". Three tests added — 14 routing tests, all pass. The branch merges `origin/routing`
   with P3.4 (`e00f60cda7`), so `check.sh` on `e6951d3be6`: `CHECK EXIT: 0 (in 2 min)` — every
   step green, the cache-key guard passing. PR #18 marked ready for re-review.
+  Reviewed 2026-12-12 on `684f19ae64` (`reviews/P4.1.md`): changes requested (a material name
+  alone invented a default Job Setup that passed P2.4's export gate; unknown keys read as success;
+  out-of-range said "must be a number"); fixed in `e6951d3be6`, approved, merged on the owner's
+  word as CAMCarve/routing-solidcraft#18 (`cb9177643a`), pinned to the reviewed head. Gate:
+  `CHECK EXIT: 0 (in 2 min)`.
+
+## In review
+(none)
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
