@@ -506,8 +506,12 @@ Exporter tests (10, all in `src/lib.rs`): `export_needs_a_valid_job_setup` (C),
 `names_are_safe_for_files` (P2.4), `a_file_for_each_toolpath_is_named_after_it` (P2.4),
 `a_file_for_each_tool_is_named_after_its_toolpaths` (P2.4),
 `one_file_for_the_job_and_a_set_per_side` (P2.4), `files_take_the_controller_s_extension` (P2.4),
-`laser_and_router_never_share_a_file` (P8), `zip_holds_the_files_as_stored` (P2.4 — or dropped if
-`safe_zip.rs` replaces it). Port the non-laser ones with P2.4.
+`laser_and_router_never_share_a_file` (P8, **pulled forward to P2.4**: it tests pure `file_plan`
+logic — the bool in, names out — and deferring it would ship the laser-splitting logic untested),
+`zip_holds_the_files_as_stored` (P2.4 — or dropped if
+`safe_zip.rs` replaces it). P2.4 ported all seven non-zip tests — the laser-separation one
+included — plus a new `the_split_choice_parses`; `zip_holds_the_files_as_stored` was dropped with
+the hand-written encoder (D3).
 
 ---
 

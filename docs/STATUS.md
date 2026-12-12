@@ -395,7 +395,28 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   merged 2026-12-11 as CAMCarve/routing-solidcraft#12 (`26b1a0cf9d`), pinned to the reviewed head.
 
 ## In review
-(none)
+- **P2.4 Export planning** (scoped 2026-12-11; started, gated and PR #13 same day 2026-12-12):
+  branch `wp/P2.4-export-planning` from `origin/routing` (`26b1a0cf9d`, P2.3 merged), in the
+  long-lived worktree. Plan: `.opencode/plans/p2.4-export-planning.md` (routing repo). Ported
+  from Carvepath's exporter crate at `78e6a0c` (`crates/exporter/src/lib.rs`, CAMCarve's own,
+  Apache-2.0): `Split` + `split_of` (as `Split::parse` — the JSON plumbing is P4.5's command
+  schema's), `file_plan` (upstream's signature kept as is), `file_safe` and `require_job` into
+  the new `crates/feature-routing/src/export.rs`; no new dependencies, no manifest change, no
+  geometry (the layer rule untouched: name and split logic only).
+  - Tests: upstream's seven non-zip tests under upstream's names, fixtures (`JOB`/`MIXED`),
+    helpers and numbers — including `laser_and_router_never_share_a_file`, pulled forward from
+    the inventory's P8 tag (pure `file_plan` logic; the inventory's disposition updated with the
+    implementation, flagged in the PR) — plus a new `the_split_choice_parses` and the plan's
+    120-char truncation case. 67 tests pass (8 new; the 18 goldens and 3 oracles unchanged);
+    fmt and clippy `-D warnings` clean.
+  - Gate: `scripts/check.sh` on `c6056c3b92` — `CHECK EXIT: 0 (in 1 min)`, all steps ok.
+    No full CI per §5: no workspace-wide file touched, and nothing depends on feature-routing.
+  - Not ported, and where it goes (the PR body lists them all): the hand-written zip encoder
+    (D3 — `crates/io`'s zip lands with P4.5's command); `export_files`/`job_ops`/`stored_job`/
+    `side_ops`/titles (P4.5); `program`'s laser branch, `material_note`, `lasers_within` (P8).
+    `require_job`'s messages name "(Job Setup)", not Carvepath's "(Setup › Job Setup)" —
+    user-visible, flagged for the owner. The P2.2 carry (`Tool::validate` after `feeds_for_job`)
+    stays open, re-pointed at P4.5: the planner takes tools as given.
 
 ## In progress
 (none)
@@ -432,14 +453,6 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     writer** (needs P2.1's post/dialect data; the goldens are the gate) → **P2.4 Export planning**
     (`file_plan`, zip through `crates/io`). P2.2 could run in parallel with P2.1 if two agents
     work (different files).
-- **P2.4 Export planning** (scoped 2026-12-11, plan `.opencode/plans/p2.4-export-planning.md`;
-  starts after P2.3 merges): port `Split` + `Split::parse`, `file_plan`, `file_safe`,
-  `require_job` into `crates/feature-routing/src/export.rs` (no new dependencies), with
-  upstream's six non-laser exporter tests under their names and numbers, and
-  `laser_and_router_never_share_a_file` pulled forward (pure `file_plan` logic; flagged). The
-  hand-written zip is not ported — the `zip` crate through `crates/io` (D3) lands with P4.5's
-  command; `export_files`/`job_ops`/`side_ops`/titles stay P4.5; `program`'s laser branch and
-  `material_note`/`lasers_within` stay P8.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
