@@ -542,7 +542,8 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   added to `EVALUATION_CRATES` in `crates/io/build.rs` — the fix scheduled from the Phase 3 end CI
   (above). Branch `wp/P3.4-model-cache-key` from `origin/routing` (`437d041563`), in the long-lived
   worktree, commit `730ff80bdc`. The failing test passes
-  (`the_cache_key_covers_every_crate_the_model_is_computed_from`, 1/1); `check.sh` running.
+  (`the_cache_key_covers_every_crate_the_model_is_computed_from`, 1/1); `check.sh` on the fix:
+  `CHECK EXIT: 0 (in 6 min)`. PR marked ready for review.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
