@@ -393,9 +393,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     they merge, per the owner's word.
   Re-review of the fix `7363b54ece` the same day: approved (`reviews/P2.3.md` second section);
   merged 2026-12-11 as CAMCarve/routing-solidcraft#12 (`26b1a0cf9d`), pinned to the reviewed head.
-
-## In review
-- **P2.4 Export planning** (scoped 2026-12-11; started, gated and PR #13 same day 2026-12-12):
+- **P2.4 Export planning** (merged 2026-12-12 as `e6d61d3c45`; scoped 2026-12-11; started, gated and PR #13 same day 2026-12-12):
   branch `wp/P2.4-export-planning` from `origin/routing` (`26b1a0cf9d`, P2.3 merged), in the
   long-lived worktree. Plan: `.opencode/plans/p2.4-export-planning.md` (routing repo). Ported
   from Carvepath's exporter crate at `78e6a0c` (`crates/exporter/src/lib.rs`, CAMCarve's own,
@@ -417,6 +415,13 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     `require_job`'s messages name "(Job Setup)", not Carvepath's "(Setup › Job Setup)" —
     user-visible, flagged for the owner. The P2.2 carry (`Tool::validate` after `feeds_for_job`)
     stays open, re-pointed at P4.5: the planner takes tools as given.
+  Reviewed 2026-12-12 on `c6056c3b92` (`reviews/P2.4.md`): approved; merged as
+  CAMCarve/routing-solidcraft#13 (`e6d61d3c45`), pinned to the reviewed head. Carried to P4.5: Windows
+  reserved file names (`Aux.nc`), the zip through `crates/io`, `Tool::validate` after
+  `feeds_for_job`. For the owner: "(Job Setup)" wording in `require_job`.
+
+## In review
+(none)
 
 ## In progress
 (none)
