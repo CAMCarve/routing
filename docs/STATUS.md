@@ -283,8 +283,8 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   carries (the one reconciliation with finding 1, flagged in the reply); nit 4 — `Tool::validate`
   refuses a negative or non-finite V-bit tip diameter, matching `VBitSpec::validate`'s message;
   nit 3 — the two deviations are in the PR body's list (11, 12). 31 tests pass; check.sh on
-  `2af8609c19`: CHECK EXIT: 0 (in 2 min). PR marked ready for re-review on the fix commit; the
-  merge waits for the reviewer's approval.
+  `2af8609c19`: CHECK EXIT: 0 (in 2 min). PR marked ready for re-review on the fix commit;
+  merged as `a2882e989d`.
 
 ## In review
 (none)
@@ -306,6 +306,12 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   passes and the PR is ready; nit 1 (one shared lookup for `Library::find`/`ToolSnapshot::find`)
   recommended before the merge. Real Carvepath library files round-trip byte-identical. Full CI
   needed once (app workspace).
+  #10 merged, so the branch absorbed it (`0787a7cc15`; no overlap with the review fixes — P2.2
+  touches Cargo.toml/job.rs/lib.rs/library.rs, the fixes tool.rs/ops.rs/image.rs) and nit 1 landed
+  as `38e64f42dd`: one private `find_tool` over an iterator of `&LibTool`, called from both `find`s,
+  the three rules still in order. 42/42 tests (43 before the merge, minus the one P2.1 fix removed).
+  `scripts/check.sh` on `38e64f42dd`: pending; full CI after it passes; then the PR is marked ready
+  (nit 2's stale PR text fixed in the same pass).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
@@ -369,12 +375,23 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 - **P2.3 (when scheduled)**: `Dialect::has_m6` (feature-routing setup.rs) holds the M6 fact the
   writer's `Syntax::m6` will hold too (carried from the P2.1 review, `reviews/P2.1.md` section 5):
   derive one from the other so there is one source.
+- **P2.4 (when scheduled)**: the export runs `Tool::validate` on the tool after `feeds_for_job`
+  has written the library's cutting data into it, not only on the form's values (P2.2 review
+  carry, `reviews/P2.2.md` section 3).
+- **Library format (whoever next changes it)**: unknown fields are dropped on write — a
+  `parse` → `to_text` round-trip does not keep an extra field (probed in the P2.2 review,
+  `reviews/P2.2.md` section 3). Upstream behaves the same, and at format version 1 every writer
+  writes the same fields, so nothing is lost today; but if tooldb or a later Carvepath adds a
+  field without bumping `VERSION`, a SolidCraft save would drop it. Preserve unknown fields, or
+  bump the format, when that happens.
 - **P3.1 (when scheduled)**: a document with two toolpaths under one `ToolpathId` makes `upsert`/
   `move_to` act on the first and `remove` drop both (P2.1 review carry). Ids are minted unique,
   but a loaded file is hostile input: refuse or repair duplicates on load.
 - **P4/P5 (when scheduled)**: `Kind::label`, `Tool::name` and `fresh_name`'s bases are English
   (P2.1 review carry). Names stored in a design may stay as data; anything the UI shows must go
-  through the message catalogs (`solidcraft-ui-text`).
+  through the message catalogs (`solidcraft-ui-text`). Also carried from the P2.2 review:
+  `use_library_tool`'s refusal prints Rust enum names ("1/4 in end mill is a EndMill; V-carve
+  needs VBit", upstream's wording) — the UI must say "end mill" / "V-bit".
 
 ## Baseline CI Failures
 Known failures that are not caused by Routing changes. A CI run passes for review when it fails
