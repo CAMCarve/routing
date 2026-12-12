@@ -534,16 +534,53 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   work package P3.4 (below); Phase 3 is done once it merges.
 
 ## In review
-(none)
-
-## In progress
-- **P3.4 Model cache key** (draft PR
+- **P3.4 Model cache key** (PR
   [routing-solidcraft#17](https://github.com/CAMCarve/routing-solidcraft/pull/17)): `feature-routing`
   added to `EVALUATION_CRATES` in `crates/io/build.rs` — the fix scheduled from the Phase 3 end CI
-  (above). Branch `wp/P3.4-model-cache-key` from `origin/routing` (`437d041563`), in the long-lived
-  worktree, commit `730ff80bdc`. The failing test passes
+  (above). Branch `wp/P3.4-model-cache-key` from `origin/routing` (`437d041563`), commit
+  `730ff80bdc`. The failing test passes
   (`the_cache_key_covers_every_crate_the_model_is_computed_from`, 1/1); `check.sh` on the fix:
   `CHECK EXIT: 0 (in 6 min)`. PR marked ready for review.
+
+## In progress
+- **P4.1 The routing command family** (draft PR
+  [routing-solidcraft#18](https://github.com/CAMCarve/routing-solidcraft/pull/18)): new crate
+  `crates/engine-routing` — `routing.job_setup`, `routing.machine_setup` (read-or-write single
+  commands; the model's own `check()` is the authority; a write touches only the fields given, one
+  undoable step) and `routing.list` (read-only: the toolpaths in cutting order, each with the state
+  P3.2/P3.3 leaves it in — the flagged decision, for P6.2's browser panel). New
+  `crates/engine/src/schema/routing.rs` (contracts and results, mirroring feature-routing the way
+  `schema/cam.rs` mirrors the cam internals); registration: `FAMILY_KEYS` **and**
+  `gather_command_specs`'s `family("routing")` extend, engine-app install, layers L4 + intra-layer
+  chain, workspace manifest, engine dev-dep on feature-routing; pending locale file
+  `assets/locales/pending/routing-commands.json` with the draft labels ("Job Setup", "Machine
+  Setup", "Toolpaths") in English and the five complete catalogs — the owner decides visible names;
+  no icon and no help entry until P5.1, the way engine-cam ships. Branch
+  `wp/P4.1-engine-routing-family` from `origin/routing` (`437d041563`), commit `684f19ae64`, in the
+  long-lived worktree. Tests: the engine's integration suite — 11 routing tests pass, including
+  `hostile_params_never_panic` over all three commands (52 refusal sets, every refusal `BadParams`,
+  the design byte-identical after: `doc.to_json()` compared before/after), the list's four states,
+  and the schema tests; `check.sh` on `684f19ae64`: `CHECK EXIT: 1 (in 14 min)` — the one failure,
+  io's `the_cache_key_covers_every_crate_the_model_is_computed_from`, is the P3.4 gap this branch
+  predates (PR #17 fixes it; it fails on `origin/routing` itself; nothing here touches doc's eval
+  tree; the guard ran it because an app `Cargo.toml` changed); the app-tests step ran 2,246 tests,
+  all passed, the 11 routing tests included. `xtask layers` OK (74 crates), `xtask lists` OK (the
+  two fixed-size KEYS arrays re-pointed to unsized slices: the repo's growing-lists rule),
+  `xtask i18n --check` OK, `xtask features` regenerates (1,163 commands, not committed).
+  Found on the way (worth remembering for P4.2–P4.5): adding a family is `FAMILY_KEYS` **plus** an
+  explicit `v.extend(family("<key>"))` in `gather_command_specs` — `FAMILY_KEYS` alone is only the
+  install assertion, and the first test run failed all ten command tests with `unknown command`
+  until the extend was added. And the first `check.sh` run's engine test step passed without
+  running one routing test for a second reason, in this repo: `scripts/test-filter.py` did not know
+  the nested `tests/unit/...` module tree (it treated only flat `tests/<file>.rs` as a test
+  binary, and a `binary_id` for a binary that does not exist matches nothing quietly). Fixed in
+  commit `4d4d5a6`: it now walks each binary's `mod` declarations the way rustc resolves them
+  (`#[path]`, inline blocks, `include!`, Cargo.toml's `[[test]]`/`autotests`); verified against
+  the engine's tree — 246 files mapped, no unresolved declaration, all 2,829 tests of its three
+  binaries covered by a module path or a root-binary rule, and an unreachable changed test file
+  now warns and runs the whole package rather than nothing. PR #18 is a draft until #17 merges:
+  `check.sh` cannot pass on any branch cut from the current `origin/routing` while that guard is
+  red on the base.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -562,26 +599,10 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **Phase 2 preparation** (this pass): all prerequisites are in place —
-  - The maths is complete (P1.1–P1.7 merged, plus the P1.6 review fixes, #9); the
-    phase-end/post-sync full CI ran and its only new failure is baseline item 25 (Done).
-  - Plan §5's architecture is unchanged by the syncs: `crates/feature-routing` (new),
-    `crates/engine-routing` (new, L4), `crates/engine/src/schema/routing.rs`,
-    `crates/doc/src/routing.rs` + one `format/pending/` file per change, `crates/io/src/gcode.rs`
-    (D3 — `safe_write.rs` and `safe_zip.rs` are already there), `crates/ui-egui/src/routing/`,
-    pending locales/attribution/icons, `skills/solidcraft-routing/SKILL.md`.
-  - P2.3's gate material is read-only and present: the 15 goldens in
-    `~/projects/carvepath/crates/engine/tests/data/gcode/` (grbl, mach, masso, linux-cnc, marlin,
-    brackets, dwell, no-arcs, …) and Carvepath's `Out`/`Syntax`/`Dialect`/setup code in
-    `crates/engine/src/`. P2.2's reference: `~/projects/tooldb` and Carvepath's library JSON.
-  - CODE_MAP's hook points were verified against the morning sync; the second sync moved the
-    tree (301 files), so re-verify the symbols' line numbers when P2.1 starts.
-  - Suggested order, per the plan: **P2.1 Models** (`feature-routing`: setups, tools, operation
-    parameter types with defaults and limits, cutting
-    order, serde) → **P2.2 Tool library format** (independent of P2.1's UI) → **P2.3 G-code
-    writer** (needs P2.1's post/dialect data; the goldens are the gate) → **P2.4 Export planning**
-    (`file_plan`, zip through `crates/io`). P2.2 could run in parallel with P2.1 if two agents
-    work (different files).
+- **P4.2 Tool commands and libraries** (plan §Phase 4): app data through SolidCraft's storage,
+  wasm-safe. P4.3 (toolpath commands) and P4.4 (background regeneration) build on this family's
+  registration; remember the `gather_command_specs` extend for any new family id, and that
+  `check.sh` now follows the nested `tests/unit/...` tree (commit `4d4d5a6`).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
