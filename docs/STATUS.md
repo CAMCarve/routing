@@ -541,7 +541,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 ## In review
 
 ## In progress
-- **P4.1 The routing command family** (draft PR
+- **P4.1 The routing command family** (PR
   [routing-solidcraft#18](https://github.com/CAMCarve/routing-solidcraft/pull/18)): new crate
   `crates/engine-routing` — `routing.job_setup`, `routing.machine_setup` (read-or-write single
   commands; the model's own `check()` is the authority; a write touches only the fields given, one
@@ -576,9 +576,18 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   (`#[path]`, inline blocks, `include!`, Cargo.toml's `[[test]]`/`autotests`); verified against
   the engine's tree — 246 files mapped, no unresolved declaration, all 2,829 tests of its three
   binaries covered by a module path or a root-binary rule, and an unreachable changed test file
-  now warns and runs the whole package rather than nothing. PR #18 is a draft until #17 merges:
-  `check.sh` cannot pass on any branch cut from the current `origin/routing` while that guard is
-  red on the base.
+  now warns and runs the whole package rather than nothing.
+  Review (`reviews/P4.1.md`, 2026-12-12): changes requested — one Important finding (a material
+  name alone invented a default Job Setup on a blank design, which would get an export past P2.4's
+  gate) and two nits (a write with only unknown keys read as success; the refusal for an
+  out-of-range number said "must be a number"). Fixed in `e6951d3be6`: the names are the setups',
+  so a call that gives no Job Setup field but the name writes the name alone and leaves
+  `setup.job`/`setup.machine` as they are, `None` included (clearing an absent name opens no
+  section); a key the command does not know is refused, naming it and listing the fields there
+  are, at every check level; `opt_num` tells "must be a number" from "is out of range; below 1e9
+  in size". Three tests added — 14 routing tests, all pass. The branch merges `origin/routing`
+  with P3.4 (`e00f60cda7`), so `check.sh` on `e6951d3be6`: `CHECK EXIT: 0 (in 2 min)` — every
+  step green, the cache-key guard passing. PR #18 marked ready for re-review.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
