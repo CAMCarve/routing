@@ -500,7 +500,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 - **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
