@@ -384,6 +384,15 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `G1 ZNaN`, `G0 XNaN`, `G4 Pinf`, probed); refuse them before writing. Goldens independently
   confirmed (14 byte for byte), deviations 1–7 accepted (4 confirmed). `check.sh` on the head:
   CHECK EXIT: 0 (in 1 min). The owner asked for the merge once approved.
+  - Fixed the same day in `7363b54ece`: one pass at the top of `job_gcode_notes`, beside the feed
+    check, refuses every non-finite number the program would contain, each by name — each op's
+    feeds (as before), rpm, dwell and move coordinates, then the post's safe height, material
+    top, plunge height, home and spindle wait. Six tests, one per value; the module header and
+    deviation 2 corrected (the writer calls neither `Tool::validate` nor `MachineSetup::check`,
+    and being public a library file or hostile design can reach it). No valid input changes: all
+    18 goldens still byte for byte, 59/59 tests. `check.sh` on `7363b54ece`: CHECK EXIT: 0
+    (in 1 min); pushed and replied on the review comment. Awaiting the reviewer's approval —
+    they merge, per the owner's word.
 
 
 ## In progress
