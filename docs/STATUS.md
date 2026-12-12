@@ -403,6 +403,14 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     writer** (needs P2.1's post/dialect data; the goldens are the gate) → **P2.4 Export planning**
     (`file_plan`, zip through `crates/io`). P2.2 could run in parallel with P2.1 if two agents
     work (different files).
+- **P2.4 Export planning** (scoped 2026-12-11, plan `.opencode/plans/p2.4-export-planning.md`;
+  starts after P2.3 merges): port `Split` + `Split::parse`, `file_plan`, `file_safe`,
+  `require_job` into `crates/feature-routing/src/export.rs` (no new dependencies), with
+  upstream's six non-laser exporter tests under their names and numbers, and
+  `laser_and_router_never_share_a_file` pulled forward (pure `file_plan` logic; flagged). The
+  hand-written zip is not ported — the `zip` crate through `crates/io` (D3) lands with P4.5's
+  command; `export_files`/`job_ops`/`side_ops`/titles stay P4.5; `program`'s laser branch and
+  `material_note`/`lasers_within` stay P8.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
@@ -415,9 +423,12 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `stepdown` or `floor_ridge` asks for unbounded pass/layer counts (the P1.3 review's section 5;
   `pass_depths` has the same exposure, accepted in P1.1/P1.2). Carried to P5 from P2.1: the model
   validates finiteness and sign only; the offered range belongs to the panels.
-- **P2.4 (when scheduled)**: the export runs `Tool::validate` on the tool after `feeds_for_job`
+- **P4.5 (when scheduled)**: the export runs `Tool::validate` on the tool after `feeds_for_job`
   has written the library's cutting data into it, not only on the form's values (P2.2 review
-  carry, `reviews/P2.2.md` section 3).
+  carry, `reviews/P2.2.md` section 3). Re-pointed here from P2.4 at scoping: P2.4 is the pure
+  planner (`file_plan`, no tools applied); `feeds_for_job` and the writing are the export
+  command's, so the validation belongs with them. P2.3's writer already refuses non-finite
+  feeds at emit, so a bad tool cannot reach G-code before this lands.
 - **Library format (whoever next changes it)**: unknown fields are dropped on write — a
   `parse` → `to_text` round-trip does not keep an extra field (probed in the P2.2 review,
   `reviews/P2.2.md` section 3). Upstream behaves the same, and at format version 1 every writer
