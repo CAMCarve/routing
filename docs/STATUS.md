@@ -616,36 +616,44 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   tests reach family internals through engine-app re-exports (`routing_libraries`).
 
 ## In review
-- **P4.3 first PR (profile, pocket, paths)**: routing-solidcraft#20, head `19f51578a9`, reviewed
-  2026-12-13 (`reviews/P4.3.md`): **changes requested**. One Important finding: `pass_depth`
-  (the tool's), `ramp_angle_deg` and `allowance` grow the computed result without limit (probe on
-  the 100 x 50 test rectangle: pass_depth 0.001 gives 6,000 passes and 28.7 MB from `paths`;
-  ramp 0.001° gives 80,028 moves; allowance 1e6 gives 131,076 moves; linear, so 1e-6 is
-  gigabytes and an out-of-memory crash). Ramp angles outside 0-90 are accepted as a plunge.
-  Fix: bound them in `compute::check`, with tests. The P1.3/P2.1 "ranges belong to the panels"
-  carry is now the model's job for each kind a command exposes. P4.2's `routing.tool.edit` has the
-  same gap for `pass_depth`. Seven nits. Reviewer's gate: `CHECK EXIT: 0 (in 27 min)`.
-
-## In progress
-- **P4.3 Toolpath commands — first PR (profile, pocket, paths)**: implemented in `19f51578a9`
-  on `wp/P4.3-toolpath-commands` (long-lived worktree); draft PR
-  [routing-solidcraft#20](https://github.com/CAMCarve/routing-solidcraft/pull/20) opened
-  2026-12-12, gate `CHECK EXIT: 0 (in 8 min)` (fmt, clippy, tests, dependents' compile, wasm,
-  `xtask layers`/`app-geometry`/`maths-copies`/`lists`/`licences`, io model-cache-key).
+- **P4.3 Toolpath commands — first PR (profile, pocket, paths)**: routing-solidcraft#20, branch
+  `wp/P4.3-toolpath-commands` (long-lived worktree), implemented in `19f51578a9`:
   `routing.toolpath.profile`/`pocket` create or update a toolpath that cuts a sketch's closed
   profiles; `routing.toolpath.paths` computes passes now and reports them (read-only; sketch
   coordinates, Z0 on the material top — placement is a follow-up PR). Compute plumbing lives in
   `feature-routing::compute`; the maths stays in `solidcore-toolpath`, and
   `ProfileSpec::validate`/`PocketSpec::validate` are extracted verbatim from `profile()`/
-  `pocket()` (same order, same messages) so the oracle tests still pin parity — 178 pass.
-  The P4.2 carry is honoured: a tool whose number clashes on the job's machine is refused the way
-  `routing.tool.edit` refuses one (test seeds the clash past `check()`, which never looks at
-  numbers). Sources parse through the published schema (`deny_unknown_fields`), so a typo like
-  `loop` for `loops` is refused, not silently dropped. 38 routing tests pass: measured extents
-  exact to 1e-6, cut length banded against the analytic 619.9491 mm, tabs lifting the deep pass,
-  inside/on, clash refusal, MAX_TOOLPATHS (10,000 seeded defs), hostile params over all three
-  commands, byte-identical design on every refusal. Scope split (asked in the PR): other 2D kinds,
-  the V-carve family, 3D and image follow as separate PRs (listed under Next).
+  `pocket()` (same order, same messages) so the oracle tests still pin parity. The P4.2 carry is
+  honoured: a tool whose number clashes on the job's machine is refused the way `routing.tool.edit`
+  refuses one. Sources parse through the published schema (`deny_unknown_fields`), so a typo like
+  `loop` for `loops` is refused, not silently dropped. Gate on `19f51578a9`: `CHECK EXIT: 0 (in
+  8 min)`; 38 routing tests (measured extents exact to 1e-6, cut length banded against the
+  analytic 619.9491 mm, tabs, inside/on, clash, MAX_TOOLPATHS, hostile params, byte-identical
+  design on every refusal).
+  Reviewed 2026-12-13 (`reviews/P4.3.md`): **changes requested**. One Important finding: `pass_depth`
+  (the tool's), `ramp_angle_deg` and `allowance` grow the computed result without limit (probe on
+  the 100 x 50 test rectangle: pass_depth 0.001 gives 6,000 passes and 28.7 MB from `paths`;
+  ramp 0.001° gives 80,028 moves; allowance 1e6 gives 131,076 moves; linear, so 1e-6 is
+  gigabytes and an out-of-memory crash). Ramp angles outside 0-90 are accepted as a plunge.
+  Seven nits. Reviewer's gate: `CHECK EXIT: 0 (in 27 min)`.
+  Fixed in `9a38355e3b`: the bounds run in `compute::check` — before the write, before every
+  compute, and (in P4.4) before the background regeneration — a pass count above 1,000, a ramp
+  angle outside 0 (plunge) or 0.5–90 degrees, or an allowance above 1,000 mm in size is refused,
+  naming the value, the bound and the way out; `paths` refuses a result past 250,000 moves rather
+  than serialise it (the last line of defence, not directly tested: with the input bounds it is
+  unreachable in practice, and reaching it in a test would compute the multi-megabyte result the
+  bounds exist to prevent). The probe values are refusals in the hostile test on an otherwise
+  valid call; the pass-depth probe gets its own test (6,000 passes refused naming both numbers,
+  500 allowed with the same tool). All seven nits: human-readable tool kinds and the clash
+  message's fix, id-before-name lookup that takes numbers as ids, the capped name list, both
+  limits hoisted above the write (the MAX test now also checks the design unchanged), `.get()`
+  forms, finished doc sentences, and the model's `loops` serde default dropped. Gate on
+  `9a38355e3b`: `CHECK EXIT: 0 (in 8 min)`; 40 routing tests, 178 solidcore-toolpath. The
+  P1.3/P2.1 "ranges belong to the panels" carry is now met by the model for these two kinds;
+  each later kind's PR carries the same duty.
+
+## In progress
+(none)
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -658,10 +666,18 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `serde_core` and `serde_derive` off the yanked 1.0.229 to 1.0.230; no 1.0.229 remains in either
   lockfile. (The coverage gap stays: solidcore's deny job runs `licenses bans sources`, and the
   root workspace's advisories job never sees `solidcore/`.)
+- **Routing tool `pass_depth` bounds** (found in the P4.3 review): `routing.tool.add/edit` accept
+  any positive `pass_depth` (the review's probe: 0.001 is a valid tool). The toolpath commands now
+  refuse the passes such a tool would grow (the 1,000-pass cap in `compute::check`, PR #20's fix
+  commit), but the tool commands themselves could bound `pass_depth` to a physical range too. For
+  the reviewer/owner to schedule; deliberately not in PR #20 (one topic per PR).
 
 ## Next
 - **P4.3 Toolpath commands — remaining kinds** (after PR #20 merges; the first PR is under In
-  progress above, plan §Phase 4's scope split). One topic per PR, from the plan's follow-up list:
+  review above, plan §Phase 4's scope split). One topic per PR, from the plan's follow-up list.
+  Each carries the fix commit's duties: bound the parameters the kind exposes in `compute::check`
+  (the P1.3/P2.1 "ranges belong to the panels" carry, now the model's job per kind), and keep the
+  oracle tests pinning parity:
   - Curves/circles/paths resolution + the other 2D kinds — drill, quick-engrave, fluting,
     chamfer, prism, thread-mill (each: conversion + spec validate extraction + command + schema +
     tests).
