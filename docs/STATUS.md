@@ -659,8 +659,17 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `MAX_REPORTED_MOVES` after the work is done — the 1,000-pass bound does not catch it). The
   reviewer's recommended fix: bound the *work*, not just the inputs — compute one depth pass,
   count its moves, and refuse when that × the pass count exceeds a budget before computing the
-  rest (a minimum cutting diameter alone is not sufficient). Next: fix on a new commit on
-  `wp/P4.3-toolpath-commands`, never a force-push.
+  rest (a minimum cutting diameter alone is not sufficient). Fixed in `0b91b3fc44` (new commit
+  on `wp/P4.3-toolpath-commands`, pushed 2026-12-13): `compute` computes a one-pass probe first
+  (the same cut with the tool's pass depth lifted to the full depth — every depth pass cuts the
+  same XY paths), reads its move count × the pass count against `compute::MAX_MOVES` (250,000),
+  and refuses past it before the rest is computed; with one pass asked the probe is the answer.
+  `paths`' report cap is the same constant now — one number enforced twice, before the work and
+  before serialisation. Test per the review: Ø 0.01, 100 passes, pocket refused by the budget
+  after one pass's probe, design unchanged. Owner's instruction: the gate is not run locally on
+  the fix (fmt checked and fixed before the push); the reviewer is asked to run
+  `scripts/check.sh` on `0b91b3fc44` and re-review (PR #20 comment, 2026-12-13). Next: the
+  reviewer's gate run and re-review.
 
 ## In progress
 - **P4.4 design** (`docs/P4.4-DESIGN.md`, commit `c592aed`): written while #20's re-review is
