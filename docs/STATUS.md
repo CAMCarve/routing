@@ -737,48 +737,27 @@ Provisional in #30, for the owner: the default picture placement (100 mm wide at
 deep), "Photo V-Carve" in six languages, the `canvas` icon alias, the 0.01 mm resolution floor,
 the name `material_side`.
 
-## In review
-(none)
+## Phase 4: complete (2026-12-13)
+- **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
+  `826ab87291` (after #31): `CHECK EXIT: 0 (in 61 min)`.
+- **Still owed:** Phase 4's full CI, overnight after midnight.
+- **#32 merged** (`0b44ffdc44`, owner's approval: "merge once check passes"):
+  - P6.1's overlay;
+  - `routing.toolpath.duplicate`;
+  - the #31 review's fixes.
 
-## In progress
-- **P4.3, the last bundle**: non-XY sketch planes for placement (sketch to machine coordinates;
-  `check_against` on placed ops), the OB fixture shared behind `solidcore-toolpath`'s
-  `test-support` (DECISIONS, 2026-12-13) with Carvepath's two V-carve G-code tests, and a test
-  that new sources repair a "needs attention" toolpath.
-
-## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
-
-- **solidcore attribution hygiene**: `solidcore/ATTRIBUTION.md` does not record solidcore's
-  pre-existing third-party dependencies (`thiserror`, `serde`, `serde_json`, `spade`
-  (solidcore-meshfit), `cadmpeg-ir` (solidcore-cadir), `pedantic` (dev lint)). Decision #4's
-  premise ("the workspace's first third-party dep besides `thiserror`") is factually off; the
-  cavalier row was recorded as asked (P1.2). One hygiene pass to record the rest.
-- **solidcore lockfile advisories**: **resolved by the 2026-12-11 sync** — upstream moved serde,
-  `serde_core` and `serde_derive` off the yanked 1.0.229 to 1.0.230; no 1.0.229 remains in either
-  lockfile. (The coverage gap stays: solidcore's deny job runs `licenses bans sources`, and the
-  root workspace's advisories job never sees `solidcore/`.)
-- **Routing tool `pass_depth` bounds** (found in the P4.3 review): `routing.tool.add/edit` accept
-  any positive `pass_depth` (the review's probe: 0.001 is a valid tool). The toolpath commands now
-  refuse the passes such a tool would grow (the 1,000-pass cap in `compute::check`, PR #20's fix
-  commit), but the tool commands themselves could bound `pass_depth` to a physical range too. For
-  the reviewer/owner to schedule; deliberately not in PR #20 (one topic per PR).
-
-## In review
-- **#32** (`wp/P6.1-toolpath-overlay`): P6.1's overlay (computed toolpaths drawn in the 3D view),
-  `routing.toolpath.duplicate` (owner, 2026-12-13), and the #31 review's fixes (the face-down
-  side-2 test; the flatness note). Focused builds pass (named in the PR); screenshots owed (the
-  control channel did not connect). P6.1's follow-up (selection, direction ticks, per-toolpath
-  eye) is in `docs/PHASE5-6-GUIDE.md` §8.2.
+  Screenshots are still owed. Phase 5's end check covers #32.
 
 ## Handover (owner, 2026-12-13)
-- OpenCode takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`, in the implementer worktree
-  `~/projects/routing-solidcraft-p22`, once Phase 4 is complete. The worktree is handed over clean
-  on `routing` after #32 is merged or pushed.
+- **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
+- **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
+  `0b44ffdc44` (`origin/routing`). The `routing` branch itself is checked out in
+  `~/projects/routing/solidcraft`. Start each package with
+  `git switch -c wp/<id>-<name> origin/routing`.
+- **Phase 5's end check** runs with `CHECK_BASE=826ab87291`.
 
 ## Next
-- **Phase 4's end**: after the last bundle, the phase-end `check.sh` (from the phase's start,
-  `CHECK_BASE=main CHECK_CLIPPY_ALL=1` since a sync fell inside it); Phase 4 is complete when it
-  passes. Then the full CI, overnight.
+- **Phase 4's full CI**: overnight, after midnight.
 - **Phase 5 after P5.2**: P5.3 toolpath dialogs (2D; V-carve; 3D; with the side and picture
   placement), P5.4 scenarios, the screenshots owed for P5.1/P5.2; then its phase-end `check.sh`.
   Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which the command refuses (a
