@@ -115,5 +115,15 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   the design. Side 2's files are named "side 2 - ". The mirror is one solidcore function, with
   tests.
 
+- **2026-12-13, owner: the OB fixture for the V-carve G-code tests.** Option A of four (share
+  solidcore's copy behind a feature, a second copy in `feature-routing`, build it by commands, a
+  simpler shape). `solidcore-toolpath` gains a `test-support` feature that makes its OB lettering
+  fixture (`ob.rs`, ported from Carvepath's `ob_sketch.json`) public; `feature-routing` turns it on
+  in its dev-dependencies only, so release builds never carry it. One copy of the data;
+  Carvepath's `gcode_is_well_formed` and `two_tool_gcode_orders_clearing_first_with_a_pause` are
+  ported under their own names beside the writer's other oracles. Precedent: `solidcore-kernel`'s
+  `test-support`. Planned for the next bundle, with non-XY sketch planes for placement (owner,
+  same day).
+
 ## Open
 (none)
