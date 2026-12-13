@@ -763,6 +763,18 @@ the name `material_side`.
   commit), but the tool commands themselves could bound `pass_depth` to a physical range too. For
   the reviewer/owner to schedule; deliberately not in PR #20 (one topic per PR).
 
+## In review
+- **#32** (`wp/P6.1-toolpath-overlay`): P6.1's overlay (computed toolpaths drawn in the 3D view),
+  `routing.toolpath.duplicate` (owner, 2026-12-13), and the #31 review's fixes (the face-down
+  side-2 test; the flatness note). Focused builds pass (named in the PR); screenshots owed (the
+  control channel did not connect). P6.1's follow-up (selection, direction ticks, per-toolpath
+  eye) is in `docs/PHASE5-6-GUIDE.md` §8.2.
+
+## Handover (owner, 2026-12-13)
+- OpenCode takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`, in the implementer worktree
+  `~/projects/routing-solidcraft-p22`, once Phase 4 is complete. The worktree is handed over clean
+  on `routing` after #32 is merged or pushed.
+
 ## Next
 - **Phase 4's end**: after the last bundle, the phase-end `check.sh` (from the phase's start,
   `CHECK_BASE=main CHECK_CLIPPY_ALL=1` since a sync fell inside it); Phase 4 is complete when it
