@@ -591,7 +591,8 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `CHECK EXIT: 0 (in 2 min)`.
 
 ## In review
-- **P4.2 Tool commands and libraries**: PR #19 (`wp/P4.2-tool-commands`, draft, head `72eceea9ac`),
+- **P4.2 Tool commands and libraries**: PR #19 (`wp/P4.2-tool-commands`, draft, head `df329d454e`;
+  review fixes in for both Important findings and the seven nits, `CHECK EXIT: 0 (in 12 min)`; awaiting re-review),
   implemented by Claude (the reviewer's agent) at the owner's request, so it needs another review
   and the owner's word to merge. `routing.tool.add/edit/copy/delete` change the design's own tools
   (no file); `routing.library.open/save/new/import/list` keep JSON libraries in the per-user data
