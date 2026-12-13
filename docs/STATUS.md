@@ -2,7 +2,14 @@
 
 Go-ahead: **not given** (tangency-labs/solidcraft#30411 is open). Stealth rules apply.
 
-Last upstream sync: 2026-12-12 (`main` at `ac855b8034`, merged into `routing` as `7bc8e778e7`;
+Last upstream sync: 2026-12-13 (`main` at `9a0495a23b`, SolidCraft 0.63, merged into `routing` as
+`90bfd9f668`; three conflicts, all unions: `solidcore/Cargo.toml` members (upstream's list plus
+`crates/solidcore-toolpath`), `solidcore/layers.toml` (both `solidcore-par` and
+`solidcore-toolpath`, and the comment naming both) and `xtask/src/layers.rs` `NEUTRAL_CRATES` (both,
+with its doc)). Post-sync check on `routing` (`CHECK_BASE=main CHECK_CLIPPY_ALL=1
+scripts/check.sh`): `CHECK EXIT: 0 (in 66 min)`, clippy over both whole workspaces included.
+
+Previous sync: 2026-12-12 (`main` at `ac855b8034`, merged into `routing` as `7bc8e778e7`;
 two conflicts, both clean unions in the solidcore workspace files: `solidcore/Cargo.toml` members
 and `solidcore/docs/layers.md` — routing's `solidcore-toolpath` (open maths crate) kept beside
 upstream's new `solidcore-faceted` crate; the lock's `solidcraft-feature-routing` version bump to
@@ -622,6 +629,13 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   instruction (2026-12-13): each package merges once check.sh passes; the owner reviews in the
   morning. Two follow-up nits (paths' schema type; the one-pass probe's non-budget refusals) are
   taken up in the next P4.3 PR.
+
+- **P4.3 2D kinds (drill, thread mill, chamfer, prism, quick engrave, fluting)**: merged into
+  `routing` 2026-12-13 as `d691ed748d` (CAMCarve/routing-solidcraft#21, `CHECK EXIT: 0 (in 31
+  min)`). Self-reviewed and merged by the implementer under the owner's overnight rule; review
+  file `reviews/P4.3-2d-kinds.md`. Also takes up #20's two follow-up nits. **Provisional** (owner
+  to confirm): the bounds' numbers (1,000 pecks or passes, 2,000 thread turns, 0.01 mm steps and
+  fill spacing) and the five non-English command labels.
 
 ## In review
 (none)
