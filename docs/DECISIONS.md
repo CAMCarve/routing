@@ -101,14 +101,19 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   canvas decoder (`canvas_sketch::shown_picture`, upright by the canvas's EXIF orientation) rather
   than a second one. Carvepath's file path is not carried over.
 
-- **2026-12-13, owner: double-sided placement.** Option 1 of three (the plan's field keeping
-  the cut direction; the plan's field with a plain mirror; Carvepath's down-facing-plane rule).
-  Each toolpath carries the plan's `side` (side 1 by default), set by its command. A side-2
-  toolpath is drawn as seen from above with side 1 up, as Carvepath's design coordinates were;
-  for export it is mirrored across the material for the Job Setup's flip and each pass is
-  reversed, so a climb cut stays climb on the turned material (Carvepath kept that because a
-  down-facing sketch already read mirrored). Side 2's files are named "side 2 - ". The mirror
-  and reversal are one solidcore function, with tests.
+- **2026-12-13, owner: double-sided placement.** Each toolpath carries the plan's `side` (side 1
+  by default), set by its command; a side-2 toolpath is drawn as seen from above with side 1 up,
+  as Carvepath's design coordinates were. Its cut direction must hold on the turned material.
+  First chosen as "mirror the output and reverse each pass"; withdrawn the same day, before any
+  code, because reversing breaks ramps and drill pecks, and swapping climb and conventional cannot
+  serve pocket clearing (no direction setting) or thread milling (a mirrored helix is a left-hand
+  thread). Carvepath never met this: its down-facing sketch was mirrored twice. **Decided
+  (owner, second answer): mirror the sources.** A side-2 toolpath's geometry — profiles, circles,
+  lines, a body's or a picture's samples — is mirrored across the material for the Job Setup's
+  flip, then computed as usual, so climb stays climb, pockets clear climb and threads stay
+  right-handed: the maths runs on what the machine sees. Its paths are shown mirrored back onto
+  the design. Side 2's files are named "side 2 - ". The mirror is one solidcore function, with
+  tests.
 
 ## Open
 (none)
