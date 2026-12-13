@@ -713,12 +713,38 @@ not complete, and its phase-end full CI was not run.
   list's commands, the tool and library commands) is the next PR, with both tests run directly.
 The steps after 18 (19–21) did not run. Phase 4's CI is to be rerun once the icon fix is in.
 
+## 2026-12-13, day (implementer)
+
+Merged today, all into `routing`:
+- **#27** toolpath enable/disable and **#28** routing icons (the icon fix Phase 4's CI waited on);
+  reviewed post-hoc (`reviews/P4.3-toolpath-enable.md`, `reviews/P4.x-routing-icons.md`). #27's
+  finding 1 (an edit re-enabled an off toolpath) is fixed in #30 (`4b357060ff`, pinned by the test
+  in `894518b005`), and its nit (the all-off export message) too.
+- **#29** P5.2 Job/Machine Setup dialogs and P4.3's 3D roughing and finishing (owner: "merge as it
+  stands"; `reviews/P5.2-and-3D.md`).
+- **#30** (`c30aac87b5`, owner: "just merge it when complete"): P4.3 image toolpaths from a canvas
+  (image 3D roughing/finishing, Photo V-Carve; owner's decision: a canvas source) and double-sided
+  jobs (`material_side` on every toolpath; side 2's sources mirrored across the material by
+  solidcore's `TurnOver`, owner's decision "mirror the sources"; export writes side 1 then side 2).
+  `scripts/check.sh` on `4b357060ff`: `CHECK EXIT: 0 (in 34 min)`; the last commit checked with
+  clippy and the 71 routing engine tests.
+
+**Process, owner 2026-12-13** (AGENTS.md `4ea9a3b`): `check.sh` runs only once at the end of each
+phase, over everything the phase merged, and a phase is not complete until it passes; full CI
+only overnight, after midnight; focused dev builds while developing, each under 20 minutes.
+
+Provisional in #30, for the owner: the default picture placement (100 mm wide at the origin, 3 mm
+deep), "Photo V-Carve" in six languages, the `canvas` icon alias, the 0.01 mm resolution floor,
+the name `material_side`.
+
 ## In review
 (none)
 
 ## In progress
-- **P4.3 toolpath enable/disable**: `wp/P4.3-toolpath-enable` (`e16be51dc1`), check.sh running; see
-  "Overnight run" above.
+- **P4.3, the last bundle**: non-XY sketch planes for placement (sketch to machine coordinates;
+  `check_against` on placed ops), the OB fixture shared behind `solidcore-toolpath`'s
+  `test-support` (DECISIONS, 2026-12-13) with Carvepath's two V-carve G-code tests, and a test
+  that new sources repair a "needs attention" toolpath.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -738,22 +764,13 @@ The steps after 18 (19–21) did not run. Phase 4's CI is to be rerun once the i
   the reviewer/owner to schedule; deliberately not in PR #20 (one topic per PR).
 
 ## Next
-- **P4.3, the kinds not reached** (each its own PR, as the plan's follow-up list had them):
-  - 3D roughing and finishing: body sampling (`Body::fire_rays` above L3, background threads with
-    progress and cancel), `compute_relief` with the border, `with_model_gap`; the mesh-body
-    fingerprint carry (P3.3 re-review).
-  - Image: the `Image` SourceRef variant, image reading through SolidCraft's I/O and grants,
-    `compute_image`, photo V-carve.
-  - Placement: `place_side` for side 2 + `JobSetup::flipped` (the point mirror into solidcore, with
-    the `side_two_is_mirrored_…` oracle test) + the sketch plane (`to_machine`); then the export
-    takes double-sided jobs, and `check_against` moves to placed ops.
-  - Toolpath enable/disable (format-pending file) and the re-pick of sources ("needs attention"
-    repair).
-  - The V-carve goldens (`gcode_is_well_formed`, `two_tool_gcode_orders_clearing_first_with_a_pause`)
-    after the OB fixture decision.
-- **Phase 5 after P5.1**: P5.2 Job/Machine Setup dialogs, P5.3 toolpath dialogs (until they land,
-  a ribbon toolpath button runs its command with no parameters, which the command refuses: a
-  toolpath needs a tool and sources; Job Setup with none reads the setup and changes nothing), P5.4 scenarios.
+- **Phase 4's end**: after the last bundle, the phase-end `check.sh` (from the phase's start,
+  `CHECK_BASE=main CHECK_CLIPPY_ALL=1` since a sync fell inside it); Phase 4 is complete when it
+  passes. Then the full CI, overnight.
+- **Phase 5 after P5.2**: P5.3 toolpath dialogs (2D; V-carve; 3D; with the side and picture
+  placement), P5.4 scenarios, the screenshots owed for P5.1/P5.2; then its phase-end `check.sh`.
+  Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which the command refuses (a
+  toolpath needs a tool and sources).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
