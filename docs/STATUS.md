@@ -601,6 +601,19 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   "My tools" group names, `file` for all five library commands, the agent scope on app data.
   Found on the way: the engine may not dev-depend on a family crate (`cargo xtask layers`); its
   tests reach family internals through engine-app re-exports (`routing_libraries`).
+  **Reviewed 2026-12-12 on `72eceea9ac`** (`reviews/P4.2.md`, PR comment
+  issuecomment-7662759420): changes requested — two Important findings. (1) The library merge
+  (`take_into_design`) copies tools in by id with no number check, so a design can end up with two
+  tools sharing a number on one machine — a state `edit` itself refuses — and `save` propagates the
+  clash into the library file (`Library::check` validates ids, not numbers); once P4.3's toolpaths
+  reference numbers the writer would emit duplicate `T{n}` codes. Fix: refuse a colliding merge,
+  naming the number, machine and both tools; do not renumber. (2) `write_named` uses `vfs::write`
+  (truncate + write); a crash tears the library file — use `safe_write::write_atomic` (the
+  codebase's pattern for app-data JSON, reachable via `solidcraft_engine::io`, no new dependency).
+  Plus seven nits (`next_number` can return 10000; the unbounded "no tool" name list; the dead wasm
+  `files_in` branch; the 256-file folder cap breaking all library commands; `copy` dropping other
+  machines' numbers; `import` calling a corrupt library "different"; laser defaults only on `add`).
+  Gate, my run: `CHECK EXIT: 0 (in 1 min)`. Re-review on the fix commit; PR stays a draft.
 
 ## In progress
 (none)
@@ -622,7 +635,12 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   the design's tools (`RoutingJob.tools`, `ToolSnapshot::find`) and copies it into its kind (via
   `LibTool::tool_for` with the job's material and machine); no file is read. Remember the
   `gather_command_specs` extend for any new family id, and that `check.sh` follows the nested
-  `tests/unit/...` tree (commit `4d4d5a6`).
+  `tests/unit/...` tree (commit `4d4d5a6`). **Carry from the P4.2 review** (`reviews/P4.2.md`,
+  finding 1): `tool_for` sets `number: number_on(machine)` and the P2.3 writer emits `T{n} M6` /
+  `G43 H{n}` from it, so a design whose tools share a number on one machine (which P4.2's library
+  merge can create until its fix lands) posts duplicate tool changes. P4.2's fix must land before
+  this wiring, and a toolpath command that writes a `number` should refuse a clash the way
+  `routing.tool.edit` does.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
