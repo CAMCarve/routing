@@ -150,15 +150,15 @@ In `CAMCarve/routing-solidcraft`:
   with `CHECK_BASE` set to the commit the phase started from, so one run covers every package the
   phase merged. A phase is not complete until that run passes. It does not run per push, per PR or
   per bundle. `-p <package>` adds a package to clippy and test, for a change meant to alter a
-  dependent's behaviour.
+  dependent's behaviour. It writes `target/check-<branch>.log` in the checkout it checked, ending
+  in `CHECK EXIT: <code> (in N min)`; that line goes in `docs/STATUS.md` with the phase. It
+  refuses to start while another check on the same branch is running (exit 2): wait, don't start
+  a second.
 - **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
   --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
   into a big crate (engine, UI), with the private home below. **Each must finish in under 20
   minutes**; if one would take longer, narrow it (fewer packages, a tighter filter). They are the
-  inner loop and what a mid-phase PR merges on, not a stand-in for the phase-end `check.sh`. It writes
-  `target/check-<branch>.log` in the checkout it checked, ending in
-  `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start while another
-  check on the same branch is running (exit 2): wait, don't start a second.
+  inner loop and what a mid-phase PR merges on, not a stand-in for the phase-end `check.sh`.
 - **Working in a worktree** of `solidcraft/`: run `~/projects/routing/scripts/check.sh` (and
   `ci.sh`) from inside the worktree; both check the SolidCraft checkout they are run from, and
   `solidcraft/` when run from anywhere else. Never run a bare `cargo xtask fast` or `xtask ci`
