@@ -589,32 +589,34 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   out-of-range said "must be a number"); fixed in `e6951d3be6`, approved, merged on the owner's
   word as CAMCarve/routing-solidcraft#18 (`cb9177643a`), pinned to the reviewed head. Gate:
   `CHECK EXIT: 0 (in 2 min)`.
-
-## In review
-- **P4.2 Tool commands and libraries**: PR #19 (`wp/P4.2-tool-commands`, draft, head `df329d454e`;
-  review fixes in for both Important findings and the seven nits, `CHECK EXIT: 0 (in 12 min)`; awaiting re-review),
-  implemented by Claude (the reviewer's agent) at the owner's request, so it needs another review
-  and the owner's word to merge. `routing.tool.add/edit/copy/delete` change the design's own tools
-  (no file); `routing.library.open/save/new/import/list` keep JSON libraries in the per-user data
-  folder (`tool-libraries`) through `io::vfs`, all five in the `file` group. Open copies a library's
-  tools into the design; save merges them back. `routing.list` gains `tools` and `library`.
-  `check.sh`: `CHECK EXIT: 0 (in 12 min)`. Open questions in the PR: labels, the folder and
-  "My tools" group names, `file` for all five library commands, the agent scope on app data.
+- **P4.2 Tool commands and tool libraries** (merged 2026-12-12 as `7b9705ba36`; PR
+  [routing-solidcraft#19](https://github.com/CAMCarve/routing-solidcraft/pull/19)):
+  `routing.tool.add/edit/copy/delete` change the design's own tools (no file);
+  `routing.library.open/save/new/import/list` keep JSON libraries in the per-user data folder
+  (`tool-libraries`) through `io::vfs`, all five in the `file` group. Open copies a library's tools
+  into the design; save merges them back. `routing.list` gains `tools` and `library`. Branch
+  `wp/P4.2-tool-commands`, in the long-lived worktree.
+  Review (`reviews/P4.2.md`, 2026-12-12): changes requested — two Important findings. (1) The
+  library merge copied tools in by id with no number check, so a design could end up with two tools
+  sharing a number on one machine — a state `edit` itself refuses — and `save` propagated the clash
+  into the library file, which P4.3's toolpaths would then post as duplicate `T{n}` codes; (2)
+  library files were written non-atomically (`vfs::write`, truncate + write). Plus seven nits.
+  Fixed in `df329d454e`: the merge (open/new/import) and `save` run the new `number_clash` over the
+  merged set before any write and refuse a clash, naming the number, the machine and both tools
+  (nothing renumbered, since a number names a tool in the machine's table); library files are
+  written with `safe_write::write_atomic`; all seven nits addressed (`next_number` bounded to
+  1..9999, the "no tool" list capped at 20 names, the folder read for 4,096 files, the browser
+  listing stub documented, a corrupt library never overwritten by an import, the copy's
+  other-machine numbers and the laser-edit power documented in help). Approved on re-review, merged
+  on the owner's word as CAMCarve/routing-solidcraft#19 (`7b9705ba36`), pinned to the reviewed
+  head. Gate, my run on `df329d454e`: `CHECK EXIT: 0 (in 1 min)`, 348 tests (the four new ones
+  included). Open questions in the PR (labels, the folder and "My tools" group names, `file` for
+  all five library commands, the agent scope on app data) stand for the owner.
   Found on the way: the engine may not dev-depend on a family crate (`cargo xtask layers`); its
   tests reach family internals through engine-app re-exports (`routing_libraries`).
-  **Reviewed 2026-12-12 on `72eceea9ac`** (`reviews/P4.2.md`, PR comment
-  issuecomment-7662759420): changes requested — two Important findings. (1) The library merge
-  (`take_into_design`) copies tools in by id with no number check, so a design can end up with two
-  tools sharing a number on one machine — a state `edit` itself refuses — and `save` propagates the
-  clash into the library file (`Library::check` validates ids, not numbers); once P4.3's toolpaths
-  reference numbers the writer would emit duplicate `T{n}` codes. Fix: refuse a colliding merge,
-  naming the number, machine and both tools; do not renumber. (2) `write_named` uses `vfs::write`
-  (truncate + write); a crash tears the library file — use `safe_write::write_atomic` (the
-  codebase's pattern for app-data JSON, reachable via `solidcraft_engine::io`, no new dependency).
-  Plus seven nits (`next_number` can return 10000; the unbounded "no tool" name list; the dead wasm
-  `files_in` branch; the 256-file folder cap breaking all library commands; `copy` dropping other
-  machines' numbers; `import` calling a corrupt library "different"; laser defaults only on `add`).
-  Gate, my run: `CHECK EXIT: 0 (in 1 min)`. Re-review on the fix commit; PR stays a draft.
+
+## In review
+(none)
 
 ## In progress
 (none)
@@ -632,16 +634,18 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P4.3 Toolpath commands** (plan §Phase 4), after P4.2 (PR #19): a toolpath picks its tool from
-  the design's tools (`RoutingJob.tools`, `ToolSnapshot::find`) and copies it into its kind (via
-  `LibTool::tool_for` with the job's material and machine); no file is read. Remember the
-  `gather_command_specs` extend for any new family id, and that `check.sh` follows the nested
-  `tests/unit/...` tree (commit `4d4d5a6`). **Carry from the P4.2 review** (`reviews/P4.2.md`,
-  finding 1): `tool_for` sets `number: number_on(machine)` and the P2.3 writer emits `T{n} M6` /
-  `G43 H{n}` from it, so a design whose tools share a number on one machine (which P4.2's library
-  merge can create until its fix lands) posts duplicate tool changes. P4.2's fix must land before
-  this wiring, and a toolpath command that writes a `number` should refuse a clash the way
-  `routing.tool.edit` does.
+- **P4.3 Toolpath commands** (plan §Phase 4), after P4.2 (PR #19, merged as `7b9705ba36`): a
+  toolpath picks its tool from the design's tools (`RoutingJob.tools`, `ToolSnapshot::find`) and
+  copies it into its kind (via `LibTool::tool_for` with the job's material and machine); no file is
+  read. Remember the `gather_command_specs` extend for any new family id, and that `check.sh`
+  follows the nested `tests/unit/...` tree (commit `4d4d5a6`). **Carry from the P4.2 review**
+  (`reviews/P4.2.md`, finding 1): `tool_for` sets `number: number_on(machine)` and the P2.3 writer
+  emits `T{n} M6` / `G43 H{n}` from it, so a design whose tools share a number on one machine posts
+  duplicate tool changes. P4.2's fix (merged in `df329d454e`) closes the library path —
+  open/new/import/save refuse a clash before writing — but a design's own `check()` never looks at
+  numbers, so a design file on disk can still hold a clash. A toolpath command that writes a
+  `number` must refuse a clash the way `routing.tool.edit` does, and P4.3's wiring must not assume
+  the design is clash-free.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
