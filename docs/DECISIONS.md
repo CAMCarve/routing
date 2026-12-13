@@ -125,5 +125,11 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   `test-support`. Planned for the next bundle, with non-XY sketch planes for placement (owner,
   same day).
 
+- **2026-12-13, owner: the overlay before the toolpath dialogs.** P6.1 (the viewport overlay,
+  plan §5.5) moves ahead of P5.3 (the toolpath dialogs), so the owner can inspect in SolidCraft's
+  UI every toolpath the commands make — and P5.3's live preview, which draws on the overlay,
+  builds on it. The rest of Phase 6 (browser folder, panels) keeps its place after Phase 5. Phase
+  5's end check then covers P5.3, P5.4 and P6.1.
+
 ## Open
 (none)
