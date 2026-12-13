@@ -131,5 +131,19 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   builds on it. The rest of Phase 6 (browser folder, panels) keeps its place after Phase 5. Phase
   5's end check then covers P5.3, P5.4 and P6.1.
 
+- **2026-12-13, owner: a face-down sketch on side 2 (the #31 review's finding 1).** Option A of
+  three (keep both mirrors, refuse the combination, skip the turn). A sketch is first placed where
+  it physically lies seen from above with side 1 up (`OnTop`: a face-down sketch, drawn on a
+  bottom face, mirrors into place), and a side-2 toolpath is then turned over with the material
+  (`TurnOver`). The two mirrors are different things — where the drawing is, and the sheet turning
+  — so a rectangle drawn on a face-down plane cuts exactly as the same rectangle drawn on XY at the
+  same place: same position on the turned sheet, same direction (climb is the operation's, in the
+  machine's frame). Pinned by an engine test comparing the two side-2 programs.
+- **2026-12-13, implementer (the #31 review's nit 3): the plane tolerance.** `OnTop` accepts a
+  sketch plane as parallel to the material's top when its axes' Z is at most 1e-9 (about 1 nm a
+  metre); Carvepath's `to_machine` allowed 1e-6. A plane leaning between the two is refused here,
+  with the reason; a refusal is the safe failure, and a sketch drawn on the top face or a plane
+  parallel to it has an exact zero.
+
 ## Open
 (none)
