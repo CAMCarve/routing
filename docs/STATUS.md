@@ -667,12 +667,45 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   tool. **Not included**: Carvepath's two V-carve G-code goldens (they wait for the OB fixture
   decision).
 
+## Overnight run, 2026-12-13 (implementer, owner's overnight rule)
+
+The owner's rule for the night: implement the rest of Phases 4 and 5 without waiting for reviews,
+merge each package once `check.sh` passes (each with its PR text and a self-review file in
+`reviews/`), mark choices the plan leaves open as provisional, and run full CI at the phase ends.
+
+**Merged into `routing`** (each PR's "For the reviewer" lists its provisional choices):
+
+| PR | Package | check.sh | Review |
+|---|---|---|---|
+| #21 | P4.3 2D kinds (drill, thread mill, chamfer, prism, quick engrave, fluting) | 0 (31 min) | `reviews/P4.3-2d-kinds.md` |
+| #22 | P4.5 `routing.export_gcode` (golden through the command) | 0 (9 min, after one clippy fix) | `reviews/P4.5.md` |
+| #23 | P4.3 rename, move, delete | 0 (10 min) | `reviews/P4.3-toolpath-list.md` |
+| #24 | P4.4 background regeneration | 0 (18 min) | `reviews/P4.4.md` |
+| #25 | P4.3 V-carve and inlay | 0 (2 min, after one clippy fix) | `reviews/P4.3-vcarve.md` |
+| #26 | P5.1 ROUTING tab and icons | 0 (68 min, after one test fix) | `reviews/P5.1.md` |
+| (open) | P4.3 toolpath enable/disable, branch `wp/P4.3-toolpath-enable` (`e16be51dc1`) | running at 09:20 | not yet |
+
+**Provisional, for the owner** (details in each PR and review file): every new label in six
+languages; the bounds' numbers (1,000 passes or pecks, 2,000 thread turns, 0.01 mm steps); "Routing
+job" as the export's fallback name; double-sided export refused until placement; P4.4's §6 points
+(cancel between toolpaths, 4 kept results, adoption undoable, one run at a time); the V-carve angle
+from the tool; end mill or bull nose as the clearing tool; the tab shown by default, its panel
+names, promoted buttons, short ribbon names and all 14 icons (9 new drafts, 5 aliases; previews in
+`reviews/P5.1-icons/`).
+
+**Not reached**: P4.3's 3D, image and placement kinds (and so double-sided export); the two
+V-carve goldens (OB fixture decision); P5.2 Setup dialogs, P5.3 toolpath dialogs, P5.4 scenarios;
+P5.1's app screenshots (the full CI held the machine; owed before upstream). Phase 5 is therefore
+not complete, and its phase-end full CI was not run.
+
+**Phase 4 full CI** (`scripts/ci.sh` on `routing` at `dda6071f58`, started 03:23): still running at 09:20, at 27,397 of 38,495 tests. Failures so far: 14 on the baseline list, plus `cmd::joints::tests::a_body_move_holds_the_most_joints_with_one_look_at_the_design` ("the hold took 2.47 s"). That is a timing assertion in upstream code Routing does not touch, run at load average ~110; it is to be rerun alone on a quiet machine.
+
 ## In review
 (none)
 
 ## In progress
-- **P5.1 ROUTING tab**: branch `wp/P5.1-routing-tab` (`51531258a6`). See the overnight report
-  below for its state.
+- **P4.3 toolpath enable/disable**: `wp/P4.3-toolpath-enable` (`e16be51dc1`), check.sh running; see
+  "Overnight run" above.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
