@@ -653,7 +653,17 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   each later kind's PR carries the same duty.
 
 ## In progress
-(none)
+- **P4.4 design** (`docs/P4.4-DESIGN.md`, commit `c592aed`): written while #20's re-review is
+  pending (implementation is blocked until #20 merges — `routing.toolpath.regenerate` recomputes
+  through `feature-routing::compute`, which #20 adds and `routing` does not have yet). Grounded in
+  the tree's own machinery: the derived-cache constraint (`doc/routing.rs`), the P3.3 fingerprint
+  and stale rule, `render_jobs`' adopt-only-if-current registry, and `ThicknessJob` (the closest
+  engine-side analogue: snapshot, named thread, `watch_nested`, coarse cancellation, wasm stub).
+  One key open decision flagged for the reviewer/owner: `solidcore-toolpath`'s `profile()`/`pocket()`
+  take no cancellation token (verified), so cancellation is coarse-between-toolpaths (recommended,
+  the `ThicknessJob` pattern) or fine via a token threaded through solidcore (worth it only for the
+  slow 3D/photo kinds, not in P4.4). Further open points in §6 of the doc (cache retention vs undo
+  fidelity, whether the adoption's `inputs` write is undoable, UI-tick scope, concurrency).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -696,7 +706,8 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
     reads machine coordinates).
   - `routing.toolpath.edit/rename/move/delete/enable` and the re-pick of sources (the "needs
     attention" repair path); then P4.4 (background regeneration, `routing.toolpath.regenerate`,
-    cancellation, adoption by fingerprint, the derived-path cache).
+    cancellation, adoption by fingerprint, the derived-path cache — design done,
+    `docs/P4.4-DESIGN.md`, awaiting the §6 decisions and #20's merge).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
