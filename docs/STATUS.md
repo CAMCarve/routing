@@ -651,6 +651,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   `9a38355e3b`: `CHECK EXIT: 0 (in 8 min)`; 40 routing tests, 178 solidcore-toolpath. The
   P1.3/P2.1 "ranges belong to the panels" carry is now met by the model for these two kinds;
   each later kind's PR carries the same duty.
+  Re-reviewed 2026-12-13 on `9a38355e3b` (`reviews/P4.3.md` §"Re-review"): **changes requested,
+  one Important finding**. Every nit is fixed and finding 1's three bounds hold, but a fourth
+  value still grows a pocket without limit: the tool's *diameter* is only "above 0", and a
+  pocket's rings are spaced by stepover × diameter, so a tiny diameter multiplies the ring count
+  (probed: Ø 0.01 with 100 passes computes 3.7 M moves, ~75 s and 3.2 GB peak, refused only by
+  `MAX_REPORTED_MOVES` after the work is done — the 1,000-pass bound does not catch it). The
+  reviewer's recommended fix: bound the *work*, not just the inputs — compute one depth pass,
+  count its moves, and refuse when that × the pass count exceeds a budget before computing the
+  rest (a minimum cutting diameter alone is not sufficient). Next: fix on a new commit on
+  `wp/P4.3-toolpath-commands`, never a force-push.
 
 ## In progress
 - **P4.4 design** (`docs/P4.4-DESIGN.md`, commit `c592aed`): written while #20's re-review is
