@@ -637,21 +637,42 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   to confirm): the bounds' numbers (1,000 pecks or passes, 2,000 thread turns, 0.01 mm steps and
   fill spacing) and the five non-English command labels.
 
+- **P4.5 Export G-code** (`routing.export_gcode`): merged into `routing` 2026-12-13 as
+  `ae29d7f62c` (CAMCarve/routing-solidcraft#22, `CHECK EXIT: 0 (in 9 min)` after one clippy fix).
+  Self-reviewed under the overnight rule (`reviews/P4.5.md`). One file per toolpath, per tool run
+  or one per job, into a folder, a `.zip` (`safe_zip`) or back as text; feeds from the design's
+  tools (the P2.2 carry: `feeds_for_job`, then the model's `check` validates the tool); placed at
+  the Job Setup's datum and Z0 (`Toolpath::shift` in solidcore); warnings in the reply and the
+  first file; a plugin needs the `file` grant. Golden `routing_export_panel.nc` through the command
+  from a design built by commands, checked by hand. **Provisional**: double-sided jobs refused until
+  placement is ported; the fallback job name "Routing job"; the labels.
+- **P4.3 toolpath list** (`routing.toolpath.rename/move/delete`): merged 2026-12-13 as
+  `d61466e045` (#23, `CHECK EXIT: 0 (in 10 min)`, `reviews/P4.3-toolpath-list.md`). One undo step
+  each. **Not included**: enable/disable (a saved field, so a format-pending file of its own).
+  **Provisional**: labels; `to` 0-based.
+- **P4.4 Background regeneration** (`routing.toolpath.regenerate`): merged 2026-12-13 as
+  `9e97ad5b3b` (#24, `CHECK EXIT: 0 (in 18 min)`, `reviews/P4.4.md`). A named worker thread computes
+  from a copy of the model state; adoption only when the fingerprint still matches (else
+  discarded); cancel; results kept per (toolpath, fingerprint), so undo finds an earlier result
+  without computing (tested by the computation counter); `routing.toolpath.paths` shares the store;
+  delete drops a toolpath's results. `feature-routing` became a normal dependency of `engine`.
+  **Provisional** (the design doc's §6 points): cancel between toolpaths only; 4 results kept per
+  toolpath; the adoption's write is one undo step; one regeneration at a time; no percentage
+  progress (UI in Phase 5/6).
+- **P4.3 V-carve family** (`routing.toolpath.vcarve`, `.inlay`): merged 2026-12-13 as `dda6071f58`
+  (#25, `CHECK EXIT: 0 (in 2 min)` after one clippy fix, `reviews/P4.3-vcarve.md`). Clearing tool
+  first, ramped; inlay parts and the plug shift as Carvepath; the carve angle is the V-bit's own
+  (deliberate difference); work bounded before computing, the floor-pass count new in solidcore
+  (`VCarveSpec::floor_passes`). **Provisional**: labels; end mill or bull nose as the clearing
+  tool. **Not included**: Carvepath's two V-carve G-code goldens (they wait for the OB fixture
+  decision).
+
 ## In review
 (none)
 
 ## In progress
-- **P4.4 design** (`docs/P4.4-DESIGN.md`, commit `c592aed`): written while #20's re-review is
-  pending (implementation is blocked until #20 merges — `routing.toolpath.regenerate` recomputes
-  through `feature-routing::compute`, which #20 adds and `routing` does not have yet). Grounded in
-  the tree's own machinery: the derived-cache constraint (`doc/routing.rs`), the P3.3 fingerprint
-  and stale rule, `render_jobs`' adopt-only-if-current registry, and `ThicknessJob` (the closest
-  engine-side analogue: snapshot, named thread, `watch_nested`, coarse cancellation, wasm stub).
-  One key open decision flagged for the reviewer/owner: `solidcore-toolpath`'s `profile()`/`pocket()`
-  take no cancellation token (verified), so cancellation is coarse-between-toolpaths (recommended,
-  the `ThicknessJob` pattern) or fine via a token threaded through solidcore (worth it only for the
-  slow 3D/photo kinds, not in P4.4). Further open points in §6 of the doc (cache retention vs undo
-  fidelity, whether the adoption's `inputs` write is undoable, UI-tick scope, concurrency).
+- **P5.1 ROUTING tab**: branch `wp/P5.1-routing-tab` (`51531258a6`). See the overnight report
+  below for its state.
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -671,31 +692,22 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   the reviewer/owner to schedule; deliberately not in PR #20 (one topic per PR).
 
 ## Next
-- **P4.3 Toolpath commands — remaining kinds** (after PR #20 merges; the first PR is under In
-  review above, plan §Phase 4's scope split). One topic per PR, from the plan's follow-up list.
-  Each carries the fix commit's duties: bound the parameters the kind exposes in `compute::check`
-  (the P1.3/P2.1 "ranges belong to the panels" carry, now the model's job per kind), and keep the
-  oracle tests pinning parity:
-  - Curves/circles/paths resolution + the other 2D kinds — drill, quick-engrave, fluting,
-    chamfer, prism, thread-mill (each: conversion + spec validate extraction + command + schema +
-    tests).
-  - V-carve family: `vcarve` + `inlay` commands, `vcarve_operations` orchestration (V-carve op +
-    clearing tool's ramped op, inlay's part selection and plug shift), the OB fixture sharing
-    decision, and the two goldens that wait for it (`gcode_is_well_formed`,
-    `two_tool_gcode_orders_clearing_first_with_a_pause`).
-  - 3D: body sampling (decision #2's `Body::fire_rays` sampler above L3, background threads with
+- **P4.3, the kinds not reached** (each its own PR, as the plan's follow-up list had them):
+  - 3D roughing and finishing: body sampling (`Body::fire_rays` above L3, background threads with
     progress and cancel), `compute_relief` with the border, `with_model_gap`; the mesh-body
-    fingerprint carry (P3.3 re-review) lands with it.
-  - Image: the `Image` SourceRef variant (P3.2 deferred it to P4), image reading through
-    SolidCraft's I/O and grants, `compute_image`, photo-v-carve.
-  - Placement: `place`/`place_side` + `JobSetup::flipped` (the point mirror into solidcore, with
-    the `side_two_is_mirrored_…` oracle test) + the sketch plane (`to_machine`); side-2 toolpaths;
-    `check_against` re-pointed at placed ops. PR #20 defers `check_against` for this reason (it
-    reads machine coordinates).
-  - `routing.toolpath.edit/rename/move/delete/enable` and the re-pick of sources (the "needs
-    attention" repair path); then P4.4 (background regeneration, `routing.toolpath.regenerate`,
-    cancellation, adoption by fingerprint, the derived-path cache — design done,
-    `docs/P4.4-DESIGN.md`, awaiting the §6 decisions and #20's merge).
+    fingerprint carry (P3.3 re-review).
+  - Image: the `Image` SourceRef variant, image reading through SolidCraft's I/O and grants,
+    `compute_image`, photo V-carve.
+  - Placement: `place_side` for side 2 + `JobSetup::flipped` (the point mirror into solidcore, with
+    the `side_two_is_mirrored_…` oracle test) + the sketch plane (`to_machine`); then the export
+    takes double-sided jobs, and `check_against` moves to placed ops.
+  - Toolpath enable/disable (format-pending file) and the re-pick of sources ("needs attention"
+    repair).
+  - The V-carve goldens (`gcode_is_well_formed`, `two_tool_gcode_orders_clearing_first_with_a_pause`)
+    after the OB fixture decision.
+- **Phase 5 after P5.1**: P5.2 Job/Machine Setup dialogs, P5.3 toolpath dialogs (until they land,
+  a ribbon toolpath button runs its command with no parameters, which the command refuses: a
+  toolpath needs a tool and sources; Job Setup with none reads the setup and changes nothing), P5.4 scenarios.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
