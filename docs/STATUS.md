@@ -615,61 +615,16 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   Found on the way: the engine may not dev-depend on a family crate (`cargo xtask layers`); its
   tests reach family internals through engine-app re-exports (`routing_libraries`).
 
+- **P4.3 first PR (profile, pocket, paths)**: merged into `routing` 2026-12-13 as `efc9e90110`
+  (CAMCarve/routing-solidcraft#20, reviewed in `reviews/P4.3.md`: changes requested twice
+  (unbounded result size; then a tiny tool diameter growing a pocket), both fixed; approved on
+  `0b91b3fc44`, `CHECK EXIT: 0 (in 13 min)`). Merged by the reviewer under the owner's overnight
+  instruction (2026-12-13): each package merges once check.sh passes; the owner reviews in the
+  morning. Two follow-up nits (paths' schema type; the one-pass probe's non-budget refusals) are
+  taken up in the next P4.3 PR.
+
 ## In review
-- **P4.3 Toolpath commands — first PR (profile, pocket, paths)**: routing-solidcraft#20, branch
-  `wp/P4.3-toolpath-commands` (long-lived worktree), implemented in `19f51578a9`:
-  `routing.toolpath.profile`/`pocket` create or update a toolpath that cuts a sketch's closed
-  profiles; `routing.toolpath.paths` computes passes now and reports them (read-only; sketch
-  coordinates, Z0 on the material top — placement is a follow-up PR). Compute plumbing lives in
-  `feature-routing::compute`; the maths stays in `solidcore-toolpath`, and
-  `ProfileSpec::validate`/`PocketSpec::validate` are extracted verbatim from `profile()`/
-  `pocket()` (same order, same messages) so the oracle tests still pin parity. The P4.2 carry is
-  honoured: a tool whose number clashes on the job's machine is refused the way `routing.tool.edit`
-  refuses one. Sources parse through the published schema (`deny_unknown_fields`), so a typo like
-  `loop` for `loops` is refused, not silently dropped. Gate on `19f51578a9`: `CHECK EXIT: 0 (in
-  8 min)`; 38 routing tests (measured extents exact to 1e-6, cut length banded against the
-  analytic 619.9491 mm, tabs, inside/on, clash, MAX_TOOLPATHS, hostile params, byte-identical
-  design on every refusal).
-  Reviewed 2026-12-13 (`reviews/P4.3.md`): **changes requested**. One Important finding: `pass_depth`
-  (the tool's), `ramp_angle_deg` and `allowance` grow the computed result without limit (probe on
-  the 100 x 50 test rectangle: pass_depth 0.001 gives 6,000 passes and 28.7 MB from `paths`;
-  ramp 0.001° gives 80,028 moves; allowance 1e6 gives 131,076 moves; linear, so 1e-6 is
-  gigabytes and an out-of-memory crash). Ramp angles outside 0-90 are accepted as a plunge.
-  Seven nits. Reviewer's gate: `CHECK EXIT: 0 (in 27 min)`.
-  Fixed in `9a38355e3b`: the bounds run in `compute::check` — before the write, before every
-  compute, and (in P4.4) before the background regeneration — a pass count above 1,000, a ramp
-  angle outside 0 (plunge) or 0.5–90 degrees, or an allowance above 1,000 mm in size is refused,
-  naming the value, the bound and the way out; `paths` refuses a result past 250,000 moves rather
-  than serialise it (the last line of defence, not directly tested: with the input bounds it is
-  unreachable in practice, and reaching it in a test would compute the multi-megabyte result the
-  bounds exist to prevent). The probe values are refusals in the hostile test on an otherwise
-  valid call; the pass-depth probe gets its own test (6,000 passes refused naming both numbers,
-  500 allowed with the same tool). All seven nits: human-readable tool kinds and the clash
-  message's fix, id-before-name lookup that takes numbers as ids, the capped name list, both
-  limits hoisted above the write (the MAX test now also checks the design unchanged), `.get()`
-  forms, finished doc sentences, and the model's `loops` serde default dropped. Gate on
-  `9a38355e3b`: `CHECK EXIT: 0 (in 8 min)`; 40 routing tests, 178 solidcore-toolpath. The
-  P1.3/P2.1 "ranges belong to the panels" carry is now met by the model for these two kinds;
-  each later kind's PR carries the same duty.
-  Re-reviewed 2026-12-13 on `9a38355e3b` (`reviews/P4.3.md` §"Re-review"): **changes requested,
-  one Important finding**. Every nit is fixed and finding 1's three bounds hold, but a fourth
-  value still grows a pocket without limit: the tool's *diameter* is only "above 0", and a
-  pocket's rings are spaced by stepover × diameter, so a tiny diameter multiplies the ring count
-  (probed: Ø 0.01 with 100 passes computes 3.7 M moves, ~75 s and 3.2 GB peak, refused only by
-  `MAX_REPORTED_MOVES` after the work is done — the 1,000-pass bound does not catch it). The
-  reviewer's recommended fix: bound the *work*, not just the inputs — compute one depth pass,
-  count its moves, and refuse when that × the pass count exceeds a budget before computing the
-  rest (a minimum cutting diameter alone is not sufficient). Fixed in `0b91b3fc44` (new commit
-  on `wp/P4.3-toolpath-commands`, pushed 2026-12-13): `compute` computes a one-pass probe first
-  (the same cut with the tool's pass depth lifted to the full depth — every depth pass cuts the
-  same XY paths), reads its move count × the pass count against `compute::MAX_MOVES` (250,000),
-  and refuses past it before the rest is computed; with one pass asked the probe is the answer.
-  `paths`' report cap is the same constant now — one number enforced twice, before the work and
-  before serialisation. Test per the review: Ø 0.01, 100 passes, pocket refused by the budget
-  after one pass's probe, design unchanged. Owner's instruction: the gate is not run locally on
-  the fix (fmt checked and fixed before the push); the reviewer is asked to run
-  `scripts/check.sh` on `0b91b3fc44` and re-review (PR #20 comment, 2026-12-13). Next: the
-  reviewer's gate run and re-review.
+(none)
 
 ## In progress
 - **P4.4 design** (`docs/P4.4-DESIGN.md`, commit `c592aed`): written while #20's re-review is
