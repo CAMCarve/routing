@@ -101,5 +101,14 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   canvas decoder (`canvas_sketch::shown_picture`, upright by the canvas's EXIF orientation) rather
   than a second one. Carvepath's file path is not carried over.
 
+- **2026-12-13, owner: double-sided placement.** Option 1 of three (the plan's field keeping
+  the cut direction; the plan's field with a plain mirror; Carvepath's down-facing-plane rule).
+  Each toolpath carries the plan's `side` (side 1 by default), set by its command. A side-2
+  toolpath is drawn as seen from above with side 1 up, as Carvepath's design coordinates were;
+  for export it is mirrored across the material for the Job Setup's flip and each pass is
+  reversed, so a climb cut stays climb on the turned material (Carvepath kept that because a
+  down-facing sketch already read mirrored). Side 2's files are named "side 2 - ". The mirror
+  and reversal are one solidcore function, with tests.
+
 ## Open
 (none)
