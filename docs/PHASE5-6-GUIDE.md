@@ -60,10 +60,14 @@ These come from `AGENTS.md` and SolidCraft's rules. The reviewer checks every on
   yourself, nor a hand-picked subset of `check.sh`.
 - Full CI (`scripts/ci.sh`) runs **only overnight, after midnight**, and only at a phase's end.
 - Don't edit files in a checkout while cargo is building in it.
-- **Your checkout:** `AGENTS.md` names one long-lived implementer worktree,
-  `~/projects/routing-solidcraft-p22`. Don't share it with another agent working at the same time.
-  The owner says which checkout you use. A new worktree builds from cold the first time (about 30
-  minutes and 80 GB), so make it once, keep it, and never move it.
+- **Your checkout** (owner, 2026-12-13): the existing implementer worktree,
+  `~/projects/routing-solidcraft-p22`, from when Phase 4 is complete. The implementer before you
+  hands it over clean, on `routing`. Before your first edit, check that:
+  - `git status` is clean;
+  - no cargo, `check.sh` or `ci.sh` is running on it (`pgrep -fl cargo`);
+  - its `target/` is warm (keep it: a cold build costs about 30 minutes and 80 GB).
+
+  Never move, rename or delete it.
 
 **Code rules (SolidCraft's; clippy enforces most)**
 - No `unwrap`, `expect`, `panic!`, indexing (`v[i]`, `&s[1..]`) or `unsafe` outside tests. Use
@@ -97,11 +101,12 @@ These come from `AGENTS.md` and SolidCraft's rules. The reviewer checks every on
   V-Carve. Double-sided jobs (`material_side: 2`), sketches on any plane parallel to the top.
 - P5.1: the ROUTING tab (sections, icons). P5.2: Job Setup and Machine Setup dialogs.
 
-**In progress (the implementer before you):**
+**In progress (the implementer before you; merged or in review before you start):**
 - **P6.1, the toolpath overlay** (branch `wp/P6.1-toolpath-overlay`), moved ahead of P5.3 by the
   owner (DECISIONS 2026-12-13). It draws every computed, enabled toolpath in the 3D view (cuts,
-  plunges, rapids; stale ones faint; side 2 drawn where it was drawn). **Wait for it to merge
-  before starting P5.3**: P5.3's live preview draws through it.
+  plunges, rapids; stale ones faint; side 2 drawn where it was drawn). The same bundle adds
+  `routing.toolpath.duplicate` and the #31 review's fixes. **Wait for it to merge before starting
+  P5.3**: P5.3's live preview draws through it.
 
 **Still to do, in this order** (sections 3–8 below):
 
@@ -333,10 +338,11 @@ Tests as in 3.9, plus:
 - Show the Model section for a body source and the Picture section for a canvas source, never both.
 - `image` is an object for the 3D kinds; Photo V-Carve's are top-level keys. Read
   `RoutingImageRelief` and `ToolpathPhotoVcarveParams` in `schema/routing.rs`.
-- **3D computes are slow** (body sampling can take a minute or more on a curved body). The preview
-  must show that it is computing (the preview system's busy state) and never block the window.
-  Consider a "Preview" toggle for these kinds, off by default, if previews are too slow to be
-  useful. Ask the owner; don't decide alone.
+- **3D computes are slow** (body sampling can take a minute or more on a curved body). **These three
+  dialogs do not preview by default** (owner, 2026-12-13). Each has a **Preview** toggle, off when
+  the dialog opens: `previews()` returns the toggle's state, so nothing computes until the user
+  asks. While a preview computes, show the preview system's busy state; never block the window.
+  Test that opening and editing values runs no preview, and that turning the toggle on runs one.
 
 Tests as in 3.9, plus a canvas source: insert a small picture with `canvas.insert` (see
 `crate::tests::image_file` and the engine's `picture_session` helper in
@@ -387,7 +393,8 @@ then only fills gaps.
   overlay's per-toolpath visibility, kept in the session, not the design: it is a view choice).
 - **Status:** `toolpath_state` once per design change, cached, as the overlay caches its lines.
   Computing comes from the running regeneration (`routing_paths` running state).
-- **Context menu:** Edit (P5.3's `edit`), Rename (`routing.toolpath.rename`), Turn Off/On
+- **Context menu:** Edit (P5.3's `edit`), Duplicate (`routing.toolpath.duplicate`), Rename
+  (`routing.toolpath.rename`), Turn Off/On
   (`routing.toolpath.enable`), Move Up/Down (`routing.toolpath.move`), Regenerate
   (`routing.toolpath.regenerate {"toolpath": id}`), Delete (`routing.toolpath.delete`).
 - **Double-click** opens Edit.
@@ -416,9 +423,8 @@ then only fills gaps.
 - **Columns:** order (drag, or Move Up and Move Down), name, tool, estimated time
   (`feature_routing::estimate_ops` over the cached result; blank when not computed), status
   (word plus icon). A **total** row: the total time.
-- **Buttons:** Edit, Duplicate (there is no `routing.toolpath.duplicate` yet: either add the
-  command in `engine-routing`, with schema, help, locale and tests, in its own commit, or leave
-  Duplicate out and ask), Delete, Regenerate, Export (opens the export; P7 builds its dialog, so
+- **Buttons:** Edit, Duplicate (`routing.toolpath.duplicate`, owner 2026-12-13: a copy under the
+  next free name, right after the original in the cutting order, one undo step), Delete, Regenerate, Export (opens the export; P7 builds its dialog, so
   until then run `routing.export_gcode` with a folder chosen through the app's file dialog). Each
   button is **greyed with a reason** when it can't act (nothing selected, nothing stale, no job).
 - The ribbon's TOOLPATHS section button shows the panel.

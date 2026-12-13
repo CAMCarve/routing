@@ -145,5 +145,17 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   with the reason; a refusal is the safe failure, and a sketch drawn on the top face or a plane
   parallel to it has an exact zero.
 
+- **2026-12-13, owner: OpenCode takes over Phases 5 and 6** (`docs/PHASE5-6-GUIDE.md`) in the
+  existing implementer worktree, `~/projects/routing-solidcraft-p22`, once Phase 4 is complete
+  (its end check passed). The previous implementer hands it over clean, on `routing`, with its
+  in-flight overlay bundle (P6.1) pushed as a PR.
+- **2026-12-13, owner: 3D dialogs do not preview by default.** 3D Roughing, 3D Finishing and Photo
+  V-Carve compute too slowly to preview on every change; their dialogs have a Preview toggle, off
+  when they open. The 2D and V-carve dialogs preview live.
+- **2026-12-13, owner: an explicit Duplicate command.** `routing.toolpath.duplicate` copies a
+  toolpath (its kind, parameters, sources and side, turned on) under the next free name, placed
+  right after it in the cutting order, in one undo step; the Toolpaths panel and the browser's
+  menu run it.
+
 ## Open
 (none)
