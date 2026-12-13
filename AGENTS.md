@@ -146,9 +146,16 @@ In `CAMCarve/routing-solidcraft`:
   `feature-routing` edge broke it unseen until the Phase 3 full CI). A few minutes. It never runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere:
   for a change that touched `solidcore/` and a manifest it ran every solidcore test and built every
   shared crate, 49 minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3,
-  2026-12-11). Run it before every push and before marking a PR ready, not after every edit (the
-  inner loop is `cargo test -p <the package you are changing>`); `-p <package>` adds a package to
-  clippy and test, for a change meant to alter a dependent's behaviour. It writes
+  2026-12-11). **When it runs (owner, 2026-12-13): once at the end of each phase**, on `routing`,
+  with `CHECK_BASE` set to the commit the phase started from, so one run covers every package the
+  phase merged. A phase is not complete until that run passes. It does not run per push, per PR or
+  per bundle. `-p <package>` adds a package to clippy and test, for a change meant to alter a
+  dependent's behaviour.
+- **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
+  --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
+  into a big crate (engine, UI), with the private home below. **Each must finish in under 20
+  minutes**; if one would take longer, narrow it (fewer packages, a tighter filter). They are the
+  inner loop and what a mid-phase PR merges on, not a stand-in for the phase-end `check.sh`. It writes
   `target/check-<branch>.log` in the checkout it checked, ending in
   `CHECK EXIT: <code> (in N min)`; attach that line to the PR. It refuses to start while another
   check on the same branch is running (exit 2): wait, don't start a second.
@@ -166,15 +173,16 @@ In `CAMCarve/routing-solidcraft`:
   about 80 GB for a cold worktree on 2026-12-11). Reviewers may run `check.sh` in their
   short-lived worktrees.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
-  phase**, on `routing` (from Phase 2 on; Phase 1's end used the check below), and at no other
-  time. `check.sh` already tests every package a change can reach, dependents included, so a PR
+  phase**, on `routing` (from Phase 2 on; Phase 1's end used the check below), after the
+  phase-end `check.sh` has passed, and at no other time. **It runs only overnight, after
+  midnight** (owner, 2026-12-13): never start it during the day; schedule it for the night. `check.sh` already tests every package a change can reach, dependents included, so a PR
   never needs a full run, nor do its review fixes. The phase-end run is the one place everything
   runs: upstream's whole suite, the shared crates on their own, the files no package owns (which
   `check.sh` lists), and the goldens. (Owner, 2026-12-11: P2.1's and P2.2's per-PR full runs
   re-tested upstream's code and found only the baseline failures.)
 
-  After an upstream sync, run `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing`:
-  it checks everything `routing` adds on top of SolidCraft's `main` against the newly merged code,
+  After an upstream sync, the next phase-end check runs as `CHECK_BASE=main CHECK_CLIPPY_ALL=1
+  scripts/check.sh` on `routing` (no separate run at the sync itself): it checks everything `routing` adds on top of SolidCraft's `main` against the newly merged code,
   and clippy over both whole workspaces, which catches the macOS-only lint failures upstream's
   Linux CI never sees, as the first 2026-12-11 sync's did. Never wait for full CI before asking
   for a review. Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
@@ -188,9 +196,10 @@ In `CAMCarve/routing-solidcraft`:
   machines, which this is not). Any other command that runs SolidCraft's tests or the app
   (`cargo test -p ...`, `solidcraft-cli`) does the same: `HOME` set to an empty temporary folder,
   `CARGO_HOME=~/.cargo` and `RUSTUP_HOME=~/.rustup` set explicitly, and the folder deleted after.
-- Before marking a PR ready: `scripts/check.sh` passes (attach its last line), the package's
-  acceptance tests pass, and `docs/STATUS.md` in this repo
-  is updated (separate commit here).
+- Before marking a PR ready: the package's acceptance tests and the focused dev builds above pass
+  (name the commands in the PR), the PR says `check.sh` is deferred to the phase end, and
+  `docs/STATUS.md` in this repo is updated (separate commit here). The phase-end `check.sh` line
+  (`CHECK EXIT: ...`) goes in `docs/STATUS.md` when the phase is marked complete.
 
 **Sync** (`scripts/sync-upstream.sh`): at least weekly, and before starting a package. It fetches
 `upstream`, fast-forwards `main`, pushes it, and merges `main` into `routing`. Resolve conflicts
