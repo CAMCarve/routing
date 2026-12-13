@@ -616,7 +616,15 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   tests reach family internals through engine-app re-exports (`routing_libraries`).
 
 ## In review
-(none)
+- **P4.3 first PR (profile, pocket, paths)**: routing-solidcraft#20, head `19f51578a9`, reviewed
+  2026-12-13 (`reviews/P4.3.md`): **changes requested**. One Important finding: `pass_depth`
+  (the tool's), `ramp_angle_deg` and `allowance` grow the computed result without limit (probe on
+  the 100 x 50 test rectangle: pass_depth 0.001 gives 6,000 passes and 28.7 MB from `paths`;
+  ramp 0.001° gives 80,028 moves; allowance 1e6 gives 131,076 moves; linear, so 1e-6 is
+  gigabytes and an out-of-memory crash). Ramp angles outside 0-90 are accepted as a plunge.
+  Fix: bound them in `compute::check`, with tests. The P1.3/P2.1 "ranges belong to the panels"
+  carry is now the model's job for each kind a command exposes. P4.2's `routing.tool.edit` has the
+  same gap for `pass_depth`. Seven nits. Reviewer's gate: `CHECK EXIT: 0 (in 27 min)`.
 
 ## In progress
 - **P4.3 Toolpath commands — first PR (profile, pocket, paths)**: implemented in `19f51578a9`
