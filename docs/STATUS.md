@@ -698,7 +698,20 @@ V-carve goldens (OB fixture decision); P5.2 Setup dialogs, P5.3 toolpath dialogs
 P5.1's app screenshots (the full CI held the machine; owed before upstream). Phase 5 is therefore
 not complete, and its phase-end full CI was not run.
 
-**Phase 4 full CI** (`scripts/ci.sh` on `routing` at `dda6071f58`, started 03:23): still running at 09:20, at 27,397 of 38,495 tests. Failures so far: 14 on the baseline list, plus `cmd::joints::tests::a_body_move_holds_the_most_joints_with_one_look_at_the_design` ("the hold took 2.47 s"). That is a timing assertion in upstream code Routing does not touch, run at load average ~110; it is to be rerun alone on a quiet machine.
+**Phase 4 full CI** (`scripts/ci.sh` on `routing` at `dda6071f58`, the tip after #25, before #26):
+`CI EXIT: 1 (in 373 min)`, at step 18/21 (the full workspace's tests): 38,495 run, 38,473 passed,
+22 failed. 19 of the 22 are on the baseline list. The other three:
+- `cmd::joints::tests::a_body_move_holds_the_most_joints_with_one_look_at_the_design` ("the hold
+  took 2.47 s"): a timing assertion in upstream code, run at load average ~110 while check.sh ran
+  beside it. Rerun alone on the same build at 09:41: passed in 0.31 s. Load, not Routing.
+- `icon_svg::tests::command_artwork_resolves_and_construct_methods_are_distinct` and
+  `icon_audit::requested_menu_icons_have_artwork_and_match_manifest`: **real, Routing's**. Every
+  command needs artwork, and since P4.1 no `routing.*` command had an icon (the empty name also
+  shows in the palette's searches, which is why the audit names `solid.rib`, `solid.thread` and
+  `solid.cone` too). check.sh never ran these UI tests, because no Routing package edited their
+  files. #26 gave the 14 ribbon commands icons; the fix for the rest (list, paths, the toolpath
+  list's commands, the tool and library commands) is the next PR, with both tests run directly.
+The steps after 18 (19–21) did not run. Phase 4's CI is to be rerun once the icon fix is in.
 
 ## In review
 (none)
