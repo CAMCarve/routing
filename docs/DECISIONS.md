@@ -92,5 +92,14 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   there. The port must keep every triangulation call behind `medial_axis`'s signature, as
   decision #4 did for the offset.
 
+- **2026-12-13, owner: the image toolpaths' source (D2's `Image` variant, deferred from P3.2).**
+  Option 1 of three (canvas, file path, both): an image toolpath (image 3D roughing and
+  finishing, photo V-carve) reads a **canvas** — a `canvas` source naming an image already
+  embedded in the design by its id (SolidCraft's `Canvas`, PNG or JPEG bytes kept with the
+  design). The image travels with the design and needs no file grants; a deleted canvas makes the
+  toolpath "needs attention", never retargeted, as the other sources. Decoding reuses the engine's
+  canvas decoder (`canvas_sketch::shown_picture`, upright by the canvas's EXIF orientation) rather
+  than a second one. Carvepath's file path is not carried over.
+
 ## Open
 (none)
