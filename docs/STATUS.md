@@ -619,7 +619,25 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
 (none)
 
 ## In progress
-(none)
+- **P4.3 Toolpath commands — first PR (profile, pocket, paths)**: implemented in `19f51578a9`
+  on `wp/P4.3-toolpath-commands` (long-lived worktree); draft PR
+  [routing-solidcraft#20](https://github.com/CAMCarve/routing-solidcraft/pull/20) opened
+  2026-12-12, gate `CHECK EXIT: 0 (in 8 min)` (fmt, clippy, tests, dependents' compile, wasm,
+  `xtask layers`/`app-geometry`/`maths-copies`/`lists`/`licences`, io model-cache-key).
+  `routing.toolpath.profile`/`pocket` create or update a toolpath that cuts a sketch's closed
+  profiles; `routing.toolpath.paths` computes passes now and reports them (read-only; sketch
+  coordinates, Z0 on the material top — placement is a follow-up PR). Compute plumbing lives in
+  `feature-routing::compute`; the maths stays in `solidcore-toolpath`, and
+  `ProfileSpec::validate`/`PocketSpec::validate` are extracted verbatim from `profile()`/
+  `pocket()` (same order, same messages) so the oracle tests still pin parity — 178 pass.
+  The P4.2 carry is honoured: a tool whose number clashes on the job's machine is refused the way
+  `routing.tool.edit` refuses one (test seeds the clash past `check()`, which never looks at
+  numbers). Sources parse through the published schema (`deny_unknown_fields`), so a typo like
+  `loop` for `loops` is refused, not silently dropped. 38 routing tests pass: measured extents
+  exact to 1e-6, cut length banded against the analytic 619.9491 mm, tabs lifting the deep pass,
+  inside/on, clash refusal, MAX_TOOLPATHS (10,000 seeded defs), hostile params over all three
+  commands, byte-identical design on every refusal. Scope split (asked in the PR): other 2D kinds,
+  the V-carve family, 3D and image follow as separate PRs (listed under Next).
 
 ## Work packages found along the way (not in the plan; for the reviewer/owner to schedule)
 
@@ -634,18 +652,27 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   root workspace's advisories job never sees `solidcore/`.)
 
 ## Next
-- **P4.3 Toolpath commands** (plan §Phase 4), after P4.2 (PR #19, merged as `7b9705ba36`): a
-  toolpath picks its tool from the design's tools (`RoutingJob.tools`, `ToolSnapshot::find`) and
-  copies it into its kind (via `LibTool::tool_for` with the job's material and machine); no file is
-  read. Remember the `gather_command_specs` extend for any new family id, and that `check.sh`
-  follows the nested `tests/unit/...` tree (commit `4d4d5a6`). **Carry from the P4.2 review**
-  (`reviews/P4.2.md`, finding 1): `tool_for` sets `number: number_on(machine)` and the P2.3 writer
-  emits `T{n} M6` / `G43 H{n}` from it, so a design whose tools share a number on one machine posts
-  duplicate tool changes. P4.2's fix (merged in `df329d454e`) closes the library path —
-  open/new/import/save refuse a clash before writing — but a design's own `check()` never looks at
-  numbers, so a design file on disk can still hold a clash. A toolpath command that writes a
-  `number` must refuse a clash the way `routing.tool.edit` does, and P4.3's wiring must not assume
-  the design is clash-free.
+- **P4.3 Toolpath commands — remaining kinds** (after PR #20 merges; the first PR is under In
+  progress above, plan §Phase 4's scope split). One topic per PR, from the plan's follow-up list:
+  - Curves/circles/paths resolution + the other 2D kinds — drill, quick-engrave, fluting,
+    chamfer, prism, thread-mill (each: conversion + spec validate extraction + command + schema +
+    tests).
+  - V-carve family: `vcarve` + `inlay` commands, `vcarve_operations` orchestration (V-carve op +
+    clearing tool's ramped op, inlay's part selection and plug shift), the OB fixture sharing
+    decision, and the two goldens that wait for it (`gcode_is_well_formed`,
+    `two_tool_gcode_orders_clearing_first_with_a_pause`).
+  - 3D: body sampling (decision #2's `Body::fire_rays` sampler above L3, background threads with
+    progress and cancel), `compute_relief` with the border, `with_model_gap`; the mesh-body
+    fingerprint carry (P3.3 re-review) lands with it.
+  - Image: the `Image` SourceRef variant (P3.2 deferred it to P4), image reading through
+    SolidCraft's I/O and grants, `compute_image`, photo-v-carve.
+  - Placement: `place`/`place_side` + `JobSetup::flipped` (the point mirror into solidcore, with
+    the `side_two_is_mirrored_…` oracle test) + the sketch plane (`to_machine`); side-2 toolpaths;
+    `check_against` re-pointed at placed ops. PR #20 defers `check_against` for this reason (it
+    reads machine coordinates).
+  - `routing.toolpath.edit/rename/move/delete/enable` and the re-pick of sources (the "needs
+    attention" repair path); then P4.4 (background regeneration, `routing.toolpath.regenerate`,
+    cancellation, adoption by fingerprint, the derived-path cache).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
