@@ -809,8 +809,9 @@ the name `material_side`.
 
 ## 2026-12-13, night (OpenCode, P5.4)
 
-- **PR #36** "Routing: the six UI scenarios and the runner's toolpath checks" — **opened** (branch
-  `wp/P5.4-scenarios`, commit `0704ea8fde` from `aaab3ae453`): P5.4's six scenarios, one per
+- **PR #36** "Routing: the six UI scenarios and the runner's toolpath checks" — **merged**
+  (`a02bff1788`, owner's approval: "approved"; branch `wp/P5.4-scenarios`, commit `0704ea8fde`
+  from `aaab3ae453`): P5.4's six scenarios, one per
   dialog family's main flow (`routing_profile_and_export`, `routing_pocket_with_tabs`,
   `routing_drill_holes`, `routing_vcarve_lettering`, `routing_3d_from_body`,
   `routing_photo_vcarve`), driving each dialog the way a user does: the ROUTING tab, Job Setup's
@@ -853,8 +854,8 @@ the name `material_side`.
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
 - **Phase 5**: P5.3a's 2D dialogs are #33, P5.3b's V-carve dialogs are #34, P5.3c's 3D and picture
-  dialogs are #35 and P5.4's scenarios are #36 (open); next the screenshots owed for P5.1/P5.2,
-  then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover).
+  dialogs are #35 and P5.4's scenarios are #36, all merged — next the phase-end `check.sh`
+  (`CHECK_BASE=826ab87291`, per the handover), then the screenshots owed for P5.1/P5.2.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
