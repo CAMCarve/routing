@@ -1178,7 +1178,8 @@ CI does, on machines with the clone.
 ## 2026-12-14 (implementer, Phase 5–7 review fixes)
 
 A review of Phases 5–7 (#32–#47) found four must-fix and five should-fix items; all nine are
-fixed in routing-solidcraft #51 (`wp/review-p5-7-fixes`, open, not merged): export computes
+fixed in routing-solidcraft #51 (`wp/review-p5-7-fixes`), merged 2026-12-14 on the owner's
+instruction (merge `482b648ebc`): export computes
 beside the window and answers from kept results; edits keep a tool or clearing tool the design
 no longer holds and show their sources; Edit Tool in the tool's units; the overlay and panel
 no longer redo per-toolpath work on unrelated edits; the remaining hard-coded English moved to
