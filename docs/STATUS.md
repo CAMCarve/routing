@@ -739,8 +739,9 @@ the name `material_side`.
 
 ## 2026-12-13, night (OpenCode, P5.3a)
 
-- **PR #33** "Routing: the 2D toolpath dialogs" in review (branch `wp/P5.3-2d-dialogs`, commit
-  `db905f53d5` from `0b44ffdc44`): P5.3a's eight kinds — one shared form, the tool picker filtered
+- **PR #33** "Routing: the 2D toolpath dialogs" — **merged** (`1103bc9dbe`; branch
+  `wp/P5.3-2d-dialogs`, commit `db905f53d5` from `0b44ffdc44`): P5.3a's eight kinds — one shared
+  form, the tool picker filtered
   by the engine's `Kind::accepts`, lengths in the Job Setup's units (fractions and inch
   expressions included), sources the picks in the view, live preview drawn through #32's overlay
   (`Built.routing`, leaving the edited toolpath's own result out).
@@ -756,6 +757,24 @@ the name `material_side`.
   gist, embedded in the PR.
 - Post-hoc reviews of #27, #28, #31 written and pushed earlier in the session (`reviews/`);
   nothing posted on the PRs.
+
+## 2026-12-13, night (OpenCode, P5.3b)
+
+- **PR #34** "Routing: the V-carve family dialogs" in review (branch `wp/P5.3-vcarve-dialogs`,
+  commit `b63d78276c` from `1103bc9dbe`): V-Carve and Inlay on #33's shared toolpath form — the
+  family's own file holds the two kind tables and the Clearing section, the 2D file's dispatch
+  unions them in, `dialogs.rs` untouched. Two pickers per kind: the V-bit, and the clearing tool
+  ("none", or the design's flat end mill/bull nose, the engine's own rule); "none" sends
+  `clear_tool: null`, not nothing, so an edit back to "none" takes the held clearing tool off.
+  Max depth carries the flat floor's explanation as a hint line; an inlay's "both" plug is placed
+  beside the pocket by the engine and the preview draws it (tested). The engine's nested held rows
+  (`params`, `inlay`) are flattened for the form, and an edit preselects both pickers.
+- **Checks on #34**: 22 routing tests green (the P5.3a 13 beside the family's 9), clippy
+  `-D warnings` clean, fmt clean, release build OK. Screenshots: both dialogs at 1280×720 and in
+  a small window, on a scratch design — 4 PNGs in a secret gist, embedded in the PR. Locale: 16
+  keys × 6 languages in `assets/locales/pending/routing-vcarve-dialogs.json`.
+- Both forms are taller than a 1280×720 window and scroll (the Cut + Clearing + name rows); the
+  shots show the top, as the app's other tall dialogs do.
 
 ## Phase 4: complete (2026-12-13)
 - **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
@@ -778,11 +797,11 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: P5.3a's 2D dialogs are #33, in review; next P5.3b's V-carve dialogs, then P5.3c's
-  3D and picture dialogs (with the side and picture placement), P5.4 scenarios, the screenshots
-  owed for P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover).
-  Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which the
-  command refuses (a toolpath needs a tool and sources).
+- **Phase 5**: P5.3a's 2D dialogs are #33, merged; P5.3b's V-carve dialogs are #34, in review;
+  next P5.3c's 3D and picture dialogs (with the side and picture placement), P5.4 scenarios, the
+  screenshots owed for P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the
+  handover). Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which
+  the command refuses (a toolpath needs a tool and sources).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
