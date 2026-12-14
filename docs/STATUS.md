@@ -979,9 +979,15 @@ the name `material_side`.
   parameter and value checked against engine-routing), the AGENTS.md router row with two trims
   for the 5600-char cap (now 5586/5600), the README row and prose, and the book's routing page
   with its SUMMARY entry; `cargo xtask skills` consistent. Docs and skills only — no UI change,
-  no screenshots. The Phase 7 end check (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh`
-  on `006a0859be`) is running. Then P9.1 (the plugin API test) and P9.2 (the migration doc).
-  Phase 8 (the laser) stays parked per D4.
+  no screenshots. P9.2 merged as CAMCarve/routing #6: `docs/ADDON_MIGRATION.md`, the plan for
+  carvepath-addon 1.0 as a thin wrapper of the routing commands and what the two CAMCarve plugins
+  change (the three repositories untouched until the go-ahead). P9.1 (the plugin API test) is
+  written on `wp/P9.1-plugin-api-test` — a command-plugin fixture driving a whole job through
+  `routing.*` with no `plugin.run`, no hashes, no folders — awaiting its test run. The Phase 7
+  end check (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `006a0859be`) failed at
+  app clippy: two `unnecessary_to_owned` in `crates/ui-egui/src/dialogs_routing_export.rs:235`
+  (a `&"1".to_string()` and a `&…to_string()` in a test's context array); the rest of the check
+  was still running. Fix, then re-check. Phase 8 (the laser) stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
