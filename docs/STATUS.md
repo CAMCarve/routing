@@ -888,6 +888,21 @@ the name `material_side`.
 - **Still owed:** Phase 5's full CI, overnight. The app screenshots for P5.1 and P5.2 (owed before
   upstream, per the handover).
 
+## Phase 6: complete (2026-12-14)
+- **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
+  `79e58de06a` (after #45): `CHECK EXIT: 0 (in 32 min)`. The first run failed six steps, all in
+  code phase 6 added: rustfmt had never seen it, two clippy lints caught phase 6 code, the
+  promoted Tool Libraries button had no compact ribbon label, and the two panels' body
+  arithmetic tripped the app-geometry check — all fixed by #45 (`eee870ee3a`), the fixes
+  described in its commit.
+- **Packages merged:** P6.2 the Browser's Toolpaths folder (#38); P6.5 the adoption tick (#40);
+  P6.3 the Toolpaths panel (#41); the P6.1 follow-up, selection both ways and direction ticks
+  (#42); the toolbar-help entries for the tab's 18 commands (#43); P6.4 the Tool Database panel
+  and the Edit Tool dialog (#44); the end fixes (#45).
+- **Still owed:** Phase 6's full CI, for the owner to schedule (as Phase 5's is). P5.1/P5.2's app
+  screenshots remain owed before upstream. The Toolpaths panel's latent `horizontal_wrapped`
+  squash (noted in #44) stays a follow-up.
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -897,8 +912,8 @@ the name `material_side`.
 - **Phase 5's end check** runs with `CHECK_BASE=826ab87291`.
 
 ## Next
-- **Phase 4's full CI**: overnight, after midnight. (Phase 5's end check has since passed — its
-  full CI is owed the same way.)
+- **Phase 4's full CI**: overnight, after midnight. (Phase 5's and Phase 6's end checks have since
+  passed — their full CIs are owed the same way, for the owner to schedule.)
 - **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
   (`CHECK EXIT: 0 (in 15 min)`); recorded above. What remains: the owner schedules Phase 5's full
   CI, and the app screenshots owed for P5.1/P5.2 come before upstream.
@@ -957,7 +972,12 @@ the name `material_side`.
   pass; screenshots in the PR. The Toolpaths panel carries the same `horizontal_wrapped` +
   `ui_kit::button` pattern and would squash under a long locale or narrow panel — noted in
   the PR as a follow-up, left out of scope.
-  Remaining: the Phase 6 end check.
+  Remaining: none — the Phase 6 end check passed at `79e58de06a` (after #45, the end
+  fixes): `CHECK EXIT: 0 (in 32 min)`; recorded above as Phase 6 complete.
+- **Phase 7**: in progress — P7.1 (the G-code export dialog) is committed on
+  `wp/P7.1-export-dialog`, pending its screenshots and PR; P7.2 (the routing skill and the book
+  page) follows, then P9.1 (the plugin API test) and P9.2 (the migration doc). Phase 8 (the
+  laser) stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
