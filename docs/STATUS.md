@@ -913,8 +913,14 @@ the name `material_side`.
   merged as #40 (`8448391a0c`): the engine command `routing.toolpath.adopt`, the per-frame tick
   with the session-uid guard (a tab switch stops tracking without cancelling), the operations-panel
   row (X or Esc stops, nothing of a cancelled run is adopted) and the pending command label in six
-  languages — the two-click gap is closed, proven by engine and UI tests. Remaining: P6.3, the
-  P6.1 follow-up, P6.4, and the Phase 6 end check.
+  languages — the two-click gap is closed, proven by engine and UI tests. P6.3 (the Toolpaths
+  panel) merged as #41 (`6984f3112e`): the ribbon's Toolpaths button opens a panel in the shared
+  host — rows in cutting order with the Browser's badge and word, the tool, the estimate over each
+  kept result and the total; the footer (Move Up/Down, Edit, Duplicate, Delete, Regenerate,
+  Export…) acts on the picked row, each in the design's undo, each greyed with its reason; it
+  carries over tab switches like the BOM and the P6.5 tick adopts what Regenerate finishes. Two
+  pre-existing `unwrap_used` clippy errors in `routing_overlay.rs` (from #38) fixed on the way.
+  Remaining: the P6.1 follow-up, P6.4, and the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
