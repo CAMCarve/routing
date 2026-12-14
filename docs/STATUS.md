@@ -903,6 +903,35 @@ the name `material_side`.
   screenshots remain owed before upstream. The Toolpaths panel's latent `horizontal_wrapped`
   squash (noted in #44) stays a follow-up.
 
+## Phase 7: complete (2026-12-14)
+- **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
+  `6b77c3ef98`: `CHECK EXIT: 0 (in NN min)`. Two earlier runs each failed one step. The first, at
+  `006a0859be`, at app clippy alone — two `unnecessary_to_owned` in the export dialog test's
+  expected-message array (`dialogs_routing_export.rs:235`) — `CHECK EXIT: 1 (in 19 min)`; the
+  one-line fix (clippy's own suggestion, test code only) merged as #48 (`0152b6400d`). The
+  re-run, at `e94fb61073`, at app fmt alone: #48's shortened line let rustfmt (`max_width = 150`,
+  `use_small_heuristics = "Max"`) collapse the `format` call to one line — `CHECK EXIT: 1 (in
+  66 min)`; that collapse, made by `cargo fmt` itself, merged as #50 (`6b77c3ef98`). Every other
+  step was green in all three runs.
+- **Packages merged:** P7.1 the export dialog (#46); P7.2 the routing skill and the book's routing
+  page (#47); the end fixes (#48, #50).
+- **Still owed:** Phase 7's full CI, for the owner to schedule (as Phases 4–6's are).
+
+## Phase 9: complete (2026-12-14)
+- **Packages merged:** P9.1 the plugin API test (#49, `fbd2fed71d`): a command-plugin fixture
+  driving a whole routing job through eight commands — `routing.job_setup`, `routing.tool.add`,
+  `sketch.create`, `sketch.rectangle.center`, `sketch.finish`, `routing.toolpath.profile`,
+  `routing.toolpath.regenerate`, `routing.list` — with no command group, no folder grant and no
+  hash. The run's own result is `routing.list`'s reply: one toolpath, "Profile 1", up to date,
+  over the one source it cuts, with one tool; the design carries the job outside the plugin, the
+  whole run is one undo step, and one `edit.undo` removes the job with it. The test builds its
+  session through `solidcraft_engine_app::session()`: the engine's own test binaries run without
+  the cam and routing families, and the app crate's session installs them as every program's
+  `main` does — which also links the families' load-time installer into the test binary, so a
+  full-suite run cannot race the command registry's first-lookup snapshot. P9.2 the add-on
+  migration plan (CAMCarve/routing #6, `docs/ADDON_MIGRATION.md`); carvepath-addon 1.0 and the
+  three repositories stay untouched until the owner's go-ahead.
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -981,17 +1010,21 @@ the name `material_side`.
   with its SUMMARY entry; `cargo xtask skills` consistent. Docs and skills only — no UI change,
   no screenshots. P9.2 merged as CAMCarve/routing #6: `docs/ADDON_MIGRATION.md`, the plan for
   carvepath-addon 1.0 as a thin wrapper of the routing commands and what the two CAMCarve plugins
-  change (the three repositories untouched until the go-ahead). P9.1 (the plugin API test) is
-  written on `wp/P9.1-plugin-api-test` — a command-plugin fixture driving a whole job through
-  `routing.*` with no `plugin.run`, no hashes, no folders — awaiting its test run. The Phase 7
+  change (the three repositories untouched until the go-ahead). P9.1 (the plugin API test)
+  merged as routing-solidcraft #49 (`fbd2fed71d`) — a command-plugin fixture driving a whole job
+  through eight `routing.*`/`sketch.*` commands with no command group, no folder grant and no
+  hash. The Phase 7
   end check (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `006a0859be`) failed at
   app clippy alone: two `unnecessary_to_owned` in `crates/ui-egui/src/dialogs_routing_export.rs:235`
   (a `&"1".to_string()` and a `&…to_string()` in a test's context array); every other step was
   green — `CHECK EXIT: 1 (in 19 min)`, app tests 872 s, wasm for the eight touched app packages,
   layers, app-geometry, maths-copies, lists, licences, the model cache key. The one-line fix
   (clippy's own suggestion, test code only) merged as routing-solidcraft #48 (`0152b6400d`);
-  clippy over the package and the touched test pass under a private HOME. The end check re-runs
-  after P9.1 merges. Phase 8 (the laser) stays parked per D4.
+  clippy over the package and the touched test pass under a private HOME. The end check re-ran
+  twice more: the second, at `e94fb61073`, failed app fmt alone — #48's shortened line let
+  rustfmt collapse the `format` call to one line — and that collapse merged as #50
+  (`6b77c3ef98`); the third, at `6b77c3ef98`, passed: `CHECK EXIT: 0 (in NN min)` — recorded
+  above as Phase 7 and Phase 9 complete. Phase 8 (the laser) stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
@@ -1141,6 +1174,26 @@ of them under that run's conditions; the list above is P1.2's subset). The revie
 all 34 are upstream's, not any Routing PR's, and `scripts/check.sh`'s rewrite (`819de74`) no
 longer runs `cargo xtask fast`, so no Routing gate runs this suite any more; only upstream's own
 CI does, on machines with the clone.
+
+## 2026-12-14 (implementer, Phase 5–7 review fixes)
+
+A review of Phases 5–7 (#32–#47) found four must-fix and five should-fix items; all nine are
+fixed in routing-solidcraft #51 (`wp/review-p5-7-fixes`, open, not merged): export computes
+beside the window and answers from kept results; edits keep a tool or clearing tool the design
+no longer holds and show their sources; Edit Tool in the tool's units; the overlay and panel
+no longer redo per-toolpath work on unrelated edits; the remaining hard-coded English moved to
+the catalogs; the skill's depth trap corrected. Focused builds pass (listed in the PR);
+`check.sh` deferred to the phase end. **Residual, a follow-up package to schedule**: the
+overlay still fingerprints every toolpath (canvas SHA-256, body mass) once per design change on
+the window thread; moving `toolpath_state` off it is its own change.
+
+**Provisional, for the owner (§8: names on the ribbon)** — made in Phases 5–7 without being
+listed here:
+- The Toolpaths button is a fifth button in the Routing tab's TOOLPATHS group (the workspace
+  test's limit of four buttons per group was relaxed for it).
+- "Tool Library" (`routing.library.list`) is a button in the SETUP group.
+- New strings in #51: "{name} (the toolpath's own; not in the design's tools)" for a kept tool,
+  and the export's computing/stopped/not-computed/turned-off messages.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
