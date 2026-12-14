@@ -156,6 +156,11 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   toolpath (its kind, parameters, sources and side, turned on) under the next free name, placed
   right after it in the cutting order, in one undo step; the Toolpaths panel and the browser's
   menu run it.
+- **2026-12-13, owner: the per-toolpath eye is P6.2's.** The guide's WP table listed it under the
+  P6.1 follow-up, but §8.1 puts the eye on the Toolpaths folder's rows and §8.2 never mentions or
+  relies on it; the table row is corrected. The eye's state is kept in `DocView` — session, per
+  design, fresh on open — not in the design: it is a view choice, and the overlay reads it.
+  Approved with the P6.2 plan (2026-12-13).
 
 ## Open
 (none)

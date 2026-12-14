@@ -118,15 +118,19 @@ These come from `AGENTS.md` and SolidCraft's rules. The reviewer checks every on
 | 4 | P5.4 UI scenarios (any not already landed with 1–3) | `wp/P5.4-scenarios` | 1–3 |
 | — | **Phase 5 end**: `check.sh`, then full CI overnight | | |
 | 5 | P6.2 Browser Toolpaths folder | `wp/P6.2-browser-toolpaths` | Phase 5 done |
-| 6 | P6.1 follow-up: selection highlighting both ways, direction ticks, per-toolpath eye | `wp/P6.1-selection` | 5 |
-| 7 | P6.3 Toolpaths panel | `wp/P6.3-toolpaths-panel` | 5 |
-| 8 | P6.4 Tool Database panel and Edit Tool dialog | `wp/P6.4-tool-database` | — |
+| 6 | P6.5 adoption tick: the P4.4 gap — a tick that adopts finished regenerations | `wp/P6.5-adoption-tick` | 5 |
+| 7 | P6.1 follow-up: selection highlighting both ways, direction ticks (the per-toolpath eye moved to P6.2, see DECISIONS) | `wp/P6.1-selection` | 5 |
+| 8 | P6.3 Toolpaths panel | `wp/P6.3-toolpaths-panel` | 5, 6 |
+| 9 | P6.4 Tool Database panel and Edit Tool dialog | `wp/P6.4-tool-database` | — |
 | — | **Phase 6 end**: `check.sh`, then full CI overnight | | |
 
 Why this order: the dialogs (P5.3) are what a user needs first to make toolpaths without a
 script, and their preview needs the overlay. The browser folder (P6.2) comes before the panel
 (P6.3) and before selection highlighting, because both select toolpaths through the browser's
-rows. The Tool Database panel (P6.4) is independent and can go last.
+rows. The adoption tick (P6.5) comes straight after P6.2 — without it a finished background
+regeneration is adopted only by the next Regenerate click (the P4.4 gap, DECISIONS) — and the
+panel (P6.3) and the Phase 6 end check depend on it. The Tool Database panel (P6.4) is independent
+and can go last.
 
 ---
 

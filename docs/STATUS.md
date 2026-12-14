@@ -807,6 +807,33 @@ the name `material_side`.
   toolpath's held source; a create without any source is refused with the engine's reason, the
   form kept open.
 
+## 2026-12-13, night (OpenCode, Phase 5 end)
+
+- **The Phase 5 end check's first run**: `CHECK_BASE=main CHECK_CLIPPY_ALL=1` on `routing` at
+  `a02bff1788` — `CHECK EXIT: 1 (in 42 min)`. Only two steps failed, both in P5.4's
+  `scenario.rs` (#36): app fmt (the `toolpath_state` check's `states` chain must be one line) and
+  app clippy (`useless_conversion`: `.eq(want.into_iter())`). Everything else passed: app tests
+  (8389), all wasm checks, layers, app-geometry, maths-copies, lists, licences and the model
+  cache key. Clippy stopped at the first crate that failed to compile, so the crates after it
+  were not linted — the fix runs clippy over the whole workspace. (The fetch that blocked the
+  check under the private HOME is solved: a credential helper running the keychain lookup under
+  the real HOME, injected through `GIT_CONFIG_*` env; no mirror, no secret on disk.)
+- **Fix in progress**: branch `wp/P5-end-fixes` from `origin/routing`, the two-line fix in
+  `scenario.rs`; PR to follow, then the end check re-runs on `routing`. Phase 5 is marked
+  complete only when `CHECK EXIT: 0` is recorded here. P6.2 must not merge before that.
+- **P6.5 filed — the adoption tick (a P4.4 gap, found while planning P6.2).** A finished
+  background regeneration is adopted only by the *next* `routing.toolpath.regenerate` call:
+  `adopt_finished` is private to `run_regenerate` (regenerate.rs:139), and P4.4-DESIGN.md's
+  "the engine must expose the poll/adopt method P5's tick drives" (lines 155–157, decision 6)
+  never landed — no engine command, no UI tick, no operations row. P6.5
+  (`wp/P6.5-adoption-tick`, after P6.2, before P6.3; P6.3 and the Phase 6 end check depend on
+  it) adds `routing.toolpath.adopt`, a per-frame tick following `thickness_job.rs` with a
+  session-uid guard, and the operations-panel row. P6.2 ships without adoption code and its PR
+  says so.
+- **The eye decision recorded**: the per-toolpath eye is P6.2's (§8.1); the guide's WP table row
+  for the P6.1 follow-up is corrected and a DECISIONS entry added — the state lives in `DocView`
+  (session, per design, fresh on open), not in the design.
+
 ## 2026-12-13, night (OpenCode, P5.4)
 
 - **PR #36** "Routing: the six UI scenarios and the runner's toolpath checks" — **merged**
@@ -853,9 +880,13 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: P5.3a's 2D dialogs are #33, P5.3b's V-carve dialogs are #34, P5.3c's 3D and picture
-  dialogs are #35 and P5.4's scenarios are #36, all merged — next the phase-end `check.sh`
-  (`CHECK_BASE=826ab87291`, per the handover), then the screenshots owed for P5.1/P5.2.
+- **Phase 5**: the end check ran (`CHECK_BASE=main`, the owner's call — the handover's
+  `CHECK_BASE=826ab87291` cannot be fetched as a ref): `CHECK EXIT: 1 (in 42 min)`, failing only
+  app fmt and app clippy on P5.4's `scenario.rs`; the fix is on `wp/P5-end-fixes` (PR to
+  follow). Then the check re-runs on `routing`, `CHECK EXIT: 0` is recorded, Phase 5 is marked
+  complete, and the owner schedules the full CI. After that: P6.2 (the Browser's Toolpaths
+  folder, branch cut), then P6.5 (the adoption tick); the screenshots owed for P5.1/P5.2 come
+  before upstream.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
