@@ -2,10 +2,10 @@
 
 Written for work package P9.2. The plan for how `carvepath-addon` becomes a thin wrapper of the
 `routing.*` commands (version 1.0, a new release of that crate, done later by the owner's
-decision), and what CAMCarve Cabinet Door (`~/projects/easymdfdoor`) and CAMCarve Euro Hinge
-(`~/projects/easyhinge`) change when it does. **Nothing in those three repositories changes until
-the go-ahead** — the 2026-12-10 decision (`DECISIONS.md`) holds; this document is the plan, not
-the record.
+decision), and what CAMCarve Cabinet Door (`~/projects/easymdfdoor`), CAMCarve Euro Hinge
+(`~/projects/easyhinge`) and CAMCarve Lightbox Frame (`~/projects/lightbox-frame`) change when it
+does. **Nothing in those repositories changes until the go-ahead** — the 2026-12-10 decision
+(`DECISIONS.md`) holds; this document is the plan, not the record.
 
 The working reference for every command shape below is the P9.1 test in the code repo
 (`crates/engine/src/plugin/tests.rs`, `a_plugin_drives_a_whole_routing_job_through_routing_commands`
@@ -14,13 +14,17 @@ a whole job — job setup, tool, sketch, toolpath, regenerate, list — with no 
 approval hashes and no folders.
 
 Line references are `file:line` in the read-only checkouts as they stand on 2026-12-14:
-`carvepath-addon` at tag `v0.6.2` (the two plugins depend on that tag), the plugins at their
-checked-out state.
+`carvepath-addon` at tag `v0.6.2` (all three plugins pin that tag), the plugins at their
+checked-out state. Lightbox Frame's checked-out state is its `port` worktree (branch
+`port-gadget`, `b286ffa`, "Release as 0.1.0, the first release"); the installed build says
+0.1.4 but is that same source — the porting session bumped the version with every build, the
+release commit set it back to 0.1.0, and the installed manifest is byte-identical to the repo's
+but for the version string.
 
 ## 1. What the add-ons do today
 
-Both plugins drive Carvepath through `carvepath-addon` 0.6.x, which drives the Carvepath *plugin*
-from inside the add-on's own run, as each of its forms' OK would:
+All three plugins drive Carvepath through `carvepath-addon` 0.6.x, which drives the Carvepath
+*plugin* from inside the add-on's own run, as each of its forms' OK would:
 
 1. **Find Carvepath.** `Carvepath::locate` (`carvepath-addon/src/lib.rs:283`) reads the add-on's
    folder grants (`plugin.grants`, in the `plugin` command group) for the folder granted as
@@ -170,7 +174,39 @@ The same shape, smaller:
 - The form schema: the same wording changes; the four bit-diameter fields become `routing.tool.add`
   calls (cup, screw pocketing, screw drill, profile bits), each toolpath naming its tool.
 
-## 7. What does not change, and what improves
+## 7. CAMCarve Lightbox Frame (`lightbox-frame`)
+
+The frame plugin, same shape again with its own details:
+
+- `Cargo.toml`, `plugin.json`: as §5 — the entries used are pocket, profile and quick-engrave
+  (`lightbox-frame/src/carvepath.rs:130`–`208`), so `routing.toolpath.pocket`, `.profile`,
+  `.quick_engrave`, plus `routing.job_setup`, `routing.tool.add`, `routing.list`, `.regenerate`,
+  `.delete`. No `sketch.inspect`: every pocket and profile pick is every closed shape of its
+  layer's sketch, and the label engrave picks the line ids the run recorded while drawing.
+- `src/carvepath.rs`: the three `Request::new` kinds carry field for field into the routing kinds —
+  pocket (`style: "offset"`, `allowance`, `final_pass`, `ramp_angle_deg`), profile
+  (`side: "outside"`, `direction: "climb"`, `allowance`, tabs through `tab_placement`/
+  `tab_length`/`tab_thickness`/`tabs`), quick-engrave (`fill: "none"`, `tool_type`) — and the
+  two-tool pocketing, the `LF - ` names with their depth, and the bit-fit notes are unchanged.
+  `Pick::Shapes` (every closed shape) becomes `{"type":"profiles","sketch":id,"loops":[]}`;
+  `Pick::Lines` (the label's text) becomes `{"type":"curves","sketch":id,"curves":[ids]}`.
+- `src/lib.rs`: the same drops and adds. `job_params` (`lib.rs:196`) takes the larger of the plan's
+  size and the current job size, read today from Carvepath's metadata (`job_size`, `lib.rs:198`) —
+  under routing, from `routing.list`'s job. `design_tools` (`lib.rs:234`) becomes `routing.list`'s
+  tools; the Tool Database kind check (end mill or bull-nose, `carvepath.rs:71`) stays, with the
+  form's wording becoming the Routing tab's tool wording. The bits the form gives by diameter, with
+  no library tool behind them, become `routing.tool.add` calls before the first toolpath naming one.
+- Stale handling: the `LF - ` prefix and `stale()`'s matching stay (`lib.rs:258`); `remove_stale`
+  (`lib.rs:285`) becomes `routing.toolpath.delete` per name. The delete leaves the sketch, and the
+  run already deletes the last run's drawings itself (`timeline.delete`, `lib.rs:289`) — but only
+  the last run's: a stale toolpath's drawing from an older run now needs its own delete, by the
+  name `routing.list` gives.
+- The graceful degradation goes away: "Carvepath isn't installed → the frame is drawn, without the
+  Job Setup or toolpaths" (`lib.rs:294`–`308`) can no longer happen.
+- Budget: the `needed` count (`lib.rs:268`) loses the locate, the per-entry approvals and the
+  per-toolpath runs; `CALL_BUDGET` stays at 250.
+
+## 8. What does not change, and what improves
 
 - The forms' fields, the plugins' unit parsing and door geometry, and every sketch command are
   untouched — the migration is only the toolpath drive.
@@ -185,9 +221,9 @@ The same shape, smaller:
   toolpaths" can no longer happen — the commands are in the app, and a refusal fails the whole run
   cleanly. That is the point of the move.
 
-## 8. Open decisions (owner)
+## 9. Open decisions (owner)
 
 1. The carvepath-addon 1.0 release — after the go-ahead, on its own schedule.
 2. `min_host_version` — the routing release's version number.
-3. Whether the two plugins ship in the same wave as the add-on 1.0 (they pin its tag).
-4. Delete-and-recreate for 1.0, in-place updates later (§7) — or the other way.
+3. Whether the three plugins ship in the same wave as the add-on 1.0 (they pin its tag).
+4. Delete-and-recreate for 1.0, in-place updates later (§8) — or the other way.
