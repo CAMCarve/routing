@@ -931,7 +931,12 @@ the name `material_side`.
   round-trip test, three ticks tests and the overlay pick test; the 931-test selection subset, the
   seven routing scenarios and the icon audit pass. The PR notes one pre-existing failure,
   `command_help::tests::every_toolbar_command_has_help`: the ROUTING tab (`51531258a6`) added 18
-  toolbar commands without help entries; the fix follows as its own change.
+  toolbar commands without help entries. The fix merged as #43 (`8661cff7b0`): one pending locale
+  file gives all 18 their two-sentence help in the six routing locales — terminology from the
+  routing-commands and routing-2d/3d/setup/vcarve-dialogs pending files, with the tool-kind words
+  (V-bit, end mill, ball nose, tap, thread mill) set here — and the 18 ids join `DOCUMENTED`
+  between `pulley.insert` and `scan.align`; the six help/i18n tests, the icon audit and the 49
+  routing lib tests pass.
   Remaining: P6.4, and the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
