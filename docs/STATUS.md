@@ -920,7 +920,19 @@ the name `material_side`.
   Export…) acts on the picked row, each in the design's undo, each greyed with its reason; it
   carries over tab switches like the BOM and the P6.5 tick adopts what Regenerate finishes. Two
   pre-existing `unwrap_used` clippy errors in `routing_overlay.rs` (from #38) fixed on the way.
-  Remaining: the P6.1 follow-up, P6.4, and the Phase 6 end check.
+  The P6.1 follow-up (selection both ways, direction ticks) merged as #42 (`918b7e5cea`):
+  `Sel::Toolpath { id }` — selection alone, not saved, no undo step — with the engine's contract
+  arms and `routing.toolpath.delete` dropping a deleted toolpath's selection; a click on a drawn
+  line picks its toolpath (screen-space over the decimated lines, the tube's pattern, skipped in
+  see-through mode); the selected toolpath's lines draw highlighted; `ticks_along` in
+  solidcore-toolpath walks the stations and directions at a spacing and the overlay paints the
+  arrowheads along the cuts at a fixed screen spacing; the panel and the Browser's rows light from
+  the selection, and Select Other keeps toolpaths out of its rows. Proven by the engine's
+  round-trip test, three ticks tests and the overlay pick test; the 931-test selection subset, the
+  seven routing scenarios and the icon audit pass. The PR notes one pre-existing failure,
+  `command_help::tests::every_toolbar_command_has_help`: the ROUTING tab (`51531258a6`) added 18
+  toolbar commands without help entries; the fix follows as its own change.
+  Remaining: P6.4, and the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
