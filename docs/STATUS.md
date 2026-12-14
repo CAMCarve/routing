@@ -777,6 +777,35 @@ the name `material_side`.
 - Both forms are taller than a 1280×720 window and scroll (the Cut + Clearing + name rows); the
   shots show the top, as the app's other tall dialogs do.
 
+## 2026-12-13, night (OpenCode, P5.3c)
+
+- **PR #35** "Routing: the 3D and picture dialogs" — **in review** (branch `wp/P5.3-3d-dialogs`,
+  commit `3d9a0304cc` from `b68a6728a1`): 3D Roughing, 3D Finishing and Photo V-Carve on #33's
+  shared toolpath form — the family's own file (`dialogs_routing_3d.rs`) holds the three kind
+  tables and the 2D file's dispatch unions them in. The family's sources are not view profiles: a
+  3D kind cuts one body, picked in the view, or one canvas's picture as a relief — chosen from a
+  drop-down by name (a canvas has no view pick), taking precedence over the body pick; Photo
+  V-Carve cuts a canvas only. The Model section (scale, Z scale, top offset, resolution) shows for
+  a body source and the Picture section (width, X, Y, invert, depth) for a canvas, never both; the
+  two 3D kinds' picture rows ride the engine's `image` object (the form nests the dotted row keys
+  into it and lifts it back on an edit), Photo V-Carve's rows stand at the top level.
+- **No preview by default** (owner decision, 2026-12-13): 3D computes are slow — a body's sampling
+  can take a minute or more on a curved body — so each of the three has a **Preview** toggle, off
+  when the dialog opens, and `previews()` follows it: nothing computes until the user asks (tested:
+  opening and picking run none, the toggle on runs one whose lines draw). `computes_on_ok` gains an
+  unconditional routing arm, so OK always computes beside the window — even with the toggle off,
+  where `begin_applying` would otherwise compute on the window thread and freeze it.
+- **Checks on #35**: 31 routing tests green (the P5.3a/b 22 beside the family's 9), clippy
+  `-D warnings` clean, fmt clean, `cargo xtask lists` clean, release build OK. Screenshots: all
+  three dialogs at 1280×720 and in a small window, on a scratch design (the #33 job plus a block
+  body and an inserted picture) — 6 PNGs in a secret gist, embedded in the PR. Locale: 16 keys × 6
+  languages in `assets/locales/pending/routing-3d-dialogs.json` (the three dialog titles were
+  already in `routing-commands.json`, #33).
+- Known edge, following the 2D precedent (noted in the PR): on an **update**, switching the picture
+  drop-down back to "none" without a body pick sends no `sources`, so the engine keeps the
+  toolpath's held source; a create without any source is refused with the engine's reason, the
+  form kept open.
+
 ## Phase 4: complete (2026-12-13)
 - **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
   `826ab87291` (after #31): `CHECK EXIT: 0 (in 61 min)`.
@@ -798,11 +827,11 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: P5.3a's 2D dialogs are #33, merged; P5.3b's V-carve dialogs are #34, in review;
-  next P5.3c's 3D and picture dialogs (with the side and picture placement), P5.4 scenarios, the
-  screenshots owed for P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the
-  handover). Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which
-  the command refuses (a toolpath needs a tool and sources).
+- **Phase 5**: P5.3a's 2D dialogs are #33 and P5.3b's V-carve dialogs are #34, both merged;
+  P5.3c's 3D and picture dialogs are #35, in review; next P5.4 scenarios, the screenshots owed for
+  P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover). Until
+  P5.3c lands, a ribbon 3D toolpath button runs its command with no parameters, which the command
+  refuses (a toolpath needs a tool and sources).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
