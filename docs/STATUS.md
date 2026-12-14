@@ -833,6 +833,12 @@ the name `material_side`.
 - **The eye decision recorded**: the per-toolpath eye is P6.2's (§8.1); the guide's WP table row
   for the P6.1 follow-up is corrected and a DECISIONS entry added — the state lives in `DocView`
   (session, per design, fresh on open), not in the design.
+- **The end check re-ran and passed**: on `routing` at `3ea7541340` (#37's merge, clean and
+  ff-merged), `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh`: `CHECK EXIT: 0 (in 15 min)` —
+  every step ok, app fmt and app clippy included. The two fixes were verified beforehand: the
+  exact package list's fmt clean, clippy over the whole workspace `-D warnings` clean, all six
+  `routing_` scenarios green. **Phase 5 is complete** (the section below); its full CI is owed,
+  overnight.
 
 ## 2026-12-13, night (OpenCode, P5.4)
 
@@ -870,6 +876,18 @@ the name `material_side`.
 
   Screenshots are still owed. Phase 5's end check covers #32.
 
+## Phase 5: complete (2026-12-13)
+- **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
+  `3ea7541340` (after #37): `CHECK EXIT: 0 (in 15 min)`. The first run, at `a02bff1788` (after
+  #36), failed app fmt and app clippy only — both P5.4's `scenario.rs`, both fixed by #37; every
+  other step passed there too (8389 app tests).
+- **Packages merged:** P5.1 (#26) the ROUTING tab and icons; P5.2 (#29) the Job/Machine Setup
+  dialogs and P4.3's 3D roughing and finishing; P5.3a/b/c (#33/#34/#35) the toolpath dialogs, one
+  family at a time; P5.4 (#36) the six scenarios and the runner's toolpath checks; #37 the
+  end-fixes.
+- **Still owed:** Phase 5's full CI, overnight. The app screenshots for P5.1 and P5.2 (owed before
+  upstream, per the handover).
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -879,14 +897,15 @@ the name `material_side`.
 - **Phase 5's end check** runs with `CHECK_BASE=826ab87291`.
 
 ## Next
-- **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: the end check ran (`CHECK_BASE=main`, the owner's call — the handover's
-  `CHECK_BASE=826ab87291` cannot be fetched as a ref): `CHECK EXIT: 1 (in 42 min)`, failing only
-  app fmt and app clippy on P5.4's `scenario.rs`; the fix is on `wp/P5-end-fixes` (PR to
-  follow). Then the check re-runs on `routing`, `CHECK EXIT: 0` is recorded, Phase 5 is marked
-  complete, and the owner schedules the full CI. After that: P6.2 (the Browser's Toolpaths
-  folder, branch cut), then P6.5 (the adoption tick); the screenshots owed for P5.1/P5.2 come
-  before upstream.
+- **Phase 4's full CI**: overnight, after midnight. (Phase 5's end check has since passed — its
+  full CI is owed the same way.)
+- **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
+  (`CHECK EXIT: 0 (in 15 min)`); recorded above. What remains: the owner schedules Phase 5's full
+  CI, and the app screenshots owed for P5.1/P5.2 come before upstream.
+- **Phase 6**: P6.2 (the Browser's Toolpaths folder) is in progress on
+  `wp/P6.2-browser-toolpaths` (from `3ea7541340`); it may not merge before the end check above is
+  recorded — now done, so only owner approval stands between it and a merge. Then P6.5 (the
+  adoption tick), P6.3, the P6.1 follow-up, P6.4, and the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
