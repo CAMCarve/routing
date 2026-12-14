@@ -902,10 +902,19 @@ the name `material_side`.
 - **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
   (`CHECK EXIT: 0 (in 15 min)`); recorded above. What remains: the owner schedules Phase 5's full
   CI, and the app screenshots owed for P5.1/P5.2 come before upstream.
-- **Phase 6**: P6.2 (the Browser's Toolpaths folder) is in progress on
-  `wp/P6.2-browser-toolpaths` (from `3ea7541340`); it may not merge before the end check above is
-  recorded — now done, so only owner approval stands between it and a merge. Then P6.5 (the
-  adoption tick), P6.3, the P6.1 follow-up, P6.4, and the Phase 6 end check.
+- **Phase 6**: P6.2 (the Browser's Toolpaths folder) merged as #38 (`7712d59177`), under the
+  owner's blanket merge approval (2026-12-14); its PR carries the adoption gap as a known
+  limitation. The first full ui-egui lib run on this machine (a P6.2 check) found five failures:
+  four are this machine's vendored-epaint `TexturesDelta` panics, reproduced on the clean base
+  `3ea7541340` and recorded as Baseline CI Failures 26–29 (`721030f`); the fifth,
+  `i18n::tests::english_messages_are_in_us_spelling`, was a real British spelling ("Centre") in
+  the P5.2 pending catalog — fixed in #39 (`66e7945006`). `check.sh` never ran it: it tests only
+  the files a change edits, and no Phase 5 change edited `i18n.rs`. P6.5 (the adoption tick)
+  merged as #40 (`8448391a0c`): the engine command `routing.toolpath.adopt`, the per-frame tick
+  with the session-uid guard (a tab switch stops tracking without cancelling), the operations-panel
+  row (X or Esc stops, nothing of a cancelled run is adopted) and the pending command label in six
+  languages — the two-click gap is closed, proven by engine and UI tests. Remaining: P6.3, the
+  P6.1 follow-up, P6.4, and the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
