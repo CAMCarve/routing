@@ -985,9 +985,13 @@ the name `material_side`.
   written on `wp/P9.1-plugin-api-test` — a command-plugin fixture driving a whole job through
   `routing.*` with no `plugin.run`, no hashes, no folders — awaiting its test run. The Phase 7
   end check (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `006a0859be`) failed at
-  app clippy: two `unnecessary_to_owned` in `crates/ui-egui/src/dialogs_routing_export.rs:235`
-  (a `&"1".to_string()` and a `&…to_string()` in a test's context array); the rest of the check
-  was still running. Fix, then re-check. Phase 8 (the laser) stays parked per D4.
+  app clippy alone: two `unnecessary_to_owned` in `crates/ui-egui/src/dialogs_routing_export.rs:235`
+  (a `&"1".to_string()` and a `&…to_string()` in a test's context array); every other step was
+  green — `CHECK EXIT: 1 (in 19 min)`, app tests 872 s, wasm for the eight touched app packages,
+  layers, app-geometry, maths-copies, lists, licences, the model cache key. The one-line fix
+  (clippy's own suggestion, test code only) merged as routing-solidcraft #48 (`0152b6400d`);
+  clippy over the package and the touched test pass under a private HOME. The end check re-runs
+  after P9.1 merges. Phase 8 (the laser) stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
