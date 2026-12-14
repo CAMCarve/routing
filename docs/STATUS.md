@@ -937,7 +937,27 @@ the name `material_side`.
   (V-bit, end mill, ball nose, tap, thread mill) set here — and the 18 ids join `DOCUMENTED`
   between `pulley.insert` and `scan.align`; the six help/i18n tests, the icon audit and the 49
   routing lib tests pass.
-  Remaining: P6.4, and the Phase 6 end check.
+  P6.4 (the Tool Database panel and the Edit Tool dialog) merged as #44 (`1f3dd983ac`): the
+  ROUTING tab's SETUP section gains Tool Libraries, opening the panel — the design's tools
+  grouped by kind under a find box, the job's material and machine from the setups, and a
+  footer of eight actions (New, Copy, Edit, Delete, then Open/New/Save/Import Tool Library),
+  each greyed with its reason; Edit Tool is a sixteen-row form whose OK sends
+  `routing.tool.edit`, keeping the form open with the engine's reason on a refusal, and the
+  library actions reach the per-user folder through SolidCraft's storage, never a hard-coded
+  path. The footer packs its buttons into rows of their measured widths: `horizontal_wrapped`
+  cannot wrap `ui_kit::button`'s scoped children — they take the row's remainder as their
+  maximum width and squash a label that does not fit into a sliver — so the panel measures
+  each button, packs rows greedily, and the packed rows count sizes the pinned band, reserved
+  before the scroll takes what is left; the viewport now ends above the buttons, whose hit
+  rects are clipped at it, so the last row's click reaches them instead of stealing them.
+  The guide's "a delete of a tool in use is refused" predates the shipped contract —
+  toolpaths keep their own `Tool` copy, so a delete succeeds and toolpaths cut on; the PR
+  notes the deviation and the test covers the actual contract. Nine panel and dialog tests,
+  the workspace routing-tab test, the command-help guards, the icon audit and the i18n check
+  pass; screenshots in the PR. The Toolpaths panel carries the same `horizontal_wrapped` +
+  `ui_kit::button` pattern and would squash under a long locale or narrow panel — noted in
+  the PR as a follow-up, left out of scope.
+  Remaining: the Phase 6 end check.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
