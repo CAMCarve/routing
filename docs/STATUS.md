@@ -760,8 +760,9 @@ the name `material_side`.
 
 ## 2026-12-13, night (OpenCode, P5.3b)
 
-- **PR #34** "Routing: the V-carve family dialogs" in review (branch `wp/P5.3-vcarve-dialogs`,
-  commit `b63d78276c` from `1103bc9dbe`): V-Carve and Inlay on #33's shared toolpath form — the
+- **PR #34** "Routing: the V-carve family dialogs" — **merged** (`b68a6728a1`, owner's approval:
+  "go ahead and merge it"; branch `wp/P5.3-vcarve-dialogs`, commit `b63d78276c` from
+  `1103bc9dbe`): V-Carve and Inlay on #33's shared toolpath form — the
   family's own file holds the two kind tables and the Clearing section, the 2D file's dispatch
   unions them in, `dialogs.rs` untouched. Two pickers per kind: the V-bit, and the clearing tool
   ("none", or the design's flat end mill/bull nose, the engine's own rule); "none" sends
