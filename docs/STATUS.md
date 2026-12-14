@@ -807,6 +807,30 @@ the name `material_side`.
   toolpath's held source; a create without any source is refused with the engine's reason, the
   form kept open.
 
+## 2026-12-13, night (OpenCode, P5.4)
+
+- **PR #36** "Routing: the six UI scenarios and the runner's toolpath checks" — **opened** (branch
+  `wp/P5.4-scenarios`, commit `0704ea8fde` from `aaab3ae453`): P5.4's six scenarios, one per
+  dialog family's main flow (`routing_profile_and_export`, `routing_pocket_with_tabs`,
+  `routing_drill_holes`, `routing_vcarve_lettering`, `routing_3d_from_body`,
+  `routing_photo_vcarve`), driving each dialog the way a user does: the ROUTING tab, Job Setup's
+  stock typed into the fields, a tool, sketches drawn in the view, picks taken in the view (the
+  picture drop-down for Photo V-Carve), OK, regenerate — and the first also exports the G-code and
+  checks `G1` in `Profile 1.nc`.
+- **The runner's two checks** the guide asks for, in `scenario.rs`'s `check()`: `toolpaths` (the
+  job's toolpath count) and `toolpath_state` (a state word — `up_to_date`, `stale`,
+  `never_computed`, `needs_attention` — every toolpath must hold, or the list of states in cutting
+  order). The check lives in the runner, not as a workaround in the scenarios; both read through
+  `engine.execute` (there is no `routing.list` control method).
+- **Notes**: the file named `routing_pocket_with_tabs` implements tabs on **Profile** — the
+  guide's own kind table (§3.3) puts the Tabs section there and Pocket has no tabs row; the
+  scenario's note says so. The ribbon's Profile button collapses into the overflow at the harness
+  window size, so the scenario opens the dialog with `start`, which runs the very command the
+  button runs.
+- **Checks on #36**: `cargo nextest run -p solidcraft-ui-egui --test scenarios` — 197 passed,
+  1 skipped (the skip predates the PR: a pending scenario). No app code changes beyond the
+  runner's check arms.
+
 ## Phase 4: complete (2026-12-13)
 - **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
   `826ab87291` (after #31): `CHECK EXIT: 0 (in 61 min)`.
@@ -828,8 +852,8 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: P5.3a's 2D dialogs are #33, P5.3b's V-carve dialogs are #34 and P5.3c's 3D and
-  picture dialogs are #35, all merged; next P5.4 scenarios, the screenshots owed for P5.1/P5.2;
+- **Phase 5**: P5.3a's 2D dialogs are #33, P5.3b's V-carve dialogs are #34, P5.3c's 3D and picture
+  dialogs are #35 and P5.4's scenarios are #36 (open); next the screenshots owed for P5.1/P5.2,
   then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
