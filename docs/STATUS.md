@@ -737,6 +737,26 @@ Provisional in #30, for the owner: the default picture placement (100 mm wide at
 deep), "Photo V-Carve" in six languages, the `canvas` icon alias, the 0.01 mm resolution floor,
 the name `material_side`.
 
+## 2026-12-13, night (OpenCode, P5.3a)
+
+- **PR #33** "Routing: the 2D toolpath dialogs" in review (branch `wp/P5.3-2d-dialogs`, commit
+  `db905f53d5` from `0b44ffdc44`): P5.3a's eight kinds — one shared form, the tool picker filtered
+  by the engine's `Kind::accepts`, lengths in the Job Setup's units (fractions and inch
+  expressions included), sources the picks in the view, live preview drawn through #32's overlay
+  (`Built.routing`, leaving the edited toolpath's own result out).
+- **Two shared-dialog fixes** the routing forms needed: the engine's required-input refusals
+  ("`tool`/`sources` is required") are guidance — a plain hint, no Create Issue (like "select a
+  plane first", #3292/#3773); and #8454's refusal-into-view scroll would open a routing form
+  scrolled past its first rows, so a routing form's preview refusals no longer scroll it (a
+  refusal on OK still scrolls, as everywhere). The new test was proven to catch the bug: removing
+  the gate fails it, restoring the fix passes it.
+- **Checks on #33**: 65 tests green (the 13 routing tests beside every refusal and missing-pick
+  test in the crate), clippy `-D warnings` clean, fmt clean, release build OK. Screenshots: all
+  eight dialogs at 1280×720 and in a small window, on a scratch design — 16 PNGs in a secret
+  gist, embedded in the PR.
+- Post-hoc reviews of #27, #28, #31 written and pushed earlier in the session (`reviews/`);
+  nothing posted on the PRs.
+
 ## Phase 4: complete (2026-12-13)
 - **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
   `826ab87291` (after #31): `CHECK EXIT: 0 (in 61 min)`.
@@ -758,10 +778,11 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5 after P5.2**: P5.3 toolpath dialogs (2D; V-carve; 3D; with the side and picture
-  placement), P5.4 scenarios, the screenshots owed for P5.1/P5.2; then its phase-end `check.sh`.
-  Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which the command refuses (a
-  toolpath needs a tool and sources).
+- **Phase 5**: P5.3a's 2D dialogs are #33, in review; next P5.3b's V-carve dialogs, then P5.3c's
+  3D and picture dialogs (with the side and picture placement), P5.4 scenarios, the screenshots
+  owed for P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover).
+  Until P5.3 lands, a ribbon toolpath button runs its command with no parameters, which the
+  command refuses (a toolpath needs a tool and sources).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
