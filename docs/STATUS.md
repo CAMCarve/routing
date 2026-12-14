@@ -1013,6 +1013,20 @@ Came in with the 2026-12-11 sync; fails on upstream `main` too, and is not in
     the known-failing list". Nothing a Routing change could reach: the app workspace does not
     build `solidcore-toolpath`.
 
+Found 2026-12-14 by the first full `solidcraft-ui-egui` lib run on this machine (a P6.2 check):
+four tests panic identically — `Dropped TexturesDelta with 1 unapplied deltas` from the vendored
+epaint (`vendor/egui/crates/epaint/src/textures.rs:337`) — and all four reproduce on the clean
+Phase 5 base (`3ea7541340`) with a private HOME, so they are this machine's, not any branch's.
+Not in `tests/KNOWN_FAILING_TESTS`; nothing a Routing change reaches (they draw pen input, a
+canvas trace and an end-plate view, none of it routing). The fifth failure of that run,
+`i18n::tests::english_messages_are_in_us_spelling`, was a real British spelling ("Centre") in
+the P5.2 pending catalog, fixed in routing-solidcraft PR #39 — not a baseline item:
+
+26. `end_plate_canvas::tests::end_plate_mating_side_draws_the_end_plate_dashed` (ui-egui)
+27. `input_sources::tests::unnamed_pen_mirrors_match_before_recovery_with_integer_touch_coordinates` (ui-egui)
+28. `navigation::tests::canvas_trace_modifier_wheel_normalises_notches_and_keeps_other_events` (ui-egui)
+29. `prefs::pen::tests::tap_discovery_keeps_waiting_then_offers_descriptor_choices` (ui-egui)
+
 A separate set fails in the solidcore suite when `cargo xtask fast` runs it under
 `--cargo-profile goldens` (first seen 2026-12-11, the P1.2 check run; 11 failures, none reachable
 from any Routing change — nothing outside the crate depends on `solidcore-toolpath`):
