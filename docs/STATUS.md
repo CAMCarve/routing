@@ -779,8 +779,9 @@ the name `material_side`.
 
 ## 2026-12-13, night (OpenCode, P5.3c)
 
-- **PR #35** "Routing: the 3D and picture dialogs" — **in review** (branch `wp/P5.3-3d-dialogs`,
-  commit `3d9a0304cc` from `b68a6728a1`): 3D Roughing, 3D Finishing and Photo V-Carve on #33's
+- **PR #35** "Routing: the 3D and picture dialogs" — **merged** (`aaab3ae453`, owner's approval:
+  "35 approved"; branch `wp/P5.3-3d-dialogs`, commit `3d9a0304cc` from `b68a6728a1`): 3D Roughing,
+  3D Finishing and Photo V-Carve on #33's
   shared toolpath form — the family's own file (`dialogs_routing_3d.rs`) holds the three kind
   tables and the 2D file's dispatch unions them in. The family's sources are not view profiles: a
   3D kind cuts one body, picked in the view, or one canvas's picture as a relief — chosen from a
@@ -827,11 +828,9 @@ the name `material_side`.
 
 ## Next
 - **Phase 4's full CI**: overnight, after midnight.
-- **Phase 5**: P5.3a's 2D dialogs are #33 and P5.3b's V-carve dialogs are #34, both merged;
-  P5.3c's 3D and picture dialogs are #35, in review; next P5.4 scenarios, the screenshots owed for
-  P5.1/P5.2; then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover). Until
-  P5.3c lands, a ribbon 3D toolpath button runs its command with no parameters, which the command
-  refuses (a toolpath needs a tool and sources).
+- **Phase 5**: P5.3a's 2D dialogs are #33, P5.3b's V-carve dialogs are #34 and P5.3c's 3D and
+  picture dialogs are #35, all merged; next P5.4 scenarios, the screenshots owed for P5.1/P5.2;
+  then its phase-end `check.sh` (`CHECK_BASE=826ab87291`, per the handover).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
