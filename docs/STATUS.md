@@ -974,10 +974,11 @@ the name `material_side`.
   the PR as a follow-up, left out of scope.
   Remaining: none — the Phase 6 end check passed at `79e58de06a` (after #45, the end
   fixes): `CHECK EXIT: 0 (in 32 min)`; recorded above as Phase 6 complete.
-- **Phase 7**: in progress — P7.1 (the G-code export dialog) is committed on
-  `wp/P7.1-export-dialog`, pending its screenshots and PR; P7.2 (the routing skill and the book
-  page) follows, then P9.1 (the plugin API test) and P9.2 (the migration doc). Phase 8 (the
-  laser) stays parked per D4.
+- **Phase 7**: in progress — P7.1 (the G-code export dialog) merged as #46 (merge `a58e1f20f5`,
+  commit `5c46eeb449`): the File menu's row, the panel's Export opens the form, the dialog module
+  and `ui.start routing.export_gcode`; the screenshots are in the PR (secret gist). P7.2 (the
+  routing skill and the book page) follows, then P9.1 (the plugin API test) and P9.2 (the
+  migration doc). Phase 8 (the laser) stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
