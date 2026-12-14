@@ -905,14 +905,16 @@ the name `material_side`.
 
 ## Phase 7: complete (2026-12-14)
 - **Phase-end check passed:** `CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` at
-  `6b77c3ef98`: `CHECK EXIT: 0 (in NN min)`. Two earlier runs each failed one step. The first, at
+  `6b77c3ef98`: `CHECK EXIT: 0 (in 24 min)`. Two earlier runs each failed one step. The first, at
   `006a0859be`, at app clippy alone — two `unnecessary_to_owned` in the export dialog test's
   expected-message array (`dialogs_routing_export.rs:235`) — `CHECK EXIT: 1 (in 19 min)`; the
   one-line fix (clippy's own suggestion, test code only) merged as #48 (`0152b6400d`). The
   re-run, at `e94fb61073`, at app fmt alone: #48's shortened line let rustfmt (`max_width = 150`,
   `use_small_heuristics = "Max"`) collapse the `format` call to one line — `CHECK EXIT: 1 (in
-  66 min)`; that collapse, made by `cargo fmt` itself, merged as #50 (`6b77c3ef98`). Every other
-  step was green in all three runs.
+  66 min)`; that collapse, made by `cargo fmt` itself, merged as #50 (`6b77c3ef98`). The run after
+  that, also at `6b77c3ef98`, was green through every step but the last — the model cache key —
+  when the local shell wrapper's 75-minute timeout ended it; no step failed. The fourth run, at the
+  same commit, completed green.
 - **Packages merged:** P7.1 the export dialog (#46); P7.2 the routing skill and the book's routing
   page (#47); the end fixes (#48, #50).
 - **Still owed:** Phase 7's full CI, for the owner to schedule (as Phases 4–6's are).
@@ -1023,8 +1025,10 @@ the name `material_side`.
   clippy over the package and the touched test pass under a private HOME. The end check re-ran
   twice more: the second, at `e94fb61073`, failed app fmt alone — #48's shortened line let
   rustfmt collapse the `format` call to one line — and that collapse merged as #50
-  (`6b77c3ef98`); the third, at `6b77c3ef98`, passed: `CHECK EXIT: 0 (in NN min)` — recorded
-  above as Phase 7 and Phase 9 complete. Phase 8 (the laser) stays parked per D4.
+  (`6b77c3ef98`); the third, at `6b77c3ef98`, was green through every step but the last when the
+  local wrapper's 75-minute timeout ended it, and the fourth, at the same commit, completed green:
+  `CHECK EXIT: 0 (in 24 min)` — recorded above as Phase 7 and Phase 9 complete. Phase 8 (the laser)
+  stays parked per D4.
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
