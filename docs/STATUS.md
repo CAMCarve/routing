@@ -985,6 +985,24 @@ the name `material_side`.
   The owner runs them at the machine.
 - **The icon fix (#53)** closed the latent #52 gap the laser verification found (STATUS, Phase 8).
 
+## P5.1/P5.2 app screenshots (2026-12-14, night)
+- **The six owed app screenshots are taken** (owner: "you should create the missing screen shots
+  now"): the ROUTING tab and the Job Setup and Machine Setup dialogs, each at 1280×720 and in a
+  small window (760×480; Retina 2× PNGs), on a scratch routed design — the 100 × 50 × 18 mm MDF
+  job, one 6.35 mm end mill, one sketch, two profile toolpaths — with the app driven through its
+  control channel and a private HOME, built from `routing` at `1b0124eabe` (after #54). Six PNGs
+  in a secret gist: <https://gist.github.com/MarkSupinski/2bb3148a42b87698c413e9f5462a0b9a>
+- **P5.1 (D6):** the tab shots carry the ribbon's sections and promoted buttons (Design → Job
+  Setup; Machine Setup; Tool Library; Toolpaths → Profile, Pocket, Drilling, V-Carve; Regenerate;
+  Output → G-code) and the Toolpaths panel with the two scratch toolpaths — the owner's approval
+  shots for the labels and icons. The small window adapts the ribbon (Machine Setup and Tool
+  Library share a row).
+- **P5.2:** both forms render as the app's right-side dialog forms, on the design's values (Job
+  Setup: 100 × 50 × 18 mm, XY zero Lower left, Z zero Material top; Machine Setup: Clearance
+  5 mm, Home X0 Y0 Z20, GRBL, tool change and spindle start by pause).
+- Verified without eyes: pixel dimensions, the control channel's handle and dialog-param dumps,
+  and Vision OCR of each PNG (labels, values, Cancel/OK all read back).
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -995,20 +1013,24 @@ the name `material_side`.
 
 ## Next
 - **Phase 8**: complete — P8.1 merged as #54 (the laser), the #52 icon gap fixed as #53; both
-  recorded above. Phase 8's full CI is owed the same way Phases 4–7's are.
+  recorded above. Its full CI is covered by the single midnight run (below).
 - **Phase 10**: complete — P10.1 merged as routing-solidcraft #52 (the import), P10.2 merged as
   routing #8 (`docs/PARITY.md`, the parity report: the plan's §3 rows all shown true with named
   tests, the 140 Carvepath tests accounted, the form fields mapped), P10.3 merged as routing #9
   (`docs/MACHINE_TESTS.md`, the machine test plan regenerated from the owner's test set for the
   owner to run at the machine). Recorded above.
 - **Phase 11 (upstream)**: not started — it begins only on the owner's go-ahead, and the owner's
-  machine tests (P10.3's plan) and the owed full CIs (Phases 4–8) are the natural gate. The
-  P5.1/P5.2 app screenshots are owed before upstream too.
-- **Phase 4's full CI**: overnight, after midnight. (Phase 5's and Phase 6's end checks have since
-  passed — their full CIs are owed the same way, for the owner to schedule.)
+  machine tests (P10.3's plan) and the full CI run scheduled for midnight EST (Phases 4–8, below)
+  are the natural gate. The P5.1/P5.2 app screenshots are taken (2026-12-14, night, above); what
+  remains is the owner's D6 approval of the tab's labels and icons.
+- **The full CIs (Phases 4–8)**: one full CI run is scheduled for midnight EST (owner's word,
+  2026-12-14: "a single full CI run beginning at midnight EST. That should satisfy for all missing
+  ones") — an automation fires at 2026-12-15 00:00 America/New_York, runs `scripts/ci.sh` on
+  `routing` at its tip, classifies every failure against the baseline list, and records the result
+  here by PR. (Phase 4's earlier scheduled "overnight, after midnight" run is superseded.)
 - **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
-  (`CHECK EXIT: 0 (in 15 min)`); recorded above. What remains: the owner schedules Phase 5's full
-  CI, and the app screenshots owed for P5.1/P5.2 come before upstream.
+  (`CHECK EXIT: 0 (in 15 min)`); recorded above. What remained: the full CI (now covered by the
+  single midnight run above) and the P5.1/P5.2 app screenshots (taken 2026-12-14, night, above).
 - **Phase 6**: P6.2 (the Browser's Toolpaths folder) merged as #38 (`7712d59177`), under the
   owner's blanket merge approval (2026-12-14); its PR carries the adoption gap as a known
   limitation. The first full ui-egui lib run on this machine (a P6.2 check) found five failures:
