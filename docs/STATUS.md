@@ -1003,6 +1003,19 @@ the name `material_side`.
 - Verified without eyes: pixel dimensions, the control channel's handle and dialog-param dumps,
   and Vision OCR of each PNG (labels, values, Cancel/OK all read back).
 
+## Icon approvals (2026-12-15)
+- **D3 — the eight tool-kind icon masters approved.** The owner reviewed the Tool Database
+  redesign's (routing-solidcraft #56) eight new tool-kind silhouette masters — one per kind,
+  new SVG masters in the icon catalog's `model` folder — at 96/32/16 px on light and dark
+  backgrounds, and approved them as they stand, no changes; they ship in #56 unchanged.
+  Recorded as an owner-approval comment on #56.
+- **D6 — the nine ROUTING-tab ribbon masters approved; the tab's labels still await the
+  owner's word.** The review sheet showed the nine new ribbon masters — one per ribbon
+  command that needed fresh artwork, the tab's other commands reusing existing palette
+  shapes — at 96/32/16 px on light and dark, beside the in-situ shots above. The owner
+  approved the masters on 2026-12-15; the plan's D6 approval of the tab's labels has not
+  been given explicitly and stays open (Next, below).
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -1021,8 +1034,9 @@ the name `material_side`.
   owner to run at the machine). Recorded above.
 - **Phase 11 (upstream)**: not started — it begins only on the owner's go-ahead, and the owner's
   machine tests (P10.3's plan) and the full CI run scheduled for midnight EST (Phases 4–8, below)
-  are the natural gate. The P5.1/P5.2 app screenshots are taken (2026-12-14, night, above); what
-  remains is the owner's D6 approval of the tab's labels and icons.
+  are the natural gate. The P5.1/P5.2 app screenshots are taken (2026-12-14, night, above) and the
+  tab's icons are approved (2026-12-15, above); what remains is the owner's D6 approval of the tab's
+  labels.
 - **The full CIs (Phases 4–8)**: one full CI run is scheduled for midnight EST (owner's word,
   2026-12-14: "a single full CI run beginning at midnight EST. That should satisfy for all missing
   ones") — an automation fires at 2026-12-15 00:00 America/New_York, runs `scripts/ci.sh` on
