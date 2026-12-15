@@ -966,6 +966,25 @@ the name `material_side`.
   none), and the toolpath row's Edit opens nothing for a laser by design.
 - **Still owed:** Phase 8's full CI, for the owner to schedule (as Phases 4–7's are).
 
+## Phase 10: complete (2026-12-15)
+- **P10.1 merged as routing-solidcraft #52:** `routing.import_carvepath` reads the plugin's job,
+  setup and tools metadata (`org.carvepath.*`, and the older `org.vcarve-plugin.job`) into
+  `Document.routing`, updates a toolpath of the same name keeping its id and state, and offers to
+  delete the plugin's toolpath sketches.
+- **P10.2 merged as routing #8:** `docs/PARITY.md` — the parity report. Every row of the plan's §3
+  impediments table (all 17) shown true with named native tests; the inventory's §1 walked module
+  by module to its native home and proof; all 140 of Carvepath's tests accounted (ported /
+  golden-covered / X / dropped, per file, summing to 140); the exporter's rows; the form fields to
+  their dialogs, commands and panels; the four re-runnable gates.
+- **P10.3 merged as routing #9:** `docs/MACHINE_TESTS.md` — the machine test plan. The owner's
+  cutting test set (*Carvepath toolpath test set: one shape per toolpath*, 3 Dec 2026, 15 files on
+  one 24 × 16 × ¾ in MDF board) regenerated from the native tab: the same setups, board layout,
+  shapes and pass criteria, a results log with the doc's baseline beside it, and the eight
+  differences the native tab makes flagged (dev build, tool numbering, the database's MDF values,
+  exact ray casting, the thread mill to add, the photo from disk, laser deferred, shapes redrawn).
+  The owner runs them at the machine.
+- **The icon fix (#53)** closed the latent #52 gap the laser verification found (STATUS, Phase 8).
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -977,10 +996,14 @@ the name `material_side`.
 ## Next
 - **Phase 8**: complete — P8.1 merged as #54 (the laser), the #52 icon gap fixed as #53; both
   recorded above. Phase 8's full CI is owed the same way Phases 4–7's are.
-- **Phase 10**: P10.1 merged (#52). Remaining: P10.2 the parity report (`docs/PARITY.md`) and
-  P10.3 the machine test plan for the owner — the owner's test doc arrived 2026-12-14
-  ("Carvepath toolpath test set: one shape per toolpath", 15 files, one per toolpath, with the
-  pass criteria); P10.3 regenerates that set from the native tab.
+- **Phase 10**: complete — P10.1 merged as routing-solidcraft #52 (the import), P10.2 merged as
+  routing #8 (`docs/PARITY.md`, the parity report: the plan's §3 rows all shown true with named
+  tests, the 140 Carvepath tests accounted, the form fields mapped), P10.3 merged as routing #9
+  (`docs/MACHINE_TESTS.md`, the machine test plan regenerated from the owner's test set for the
+  owner to run at the machine). Recorded above.
+- **Phase 11 (upstream)**: not started — it begins only on the owner's go-ahead, and the owner's
+  machine tests (P10.3's plan) and the owed full CIs (Phases 4–8) are the natural gate. The
+  P5.1/P5.2 app screenshots are owed before upstream too.
 - **Phase 4's full CI**: overnight, after midnight. (Phase 5's and Phase 6's end checks have since
   passed — their full CIs are owed the same way, for the owner to schedule.)
 - **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
@@ -1066,7 +1089,8 @@ the name `material_side`.
   (`6b77c3ef98`); the third, at `6b77c3ef98`, was green through every step but the last when the
   local wrapper's 75-minute timeout ended it, and the fourth, at the same commit, completed green:
   `CHECK EXIT: 0 (in 24 min)` — recorded above as Phase 7 and Phase 9 complete. Phase 8 (the laser)
-  stays parked per D4.
+  "stays parked per D4" — a line that predates the owner's 2026-12-14 word: D4 is un-parked,
+  Phase 8 is complete (see above).
 - **P2 (relief wiring, when scheduled)**: resolutions from user input no longer need a floor of
   their own against hangs — #9 made the coarsening loops refuse a subnormal resolution
   (`ResolutionTooFine`); the UI should still keep the offered range physical. Call
