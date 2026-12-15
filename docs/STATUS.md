@@ -1298,6 +1298,45 @@ listed here:
 - New strings in #51: "{name} (the toolpath's own; not in the design's tools)" for a kept tool,
   and the export's computing/stopped/not-computed/turned-off messages.
 
+## 2026-12-15 (implementer, the full CI run (Phases 4–8))
+
+The deferred full CI (`scripts/ci.sh`, AGENTS.md section 5) ran on the merged tip once every
+owner-approved PR (#54–#58, docs #12) and the shared-module cutover were in. Four launches got it
+to a recorded run; the first two died before the long steps: one a harness path mistake (`scripts/ci.sh`
+lives in this repo, not the code checkout — exit 127, no CI step ran), and one at `fmt --check`,
+which caught six files the #56/#57/#58 merges left unformatted — the per-PR gates ran the tests and
+clippy but never `fmt --check`, and the full CI had not run since those merges. Fixed in
+routing-solidcraft #61 (`cargo xtask fmt`'s own output; line rewrapping only). A third launch — on
+#61 plus #62, which added the eight tool-kind icon masters' missing `ATTRIBUTION.md` rows (#56's
+gate ran `xtask icons`, which does not check attribution, but not `xtask assets`) — ran 71 minutes
+and failed step 17 with 20 failures: the 18 baseline items below and two routing bugs. The
+cutting-heading test read the catalogs without installing them — nextest's one-process-per-test
+exposed what the shared-process gate runs hid (#63); and the Import Carvepath Data command label
+had no English catalog entry, which the registry now requires of every command label (#64, in all
+six locales the routing command file carries).
+
+The fourth launch, `21431ace47` — the tip with both fixes — is the recorded run:
+
+- **Exit 1 in 41 min.** Steps 1–16 all passed, `i18n --check` included (it ran this time: #64
+  changed a locale file). Step 17 of 19, `tests with the wasm check`, failed after 37m24s: the
+  wasm32 check passed (61 crates, 96.5s) and the doc tests passed (86.1s); `nextest full workspace`
+  is the only failed check. Steps 18–19 were not reached; `web-offline-test` skips without Chrome,
+  which this machine has not.
+- **38,659 tests ran: 38,641 passed, 18 failed — every one of the 18 a baseline item below**
+  (items 1–4, 6–9, 15, 17–25; nine counted known-failing by `tests/KNOWN_FAILING_TESTS`, the other
+  nine not in that file but baseline here; one listed known-failing test did not run in this run).
+  Nothing a Routing change reaches failed: **the run passes for review** by the criterion above.
+  The previous launch's two routing failures are gone; the four ui-egui baseline items (26–29)
+  passed in this run as in the previous one — the list is a ceiling, not a per-run set.
+
+The cutover (#59) merged after this run (`7f67ff5e4d`): rebased onto the run's tip and re-gated
+there before merging (the four-module run, 63/63, and clippy `--all-targets` on `solidcraft-ui-egui`,
+clean). The post-sync full CI covers it with the sync's delta.
+
+Last upstream sync is still 2026-12-13 (`9a0495a23b`); upstream has moved 4,395 commits since
+(`23428b3149`), 41 files touched on both sides. The sync pass follows, with its own post-sync full
+CI.
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
