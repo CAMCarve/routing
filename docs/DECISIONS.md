@@ -162,5 +162,13 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   design, fresh on open — not in the design: it is a view choice, and the overlay reads it.
   Approved with the P6.2 plan (2026-12-13).
 
+- **2026-12-14, owner: D4 un-parked — phase 8 goes ahead.** "after completing the add-on
+  migration, lets tackle laser". The laser port proceeds as P8.1 (merged as routing-solidcraft
+  #54); D4's original wording stands for the upstream series: laser toolpaths are not in the first
+  upstream series.
+- **2026-12-14, owner: the test set arrives.** The owner's cutting-test doc — "Carvepath toolpath
+  test set: one shape per toolpath" (15 files, one per toolpath, on one board, with the pass
+  criteria) — is P10.3's source; the plan regenerates it from the native tab for the owner to run.
+
 ## Open
 (none)

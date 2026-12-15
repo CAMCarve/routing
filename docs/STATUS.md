@@ -934,6 +934,38 @@ the name `material_side`.
   migration plan (CAMCarve/routing #6, `docs/ADDON_MIGRATION.md`); carvepath-addon 1.0 and the
   three repositories stay untouched until the owner's go-ahead.
 
+## Phase 8: complete (2026-12-14)
+- **The owner's word (2026-12-14):** "after completing the add-on migration, lets tackle laser" —
+  the go-ahead that un-parks D4's phase 8 (recorded in DECISIONS.md). Laser stays out of the first
+  upstream series, as D4 said.
+- **P8.1 merged as #54** (`wp/p8-laser`): Carvepath's `laser.rs` (Apache-2.0) ported. The maths in
+  `solidcore-toolpath`'s new `laser.rs` (`LaserSpec`, `laser_profile`, `depth_of`,
+  `outside_bridges`); the choices in `feature-routing`'s new `laser.rs` (`LaserParams`,
+  `LaserSetup`, `laser_tool`); the compute arm `spec_laser`, the tool-kind refusal in `check()`;
+  the writer `laser_gcode` (the GRBL laser program: no Z ever, M4/M3, M8/M9 air assist, power
+  scaled off the setup's `s_max`); the command `routing.toolpath.laser_profile`, experimental in
+  its label and its params text exactly as Carvepath's entry is; the import takes laser toolpaths;
+  the golden `laser-xtool-d1.nc` byte for byte except the one line that names the product; the
+  icon `routing_laser` (an alias of the `cut` master). All 7 of Carvepath's laser tests are
+  ported (4 in solidcore, 3 in the writer, the router refusal at the command).
+- **Verification (targeted runs under a private HOME, all green):** solidcore-toolpath 4/4 laser;
+  feature-routing 90 lib + 15 goldens + 5 writer oracles; doc 41 routing; engine 19 import + 2
+  laser command; window_widths 4 / ui_layout 5; MCP `hostile_arguments_never_panic`; the icon
+  audit's manifest test; clippy clean and `cargo fmt` on every touched crate.
+- **A latent #52 gap found and fixed as #53:** this branch's `icon_audit` run — the first since
+  P10.1 — failed on `routing.import_carvepath`'s icon: #52 declared `routing_import_carvepath`
+  with no master, alias or manifest line, so the command-search row requested the placeholder
+  glyph. `check.sh` only tests the files a change edits and the full CI was gated, so #52 never
+  ran the audit. Fixed with the one-line alias to the `import` master plus the manifest line;
+  the re-run passed. All 35 routing command icons were then audited against the four SVG families
+  and `aliases.toml`: this was the only one missing.
+- **Not in P8.1, as follow-ups:** the machine-setup laser keys (`laser_s_max`,
+  `laser_power_mode`, `laser_enable_steppers`, `laser_air_assist`, `laser_return_home`) —
+  `LaserSetup` and `Setup.laser` are in, with the D1 Pro's defaults working without a write path,
+  but no command writes them yet. No laser dialog: the command is the interface (the plan has
+  none), and the toolpath row's Edit opens nothing for a laser by design.
+- **Still owed:** Phase 8's full CI, for the owner to schedule (as Phases 4–7's are).
+
 ## Handover (owner, 2026-12-13)
 - **OpenCode** takes over Phases 5 and 6 from `docs/PHASE5-6-GUIDE.md`.
 - **The worktree** `~/projects/routing-solidcraft-p22` is handed over clean, detached at
@@ -943,6 +975,12 @@ the name `material_side`.
 - **Phase 5's end check** runs with `CHECK_BASE=826ab87291`.
 
 ## Next
+- **Phase 8**: complete — P8.1 merged as #54 (the laser), the #52 icon gap fixed as #53; both
+  recorded above. Phase 8's full CI is owed the same way Phases 4–7's are.
+- **Phase 10**: P10.1 merged (#52). Remaining: P10.2 the parity report (`docs/PARITY.md`) and
+  P10.3 the machine test plan for the owner — the owner's test doc arrived 2026-12-14
+  ("Carvepath toolpath test set: one shape per toolpath", 15 files, one per toolpath, with the
+  pass criteria); P10.3 regenerates that set from the native tab.
 - **Phase 4's full CI**: overnight, after midnight. (Phase 5's and Phase 6's end checks have since
   passed — their full CIs are owed the same way, for the owner to schedule.)
 - **Phase 5**: complete — the end check re-ran on `routing` at `3ea7541340` and passed
