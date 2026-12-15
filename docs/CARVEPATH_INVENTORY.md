@@ -24,7 +24,10 @@ Every item gets one tag and a native home (the work package that builds it):
 | **W** | Writer — G-code output | the writer in phase 2 (P2.3/P2.4), file writing in `crates/io` (D3) |
 | **X** | Plugin workaround — **not ported**; the native behaviour replaces it | noted per item |
 
-Items tagged **P8** are laser: parked until the phase-8 decision (D4).
+Items tagged **P8** are laser: ported in P8.1 (routing-solidcraft #54, 2026-12-14) — the maths in
+`solidcore-toolpath`'s `laser.rs`, the choices in `feature-routing`'s `laser.rs`, the writer's
+`laser_gcode`, the command `routing.toolpath.laser_profile` (experimental, as Carvepath's entry
+is). D4's wording stands for the upstream series: laser is not in the first upstream series.
 
 Line numbers are `file:line` in `crates/engine/src/` unless stated. `pub(crate)` items are listed
 where they matter to porting (they are load-bearing inside the crate).
@@ -268,19 +271,25 @@ where they matter to porting (they are load-bearing inside the crate).
 Inline tests (4): `feeds_rapids_and_dwells`, `arcs_and_helices`, `comments_line_numbers_and_stops`,
 `durations_read_as_people_say_them` — all P1.7.
 
-### laser.rs (452) — **parked, D4** (phase 8)
+### laser.rs (452) — **ported in P8.1** (routing-solidcraft #54, 2026-12-14)
 
 | Item | Line | Tag | Native home |
 |---|---|---|---|
-| `pub enum PassOrder` | 23 | P8/C | P8 |
-| `pub struct LaserParams` | 33 | P8/C | P8 |
-| `pub fn laser_tool` | 69 | P8/C | P8 |
-| `pub fn profile` | 122 | P8/M | P8 |
-| `pub struct LaserSetup` + `check` | 204–224 | P8/C | P8 |
-| `pub fn laser_gcode` | 243 | P8/W | P8 |
+| `pub enum PassOrder` | 23 | P8/C | P8 — `solidcore-toolpath`'s `laser.rs` (plain), `feature-routing`'s `laser.rs` (the serde shape) |
+| `pub struct LaserParams` | 33 | P8/C | P8 — `feature-routing`'s `laser.rs` (field names, defaults and serde shapes upstream's; `LaserSpec` in solidcore carries the maths' own copy, with `passes` — the shared `ToolSpec` gains no laser fields) |
+| `pub fn laser_tool` | 69 | P8/C | P8 — `feature-routing`'s `laser.rs` (kerf 0.1, feed 300, power 100, 2 passes) |
+| `pub fn profile` | 122 | P8/M | P8 — `solidcore-toolpath`'s `laser.rs::laser_profile` (`LaserSpec`, `LaserError`, `depth_of`, `outside_bridges`) |
+| `pub struct LaserSetup` + `check` | 204–224 | P8/C | P8 — `feature-routing`'s `laser.rs` (`Setup.laser`, `laser_or_default`; the machine-setup keys that would write it are a follow-up, inventory §4.2) |
+| `pub fn laser_gcode` | 243 | P8/W | P8 — `feature-routing`'s `gcode.rs::laser_gcode` (returns `Result`, checks every number, caps arc runs; the golden `laser-xtool-d1.nc` is its oracle) |
 
-Inline tests (7): kerf offset, hole-before-outline, bridges, router refusal, no-Z/power scaling,
-circles-as-arcs, air assist — all P8, ported only if the phase-8 decision says so.
+Inline tests (7): **all ported.** The kerf offset
+(`outside_is_offset_by_half_the_kerf_and_stays_at_z0`), hole-before-outline and passes
+(`holes_are_cut_before_their_outline_and_passes_repeat`) and bridges (`bridges_leave_gaps_of_their_length`)
+in `solidcore-toolpath`; the router refusal at the command (`laser_profile_refuses_a_router_tool`,
+engine); no-Z/power scaling (`the_program_never_moves_z_and_scales_power`), circles-as-arcs
+(`circles_become_arcs`) and air assist (`air_assist_codes_only_when_set`) in the writer's tests.
+One test is new: `a_shape_smaller_than_the_kerf_is_refused` (a refusal upstream's form gave at the
+plugin layer).
 
 ### setup.rs (776) — job and machine setup, post, dialects, warnings
 
@@ -297,7 +306,7 @@ circles-as-arcs, air assist — all P8, ported only if the phase-8 decision says
 | `pub enum Units`/`ToolChange`/`SpindleStart`/`ModelPosition` | 221–253 | C | P2.1/P2.3 (post data) |
 | `pub struct MachineSetup` | 266 | C | P2.1 |
 | `Setup::machine_or_default`/`spindle_start`/`model_gap_above`/`check` | 300–348 | C | P2.1 (`spindle_start` carries the legacy `spindle_delay` migration — keep the rule, not the key) |
-| `pub struct Setup` + `laser_or_default`/`model_placement`/`model_gap_above` | 382–420 | C | P2.1 — taken without `laser`/`laser_or_default` (D4: phase 8 adds them; serde defaults keep older designs reading fine) |
+| `pub struct Setup` + `laser_or_default`/`model_placement`/`model_gap_above` | 382–420 | C | P2.1 — taken without `laser`/`laser_or_default`; P8.1 added `Setup.laser` and `laser_or_default` (serde defaults keep older designs reading fine) |
 | `pub fn stored`/`stored_in_reply` | 431, 437 | X | metadata reads |
 | `pub fn place`/`place_side` | 446, 453 | M | P1 (machine placement; side mirroring) — P2.1 disposition: P4.3, with `JobSetup::flipped` (see above) |
 | `pub fn check_against` | 469 | C | P2.1 warnings (bed, material edges) — P2.1 disposition: reassigned to P2.3; it warns on *computed* results (a cut past the flute length, off the material, into the bed), which need name+tool attached and do not exist until P4.3; the plan's P2.3 line lists "warnings". P2.1 ships the setups' own limits (`JobSetup::check`, `MachineSetup::check`) |
@@ -352,7 +361,8 @@ M6, dwell, home moves, inches, dialects, brackets) plus a laser program; compare
 against `tests/data/gcode/*.nc` (15 files: `brackets`, `dwell-s`, `grbl`, `laser-xtool-d1`,
 `linux-cnc`, `m6-inch-wait`, `mach`, `marlin`, `masso`, `no-arcs`, `no-setup`, `only-drill`,
 `pause-bed`, `plain`, `semicolon-numbered-ms`). `CARVEPATH_BLESS=1` rewrites them. **Port the 15
-goldens as the P2.3 gate; the laser golden waits for D4.**
+goldens as the P2.3 gate; the laser golden (`laser-xtool-d1.nc`) ported byte for byte in P8.1
+(routing-solidcraft #54), except the one line that names the product.**
 
 ### tests/image.rs — 8 → P1.6 / X
 
@@ -472,7 +482,9 @@ goldens; `side_two_is_mirrored_...` (122) comes with P4.3's `flipped`.
 
 - `src/estimate.rs` (4): `feeds_rapids_and_dwells`, `arcs_and_helices`,
   `comments_line_numbers_and_stops`, `durations_read_as_people_say_them` — M, P1.7.
-- `src/laser.rs` (7) — P8, parked with D4.
+- `src/laser.rs` (7) — P8: **ported in P8.1** (routing-solidcraft #54): 4 in `solidcore-toolpath`'s
+  `laser.rs` tests, 3 in the writer's tests (`laser_gcode`), the router refusal at the command; see
+  the §1 laser.rs section for the names.
 
 ### Test data
 
@@ -495,9 +507,9 @@ command, `routing.export_gcode`, with file writing in `crates/io` per D3).
 | `pub fn file_safe` | 368 | M | P2.4 (name sanitising; "1/4 in" → "1-4 in") |
 | `pub fn zip` | 376 | W | P2.4/D3 — but SolidCraft's `crates/io` already has `safe_zip.rs`; **reuse, don't port** (plan §4.2) |
 | `fn program` | 124 | W | P2.3/P2.4 (warnings as comments, laser branch) |
-| `fn material_note` | 143 | P8/W | P8 (sender's material note) |
+| `fn material_note` | 143 | P8/W | P8 — ported in P8.1 (`feature-routing`'s `export.rs`; tested by `a_laser_file_says_where_the_material_is`) |
 | `fn require_job` | 151 | C | P2.4 validation (a job setup must exist and be sound) |
-| `fn lasers_within` | 161 | P8 | P8 (laser must stay on the material) |
+| `fn lasers_within` | 161 | P8 | P8 — ported in P8.1 (`feature-routing`'s `export.rs`; tested by `laser_cuts_must_stay_on_the_material`) |
 | `fn stored_job` / `job_ops` / `side_ops` / `export_files` | 50–364 | X | plugin metadata reads and host recompute; native: document data + in-process recompute |
 | WIT `impl formats_provider::Guest` + `export!` | 578–595 | X | plugin API |
 
@@ -511,7 +523,10 @@ logic — the bool in, names out — and deferring it would ship the laser-split
 `zip_holds_the_files_as_stored` (P2.4 — or dropped if
 `safe_zip.rs` replaces it). P2.4 ported all seven non-zip tests — the laser-separation one
 included — plus a new `the_split_choice_parses`; `zip_holds_the_files_as_stored` was dropped with
-the hand-written encoder (D3).
+the hand-written encoder (D3). P8.1 added the two laser exporter tests
+(`a_laser_file_says_where_the_material_is`, `laser_cuts_must_stay_on_the_material`) with the
+material note and the on-material check they exercise; all ten live in
+`crates/feature-routing/src/export.rs`.
 
 ---
 
