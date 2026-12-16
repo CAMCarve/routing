@@ -1422,6 +1422,46 @@ CI.
   it carries the units fix: `dist/release/solidcraft-0.65.0-macos-aarch64.dmg` (133 MB, ad-hoc
   signed — first launch right-click → Open). The 2026-12-15 artifacts are kept alongside as
   `…-pre-units-fix.dmg` / `…-pre-units-fix.zip`.
+- **Three owner reports from the afternoon, issues opened per the new rule, fixes drafted**
+  (2026-12-16): the rule's first run — every reported bug got an issue in CAMCarve/routing
+  (issues are disabled on routing-solidcraft), and each fix is its own draft PR into `routing`,
+  to be closed on merge.
+  - **The Toolpaths folder's eye** (CAMCarve/routing#15, PR CAMCarve/routing-solidcraft#66,
+    branch `wp/browser-toolpaths-eye`): the folder's eye sends `browser.visibility` with the
+    design's standalone key `"toolpaths"`, which the key validator refused (only scoped keys
+    were accepted), so the click errored and nothing hid; and the folder's hidden state never
+    reached the overlay renderer, which checked only the per-row eyes. Both fixed: the validator
+    accepts `"toolpaths"` as it accepts `c0/canvases`, and the renderer folds the folder's state
+    into the hidden set (the cache sees the toggle as the change it is). Engine browser tests
+    172/172, UI routing tests 95 + the 7 scenarios, one new test each side, clippy and fmt clean.
+  - **G-code files must end with a return to origin** (CAMCarve/routing#16, PR
+    CAMCarve/routing-solidcraft#67, branch `wp/gcode-return-home`): a design with no saved
+    Machine Setup exported with no home moves at all — `Post::from_setup` falls back to
+    `Post::plain` (no home) and the writer ends with the home move only when the post carries
+    one; the no-setup golden pins that Carvepath behavior. The fix is the product's policy at
+    the file writing: `export_files` gives the post the default machine's home (the job's units
+    carry) and return-home on when the design has none saved; the home's Z lands on the same
+    machine Z the saved-machine path writes (`z_shift_for(side)` in total — an earlier draft that
+    added only the side remainder was wrong for Z0-on-bed jobs, the review caught it). The
+    writer and its goldens are untouched. One new test measures the written text both ways.
+  - **The head comment must carry the estimated cut time** (CAMCarve/routing#17, PR
+    CAMCarve/routing-solidcraft#68, branch `wp/gcode-head-estimate`): already implemented — the
+    writer inserts the estimate under the title for every program (router and laser, every
+    dialect), and every golden's head line pins it. The PR pins the product's path: every file
+    `export_files` plans carries it, whatever the split. The issue carries the evidence and a
+    note asking which build wrote a file without it, if the owner saw one.
+- **The Lightbox Frame plugin's tools** (owner's report, 2026-12-16): the plugin designates tools
+  that are not in the design's Tool Database — "LF-Finishing". Found in `~/projects/lightbox`
+  (CAMCarve/lightbox, the plugin's own repo): the run injects its own `LF_FinishBit` /
+  `LF_RoughBit` into the database unconditionally (`owned_tools`/`missing_tools`/`tool_edits`
+  ignore the form's picks), the Tool fields sit at the bottom defaulting to the plugin's 3 mm
+  bit, and the label engrave reuses the finish tool with no choice of its own. The owner wants a
+  tool picker in the top section with the design's tools, defaulting to the design's 1/8" end
+  mill, calculations respecting the picked tool, and an engraving tool the user must pick for
+  the engrave option. Issue CAMCarve/lightbox#3 opened with the findings and the plan; the fix
+  is next. The host's dialog contract makes the default safe: `craft-plugin/src/dialog.rs`
+  applies a hook's `value` patch only to fields the user has not edited (`protected`), so
+  pre-selecting the 1/8" end mill never overwrites an explicit pick.
 - **The long-lived worktree is gone**: `~/projects/routing-solidcraft-p22` no longer exists (the
   2026-12-15 move to `~/projects/sc-routing/` did not bring it; `git worktree list` shows only the
   main checkout). The fix was made in the main checkout `~/projects/sc-routing/routing/solidcraft`
