@@ -1407,6 +1407,21 @@ CI.
   and 6.35 mm; the Machine Setup shows the job's units), all 59 routing-dialog tests, the 7 routing
   scenarios, clippy `-D warnings` over all targets, fmt clean. Screenshots are owed before the PR
   is ready; `check.sh` deferred to the phase end, per the amended rule.
+- **The screenshots are taken and #65 is ready for review** (2026-12-16, afternoon): five Retina
+  2× PNGs — Job Setup in mm and switched to inches, Machine Setup on the inch job, each at
+  1280×720, plus the two 760×480 small-window checks — on the sample design with the 100 × 50 × 18
+  mm MDF job, the release app driven through its control channel under a private HOME, built from
+  `wp/job-setup-units` at `7c1d499014`. Verified without eyes as before: the control channel's
+  dialog dumps (the job's units `mm` → `in`, values held in mm) and Vision OCR of each PNG (100.00
+  mm / 50.00 mm / 18.00 mm reading 3.937 in / 1.9685 in / 0.7087 in; the Machine Setup's Clearance
+  0.1969 in and Program units inch). Five PNGs in a secret gist, linked from the PR's Screenshots
+  section; the shots' first-launch anonymous-usage notice is noted in the PR text. #65 marked
+  ready; the owner merges.
+- **The owner asked for a new DMG**: built with `packaging/macos/package.sh --arch aarch64` (the
+  same path as the 2026-12-15 one, reusing its `target-dmg/` cache) from `wp/job-setup-units`, so
+  it carries the units fix: `dist/release/solidcraft-0.65.0-macos-aarch64.dmg` (133 MB, ad-hoc
+  signed — first launch right-click → Open). The 2026-12-15 artifacts are kept alongside as
+  `…-pre-units-fix.dmg` / `…-pre-units-fix.zip`.
 - **The long-lived worktree is gone**: `~/projects/routing-solidcraft-p22` no longer exists (the
   2026-12-15 move to `~/projects/sc-routing/` did not bring it; `git worktree list` shows only the
   main checkout). The fix was made in the main checkout `~/projects/sc-routing/routing/solidcraft`
