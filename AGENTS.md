@@ -60,7 +60,7 @@ the owner's SolidCraft, quit or restart the owner's SolidCraft, or change the ow
 ## 3. Layout and identity
 
 ```
-~/projects/routing/            this repo (CAMCarve/routing): plan, status, decisions, reviews
+~/projects/routing/            this repo (CAMCarve/routing): plan, status, decisions, issues
 ~/projects/routing/solidcraft/ the code (CAMCarve/routing-solidcraft), git-ignored here
 ```
 
@@ -122,16 +122,31 @@ In `CAMCarve/routing-solidcraft`:
   understands, plain English, what users see, tests run, screenshots for visible UI. Add a final
   section **"For the reviewer"**: the plan's acceptance criteria for this package, each with how you
   met it, deviations from the plan and why, and open questions.
-- **You never merge your own PR.** The reviewer approves it in a review comment, and the owner or
-  the reviewer merges it. Address every review comment with a new commit (never force-push a branch
-  under review), then reply on the comment with the commit that fixes it.
+- **You never merge your own PR.** The reviewer approves it in the review on its issue (below), and
+  the owner or the reviewer merges it. Address every finding with a new commit (never force-push a
+  branch under review), then reply on the issue with the commit that fixes each finding.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
-- **Every bug the owner reports gets an issue first.** When a bug is handed over, open an issue in
-  `CAMCarve/routing` (issues are disabled on `CAMCarve/routing-solidcraft`) before fixing: what
-  the owner saw (verbatim where they gave it), which repository and code the fix lands in, and how
-  to reproduce it. When the fix's PR opens, comment on the issue with the PR link; when the PR
-  merges, close the issue. Never fix a reported bug without an issue to point at.
+- **Every piece of work has an issue first**, in `CAMCarve/routing` (issues are disabled on
+  `CAMCarve/routing-solidcraft`): every bug, every new feature or work package, and every fix
+  that changes code outside a PR's own scope (sync fixes, CI fixes). Label it `bug` or
+  `enhancement`. A bug's issue says what the owner saw (verbatim where they gave it), which
+  repository and code the fix lands in, and how to reproduce it; a feature's issue names the plan's
+  work package (`P5.3`) or the owner's request, and its acceptance criteria. Never start work without
+  an issue to point at.
+- **The issue is the record.** When the PR opens, comment on the issue with the PR link, and start
+  the PR body with `For CAMCarve/routing#<n>`. (A closing keyword does nothing here: the issue is in
+  another repository and the PR's base isn't the default branch.)
+- **Reviews are posted on the issue, not in files.** The reviewer posts each review as one comment
+  on the PR's issue: the PR and the commit reviewed, what was checked, the findings by severity
+  (**blocker**, **important**, **nit**), and the verdict (approved, approved once…, or changes
+  requested). Line-level remarks may also go on the PR as inline comments, but every finding is in
+  the issue's review. A re-review after fixes is a new comment on the same issue, naming the new
+  commit and each finding's outcome. Work that touched several issues gets its review on each.
+  `reviews/` is kept as the archive of reviews before 2026-12-16; add no new files there.
+- **When the PR merges, close the issue** with a comment naming the merge commit. An issue stays
+  open while any of its findings is open, even if the PR merged (finding moved to a new issue:
+  link it, then close).
 - **Check with `scripts/check.sh`**, against `origin/routing`. It runs only what the change
   needs: `scripts/affected.py` finds the *touched* packages (whose files changed, or which a root
   manifest or lockfile change names) and their *dependents* (every package depending on them, into

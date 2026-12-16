@@ -1,6 +1,6 @@
-# Reviews
+# Reviews (archive)
 
-The reviewer writes one file per work package, `reviews/<wp-id>.md` (for example
-`reviews/P2.3.md`): the PR, the commit reviewed, findings by severity (blocker, important, nit),
-how each was resolved, and the verdict. The review comments themselves are on the PR in
-`CAMCarve/routing-solidcraft`. Implementing agents read these files but don't edit them.
+Until 2026-12-16 the reviewer wrote one file per work package here, `reviews/<wp-id>.md`. Since
+then (owner's decision) every review is posted as a comment on the PR's issue in
+`CAMCarve/routing` (AGENTS.md section 5). These files stay as the record of the earlier reviews;
+add no new ones.

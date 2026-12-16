@@ -8,7 +8,7 @@ hobby CNC router CAM"). Until then the work stays private (see `AGENTS.md`, sect
 
 | Repository | Visibility | Holds | Branches |
 |---|---|---|---|
-| [CAMCarve/routing](https://github.com/CAMCarve/routing) | private | This plan, `AGENTS.md`, status, decisions, reviews, scripts | `main` (commit directly) |
+| [CAMCarve/routing](https://github.com/CAMCarve/routing) | private | This plan, `AGENTS.md`, status, decisions, scripts; issues (bugs, features, reviews) | `main` (commit directly) |
 | [CAMCarve/routing-solidcraft](https://github.com/CAMCarve/routing-solidcraft) | private, **not** a GitHub fork | The code: a mirror of tangency-labs/solidcraft | `main` = SolidCraft's `main`, untouched; `routing` = integration branch; `wp/<id>-<name>` = one per work package, PR into `routing` |
 
 - GitHub Actions are **disabled** on `CAMCarve/routing-solidcraft`; run `cargo xtask ci` locally.
@@ -430,10 +430,11 @@ public CAMCarve fork then.
 
 - The reviewer reads every PR in full: correctness first (G-code, depths, units, ordering,
   crash safety), then SolidCraft's rules, then plan conformance, then clarity.
-- Findings are review comments on the PR. Severity: **blocker** (wrong output, rule broken, data
-  loss), **important** (missing test, design drift), **nit**. The PR merges with no open blockers
-  or importants.
-- Review summaries are kept in `reviews/<wp-id>.md` in this repo, written by the reviewer.
+- Every PR has an issue in this repository (a bug or a work package), and the review is posted
+  there as a comment by the reviewer: the commit reviewed, the findings, the verdict. Severity:
+  **blocker** (wrong output, rule broken, data loss), **important** (missing test, design drift),
+  **nit**. The PR merges with no open blockers or importants. (Owner, 2026-12-16: reviews moved
+  from `reviews/<wp-id>.md` files to the issues; the folder keeps the earlier reviews.)
 - The reviewer may run the app, the tests and MCP scripts on scratch designs to check claims.
 
 ## 9. Add-ons after the move
