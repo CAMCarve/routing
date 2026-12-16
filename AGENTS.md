@@ -127,6 +127,11 @@ In `CAMCarve/routing-solidcraft`:
   under review), then reply on the comment with the commit that fixes it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
+- **Every bug the owner reports gets an issue first.** When a bug is handed over, open an issue in
+  `CAMCarve/routing` (issues are disabled on `CAMCarve/routing-solidcraft`) before fixing: what
+  the owner saw (verbatim where they gave it), which repository and code the fix lands in, and how
+  to reproduce it. When the fix's PR opens, comment on the issue with the PR link; when the PR
+  merges, close the issue. Never fix a reported bug without an issue to point at.
 - **Check with `scripts/check.sh`**, against `origin/routing`. It runs only what the change
   needs: `scripts/affected.py` finds the *touched* packages (whose files changed, or which a root
   manifest or lockfile change names) and their *dependents* (every package depending on them, into
