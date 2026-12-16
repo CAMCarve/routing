@@ -2,14 +2,64 @@
 
 Go-ahead: **not given** (tangency-labs/solidcraft#30411 is open). Stealth rules apply.
 
-Last upstream sync: 2026-12-13 (`main` at `9a0495a23b`, SolidCraft 0.63, merged into `routing` as
-`90bfd9f668`; three conflicts, all unions: `solidcore/Cargo.toml` members (upstream's list plus
-`crates/solidcore-toolpath`), `solidcore/layers.toml` (both `solidcore-par` and
-`solidcore-toolpath`, and the comment naming both) and `xtask/src/layers.rs` `NEUTRAL_CRATES` (both,
-with its doc)). Post-sync check on `routing` (`CHECK_BASE=main CHECK_CLIPPY_ALL=1
-scripts/check.sh`): `CHECK EXIT: 0 (in 66 min)`, clippy over both whole workspaces included.
+Last upstream sync: 2026-12-15 (`main` at `e6ac67a307`, SolidCraft 0.65, merged into `routing` as
+`47473d0935`; seven conflicts: five unions — routing's `solidcore-toolpath` and upstream's new
+`solidcore-weld-values` land at the same spot in `solidcore/Cargo.toml` members,
+`xtask/src/layers.rs` `NEUTRAL_CRATES`, `solidcore/docs/layers.md` and both locks, both kept
+(`solidcore/layers.toml` merged cleanly with both crates' layers) — and two ui-egui ones combining
+both sides (`context_menu.rs`: upstream's `ObjectId` Group/TimelineGroup/Canvas variants beside
+routing's `Toolpath(u64)`; `dialogs.rs`: routing's routing-toolpath scroll exception in the
+condition, upstream's create-variable remedy scroll in the body)). The merge also adapts routing's
+canvas-id references to upstream's `ObjectId` `Canvas.id`: canvas ids are still numbered today
+(`Document::new_object_id` keeps them so until #1017's stage 4 makes them random), so doc's
+resolver and fingerprint and engine-routing's `image_of` wrap the source's number in
+`ObjectId::numbered`, and the UI's `canvas_options` unwraps with `.number()` at the one boundary
+where routing's u64 spine meets the document. Before the sync, `origin/main` was force-reset to
+`9a0495a23b`, undoing #60's base mix-up (the fmt PR merged onto `main` carried all 174 routing
+commits, which would have made every future sync's push non-fast-forwardable; nothing unique was
+lost — all of it lives on in `routing`, and #60's page keeps the history; owner approved
+2026-12-15).
 
-Previous sync: 2026-12-12 (`main` at `ac855b8034`, merged into `routing` as `7bc8e778e7`;
+The post-sync check on `routing` (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh`) failed:
+`CHECK EXIT: 1 (in 70 min)`, three steps. The contaminated `main` had made every earlier run's
+merge base vacuous; a pure-upstream `main` grades routing's own app-crate code for the first time.
+`cargo fmt` reflowed the two merge resolutions; the app-geometry gate named four NEW sites —
+`chip`, `menu_row` and `rows` centre an egui galley in its rect (screen-pixel layout the
+name-based check grades as coordinate arithmetic, as #45's footer gap was: the centre moves into
+its own name), and `material_note`'s `job.x - o.x` is the P2.3 class (the same numbers now spell
+as `Vec2::new(job.x, job.y) - job.origin()`, the component subtraction running in `cad_values`'
+own impl, byte-identical). Fixed in `26af5b9e51`; re-verified with the check's own commands: fmt
+clean, `app-geometry` reports no new ones, the workspace clippy `-D warnings` clean, 9680/9680
+app tests.
+
+The post-sync CI then failed at step 16/21 (`ui-text-ids`): 43 lines in the three routing dialog
+files read interface text by a string key — the same vacuous-base mechanism (the files are wholly
+new against a pure-upstream base, and routing post-dates #20255, so the reads are judged). All 43
+became `tr!("id")`, the macro checking each id when the crate compiles; fixed in `c979f98f4b`,
+verified with `cargo xtask ui-text-ids` (no string-key reads added), fmt, the workspace clippy and
+9680/9680 app tests.
+
+CI run 6 (`c979f98f4b`, 77 min) passed steps 1–19 — the test step for the first time: 40331
+tests, 9 failures, every one on the updated `tests/KNOWN_FAILING_TESTS`, which CI counts as
+expected — and failed step 20 (`kernel-cases --coverage`) on 36 routing commands: no kernel-cases
+case, no EXEMPT line. No earlier run had reached step 20 — every one stopped at the test step —
+so the debt surfaced only now. The folder takes no new cases, and the EXEMPT file's own header
+names the remedy: list each command with where it is tested. All 36 are tested at the command
+level in `crates/engine/tests/unit/cmd/routing_tests.rs` (`routing.import_carvepath` in
+`routing_import_tests.rs`), producing paths, G-code or records, no solid for the rig to grade.
+Fixed in `bf8172cbdf` — 36 EXEMPT lines, sorted into the section of commands with no geometry to
+grade; `cargo xtask kernel-cases --coverage` passes.
+
+The seventh launch, `bf8172cbdf` — the tip with all three fixes — is the recorded run:
+`CI EXIT: 0 (in 48 min)`, all 21 steps ok. The test step ran 40331 tests: 40322 passed, the 9
+failures every one on `tests/KNOWN_FAILING_TESTS` (CI counts them expected), 305 skipped;
+`web-offline-test` skips without Chrome, as in run 4.
+
+The routing and carvepath project folders moved to `~/projects/sc-routing/` on 2026-12-15
+(routing, carvepath, carvepath-addon, carvepath-tests, tooldb, vcarve-plugin; symlinks left at
+the old paths; the orphaned 598 GB cargo cache wiped with the move, so the sync's CI ran cold).
+
+The previous sync: 2026-12-12 (`main` at `ac855b8034`, merged into `routing` as `7bc8e778e7`;
 two conflicts, both clean unions in the solidcore workspace files: `solidcore/Cargo.toml` members
 and `solidcore/docs/layers.md` — routing's `solidcore-toolpath` (open maths crate) kept beside
 upstream's new `solidcore-faceted` crate; the lock's `solidcraft-feature-routing` version bump to
