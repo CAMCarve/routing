@@ -1387,6 +1387,33 @@ Last upstream sync is still 2026-12-13 (`9a0495a23b`); upstream has moved 4,395 
 (`23428b3149`), 41 files touched on both sides. The sync pass follows, with its own post-sync full
 CI.
 
+## 2026-12-16 (OpenCode, the Job Setup's units)
+
+- **The owner reported**: the Job Setup panel does not enforce the units selection — value entries
+  do not switch to inches when the choice changes from the default mm — and asked that the unit
+  selection be reflected across all panels. Fixed in routing-solidcraft #65 (draft; branch
+  `wp/job-setup-units`, commit `7c1d499014`): the Job Setup's length rows go through the kit's
+  length field — held in mm, shown and typed in the form's own Units choice, converting live as it
+  switches, fractions and inch expressions included — and the Machine Setup's lengths (clearance,
+  home) show in the Job Setup's units, its own Units choice staying the G-code's, as Carvepath's
+  machine form had it. The commands still take mm; nothing stored changes. The panel-by-panel
+  sweep: the toolpath dialogs already showed the job's units (P5.3, `an_inch_job_shows_inches_and_
+  takes_fractions`); the Tool Database panel and the Edit Tool form show the tool's own units (a
+  tool's units are the tool's identity, not the job's — as designed and tested); the Toolpaths
+  panel shows times only; nothing else displayed a routing length. One deliberate difference from
+  the plugin: a value already typed keeps its meaning and converts with the rest when Units
+  switches (the plugin's raw-text fields could not). Under a private HOME: 8 setup-dialog tests
+  (3 new — the Units choice converts every shown length; a 2 in and a 1/4 in entry send 50.8 mm
+  and 6.35 mm; the Machine Setup shows the job's units), all 59 routing-dialog tests, the 7 routing
+  scenarios, clippy `-D warnings` over all targets, fmt clean. Screenshots are owed before the PR
+  is ready; `check.sh` deferred to the phase end, per the amended rule.
+- **The long-lived worktree is gone**: `~/projects/routing-solidcraft-p22` no longer exists (the
+  2026-12-15 move to `~/projects/sc-routing/` did not bring it; `git worktree list` shows only the
+  main checkout). The fix was made in the main checkout `~/projects/sc-routing/routing/solidcraft`
+  on a `wp/` branch off `origin/routing`, reusing its warm `target/`; the checkout is back on
+  `routing`. Question for the owner: recreate the worktree at the documented path, or retire the
+  rule?
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
