@@ -144,6 +144,11 @@ In `CAMCarve/routing-solidcraft`:
   the issue's review. A re-review after fixes is a new comment on the same issue, naming the new
   commit and each finding's outcome. Work that touched several issues gets its review on each.
   `reviews/` is kept as the archive of reviews before 2026-12-16; add no new files there.
+- **The same process covers the related repositories** (owner, 2026-12-16): Carvepath,
+  carvepath-addon, tooldb, the add-ons (easy-mdf-door, easy-euro-hinge, cabinet-door, euro-hinge)
+  and the plugins (lightbox, lightbox-frame, surfacing). Their work is tracked in each one's own
+  issues, as its `AGENTS.md` says. Carvepath, carvepath-addon and tooldb are public: their issues,
+  reviews and commits never mention this project or the private repositories.
 - **When the PR merges, close the issue** with a comment naming the merge commit. An issue stays
   open while any of its findings is open, even if the PR merged (finding moved to a new issue:
   link it, then close).
