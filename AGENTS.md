@@ -125,6 +125,12 @@ In `CAMCarve/routing-solidcraft`:
 - **You never merge your own PR.** The reviewer approves it in the review on its issue (below), and
   the owner or the reviewer merges it. Address every finding with a new commit (never force-push a
   branch under review), then reply on the issue with the commit that fixes each finding.
+- **Merge locally, never with GitHub's merge button or `gh pr merge`** (owner, 2026-12-16). Both
+  author the merge commit as the gh account, which carries the owner's personal name and email.
+  Merge with `git -c user.name=CAMCarve -c user.email=camcarve@users.noreply.github.com merge
+  --no-ff <pr-head> -m "Merge pull request #<n> from CAMCarve/<branch>"` and push the base
+  branch: GitHub marks the PR merged. This applies to every CAMCarve repository. #21 recorded
+  the rewrite of the merges that had it.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
 - **Every piece of work has an issue first**, in `CAMCarve/routing` (issues are disabled on
