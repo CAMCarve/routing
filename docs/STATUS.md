@@ -1508,6 +1508,9 @@ CI.
 - **Merged too**: surfacing PR #10 and lightbox PR #13 (a form's lines are about the bit it fills
   in), and the docs (#39, PR #84, `57316dfd92`). No picture of the Materials panel in the guide:
   `examples/demo/doc_shots.py` needs Linux.
+- **surfacing PR #2** (the plugin into `main`) is out of draft, as the owner asked; merging it
+  releases nothing. surfacing#6, the one finding open against it, does not reproduce: deleting a
+  sketch deletes what was made from it. Waiting for the reviewer to confirm.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
 - **Open**: #33 (the Tool Database panel opens with room for two tools).
 - **Known flaky test**, not on the baseline list:
