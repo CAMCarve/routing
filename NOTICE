@@ -1,0 +1,8 @@
+Routing for SolidCraft: plan, rules, scripts and reviews
+Copyright 2026 CAMCarve
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Routing tab's code is in https://github.com/CAMCarve/routing-solidcraft, a copy of SolidCraft under
+SolidCraft's own licences (MIT OR Apache-2.0). SolidCraft's name is used only to say what this works
+with; this project is not part of SolidCraft and is not endorsed by Tangency Labs.
