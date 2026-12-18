@@ -1,6 +1,9 @@
 # Status
 
-Go-ahead: **not given** (tangency-labs/solidcraft#30411 is open). Stealth rules apply.
+Go-ahead: **given for publishing**, 2026-12-18, by the owner: both Routing repositories and the four
+plugin repositories (surfacing, lightbox, cabinet-door, euro-hinge) are public, so the maintainers can
+look at them. **Not given for upstream**: the owner tells the maintainers first
+(tangency-labs/solidcraft#30411 is open), so nothing is written under `tangency-labs/` yet.
 
 Last upstream sync: 2026-12-15 (`main` at `e6ac67a307`, SolidCraft 0.65, merged into `routing` as
 `47473d0935`; seven conflicts: five unions — routing's `solidcore-toolpath` and upstream's new

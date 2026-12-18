@@ -18,16 +18,16 @@ Read, in this order, before you change anything:
 
 ## 1. Stealth: the hard boundary
 
-The project is **private until the owner gives the go-ahead**. Until `docs/STATUS.md` says
-`Go-ahead: given` with a date, written by the owner or the reviewer:
+The owner made the repositories **public on 2026-12-18**: write everything in them for strangers to
+read, with no personal data. Going **upstream** still waits for the owner. Until `docs/STATUS.md`
+says it is given, with a date:
 
-- **Push only to `CAMCarve/routing` and `CAMCarve/routing-solidcraft`.** Both are private.
+- **Push only to `CAMCarve/routing` and `CAMCarve/routing-solidcraft`.**
   `solidcraft/` has its `upstream` push URL disabled on purpose: never re-enable it.
 - **Never write to anything under `tangency-labs/`**: no pull requests, issues, comments,
   reactions, claims (`/claim`, draft PRs), discussions or Discord posts. Read-only `gh` and `git
   fetch` against `tangency-labs/solidcraft` are fine.
-- **Never create a fork of SolidCraft**, public or otherwise, and never make either repository
-  public.
+- **Never create a fork of SolidCraft**, public or otherwise.
 - SolidCraft's contributing rules that require an upstream step (claim by draft PR, open the PR,
   ask the owner on an issue, screenshots in the PR) are **deferred**: do the work they protect
   (search what is open, write the PR text, take the screenshots) inside `CAMCarve/routing-solidcraft`
