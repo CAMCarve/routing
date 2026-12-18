@@ -1518,6 +1518,11 @@ CI.
   too deep). Lightbox 0.5.0 broke it in two ways, fixed in 0.6.0 (lightbox#20). In the Routing tab
   one case was found: a gap below the model that doesn't fit (#41).
   Fixed and merged: such a gap is now refused, naming the sizes (PR #85, `b2a61eecc0`).
+- **A reopened design draws its toolpaths** (#40, merged as PR #86, `d6d8f78ae3`). The file keeps
+  their fingerprints and not their moves, so the window computes those in the background on
+  opening, without changing the design (`routing.toolpath.regenerate` with `missing`). The browser
+  build has no worker: there, Regenerate All offers them.
+- **`check.sh` is due** on `routing` at `d6d8f78ae3`: #85 and #86 ran their own packages' tests only.
 - **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
