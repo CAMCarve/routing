@@ -2,8 +2,9 @@
 
 Go-ahead: **given for publishing**, 2026-12-18, by the owner: both Routing repositories and the four
 plugin repositories (surfacing, lightbox, cabinet-door, euro-hinge) are public, so the maintainers can
-look at them. **Not given for upstream**: the owner tells the maintainers first
-(tangency-labs/solidcraft#30411 is open), so nothing is written under `tangency-labs/` yet.
+look at them. The owner told the maintainers the same day (tangency-labs/solidcraft#30411, with notes on
+#23738 and discussion #26645). **Not given for upstream PRs**: none is opened until the maintainers
+say yes, and agents write nothing else under `tangency-labs/` without the owner's word.
 
 Last upstream sync: 2026-12-15 (`main` at `e6ac67a307`, SolidCraft 0.65, merged into `routing` as
 `47473d0935`; seven conflicts: five unions — routing's `solidcore-toolpath` and upstream's new
