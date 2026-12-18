@@ -1512,9 +1512,13 @@ CI.
 - **Merged too**: surfacing PR #10 and lightbox PR #13 (a form's lines are about the bit it fills
   in), and the docs (#39, PR #84, `57316dfd92`). No picture of the Materials panel in the guide:
   `examples/demo/doc_shots.py` needs Linux.
-- **surfacing PR #2** (the plugin, 0.2.0) is merged into `main`, with #1, #3 and #5 closed; it is
-  not released. surfacing#6, the one finding open against it, was not a bug: deleting a sketch
-  deletes what was made from it.
+- **Released 2026-12-18**, each with its licence (Apache 2.0) in the package: surfacing 0.2.1,
+  lightbox 0.6.0, cabinet-door 0.5.1, euro-hinge 0.8.1.
+- **An entered size is never changed without approval** (the owner's rule, after a test cut came out
+  too deep). Lightbox 0.5.0 broke it in two ways, fixed in 0.6.0 (lightbox#20). In the Routing tab
+  one case was found: a gap below the model that doesn't fit (#41).
+- **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
+  tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
 - **Open**: #33 (the Tool Database panel opens with room for two tools).
 - **Known flaky test**, not on the baseline list:
