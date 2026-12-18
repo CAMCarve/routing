@@ -1517,6 +1517,7 @@ CI.
 - **An entered size is never changed without approval** (the owner's rule, after a test cut came out
   too deep). Lightbox 0.5.0 broke it in two ways, fixed in 0.6.0 (lightbox#20). In the Routing tab
   one case was found: a gap below the model that doesn't fit (#41).
+  Fixed and merged: such a gap is now refused, naming the sizes (PR #85, `b2a61eecc0`).
 - **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
