@@ -1496,7 +1496,8 @@ CI.
   cabinet-door and euro-hinge two each. The form learns the job's material from `routing.list`
   (#35, PR #81, merge `c510ba4404`).
 - **The owner's cuts** (2026-12-18): Lightbox and Surfacing outputs, cut on a real machine with
-  tools of the starter set, all worked. Which materials they were in is not recorded.
+  tools of the starter set, all worked. They were in hardwood and MDF; the
+  other materials' starter numbers have not been cut. Which tools and feeds is not recorded.
 - **#38, found 2026-12-18**: plugins offered only the starter materials, never ones the user added,
   as a plugin's commands reach no folder, SolidCraft's own database included. Merged: PR #82,
   `fd992cb520`.
@@ -1504,15 +1505,16 @@ CI.
   starter tool's speeds and feeds. Merged: PR #83, `2383283c67`, then lightbox PR #11,
   cabinet-door PR #8 and euro-hinge PR #8. The six-stage run on both passed but for
   `wedge_dialog_makes_a_wedge_and_edits_it_into_a_prismatoid`, on the baseline list; it passes alone.
-- **Up for review**: surfacing PR #10 and lightbox PR #13 (a form's lines are about the bit it fills
-  in), and the docs (#39, PR #84).
+- **Merged too**: surfacing PR #10 and lightbox PR #13 (a form's lines are about the bit it fills
+  in), and the docs (#39, PR #84, `57316dfd92`). No picture of the Materials panel in the guide:
+  `examples/demo/doc_shots.py` needs Linux.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
 - **Open**: #33 (the Tool Database panel opens with room for two tools).
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
-- **Owed**: step 7 (translations read by speakers, screenshots, docs), `check.sh` at the phase end,
-  full CI after midnight.
+- **Owed**: `check.sh` at the phase end (running on `57316dfd92`), full CI after midnight, and the
+  non-English texts read by speakers.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
