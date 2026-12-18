@@ -1520,8 +1520,8 @@ CI.
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
-- **Owed**: `check.sh` at the phase end (running on `57316dfd92`), full CI after midnight, and the
-  non-English texts read by speakers.
+- **Phase-end `check.sh`**: passed, every stage, on `57316dfd92` (2026-12-18, 45 min).
+- **Owed**: full CI after midnight, and the non-English texts read by speakers.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
