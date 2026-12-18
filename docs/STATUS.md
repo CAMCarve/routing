@@ -1469,6 +1469,21 @@ CI.
   `routing`. Question for the owner: recreate the worktree at the documented path, or retire the
   rule?
 
+## 2026-12-17 (implementer, the stepover limits and the material database)
+
+- **The owner reported** the Surfacing plugin failing with the pocket's stepover error: a tool could
+  be saved with a stepover its toolpaths refuse (#25, and the low end, #31, found in review). Fixed in
+  routing-solidcraft #73 (merged `247c4603a0`): tools take 0.05 to 0.95, the toolpaths' own range.
+  The plugin refuses such a tool by name (surfacing #4, merged into its draft branch).
+- **The material database (owner's request, plan approved 2026-12-17)**, seven steps: the database
+  and its commands (#26), the cutting-data lookup (#27), starter data (#28), the Material Manager
+  panel (#29), the Routing screens (#30), the plugins (one issue in each), and the finish.
+  The owner's decisions: a tool with no cutting data for the job's material blocks the G-code
+  export; a plugin that picks another material changes the job's and warns; existing users get the
+  new starter data in "Starter tools" automatically, once, after a backup.
+- **Step 1 merged** as routing-solidcraft #74 (`b99ca2d00e`). Focused tests and clippy passed on the
+  merged tree; `check.sh` and full CI are still owed at the phase end. **Step 2 (#27) is in progress.**
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
