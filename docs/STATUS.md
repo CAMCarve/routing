@@ -1482,7 +1482,27 @@ CI.
   export; a plugin that picks another material changes the job's and warns; existing users get the
   new starter data in "Starter tools" automatically, once, after a backup.
 - **Step 1 merged** as routing-solidcraft #74 (`b99ca2d00e`). Focused tests and clippy passed on the
-  merged tree; `check.sh` and full CI are still owed at the phase end. **Step 2 (#27) is in progress.**
+  merged tree; `check.sh` and full CI are still owed at the phase end. Steps 1 to 5 are
+  merged; see 2026-12-18 below.
+
+## 2026-12-18 (implementer, the material database, steps 2 to 6)
+
+- **Merged to `routing`**, each after its review: the cutting-data lookup (#27) with the
+  trochoidal and adaptive load from each tool's own material (#32), the starter data (#28), the
+  Materials panel (#29, PR #78), the Routing screens' material dropdowns (#30, PR #79, merge
+  `0d8c90e5be`), and a tool added without cutting data having none, where it used to get made-up
+  data (#34, PR #80, merge `e48e8e6dc6`).
+- **Step 6, the plugins' Material dropdown**, is up for review: surfacing PR #7, lightbox PR #8,
+  cabinet-door PR #5, euro-hinge PR #5. All four pass their cases in SolidCraft against #35's build.
+- **#35**: a plugin's form may only run commands that read, and `routing.job_setup` edits, so the
+  form could not learn the job's material. `routing.list` now gives it, with the machine. Its
+  checks are running. The plugin PRs need it.
+- **Open**: #33 (the Tool Database panel opens with room for two tools).
+- **Known flaky test**, not on the baseline list:
+  `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
+  fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
+- **Owed**: step 7 (translations read by speakers, screenshots, docs), `check.sh` at the phase end,
+  full CI after midnight. The new starter feeds have not been cut on a machine.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
