@@ -1498,13 +1498,15 @@ CI.
 - **The owner's cuts** (2026-12-18): Lightbox and Surfacing outputs, cut on a real machine with
   tools of the starter set, all worked. Which materials they were in is not recorded.
 - **#38, found 2026-12-18**: plugins offered only the starter materials, never ones the user added,
-  as a plugin's commands reach no folder, SolidCraft's own database included. Fixed on
-  `wp/plugin-own-files`; its checks are running.
+  as a plugin's commands reach no folder, SolidCraft's own database included. Merged: PR #82,
+  `fd992cb520`.
 - **#37**: `routing.library.list` gives a library's tools, so a plugin's own bits take the matching
-  starter tool's speeds and feeds. On `wp/library-tools`, on top of #38. The plugins' side is up
-  for review and needs it: lightbox PR #11, cabinet-door PR #8, euro-hinge PR #8.
-- **surfacing#9 and lightbox#12**: on opening, a form's lines are not about the bit it filled in.
-  Fixed on branches, still to be looked at on screen.
+  starter tool's speeds and feeds. Merged: PR #83, `2383283c67`, then lightbox PR #11,
+  cabinet-door PR #8 and euro-hinge PR #8. The six-stage run on both passed but for
+  `wedge_dialog_makes_a_wedge_and_edits_it_into_a_prismatoid`, on the baseline list; it passes alone.
+- **Up for review**: surfacing PR #10 and lightbox PR #13 (a form's lines are about the bit it fills
+  in), and the docs (#39, PR #84).
+- **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
 - **Open**: #33 (the Tool Database panel opens with room for two tools).
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
