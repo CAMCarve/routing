@@ -128,7 +128,7 @@ jobs:
         run: df -h / && du -sh target
       - name: Summary
         if: always()
-        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/cargo-timings/*.html' >>"$GITHUB_STEP_SUMMARY"
+        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/cargo-timings/*.html' | tee -a "$GITHUB_STEP_SUMMARY"
 
   check:
     if: inputs.kind == 'check'
@@ -171,7 +171,7 @@ jobs:
       - name: Summary
         if: always()
         working-directory: solidcraft
-        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/check-*.log' >>"$GITHUB_STEP_SUMMARY"
+        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/check-*.log' | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
