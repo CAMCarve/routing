@@ -9,7 +9,7 @@
 #   feature and engine crates, and those of the window, each on its own machine.
 # kind=check: scripts/check.sh against `base`. At a phase end: -f base=main -f clippy_all=true.
 name: Build
-run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}
+run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.opt_level != 'default' && format(', opt-level {0}', inputs.opt_level) || '' }}
 
 on:
   workflow_dispatch:
@@ -35,12 +35,17 @@ on:
         description: "kind=check: clippy over both whole workspaces, as at a phase end"
         type: boolean
         default: false
+      opt_level:
+        description: "kind=routing: how far SolidCraft's own crates are optimized; default: as Cargo.toml says"
+        type: choice
+        options: [default, "0", "1"]
+        default: default
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ inputs.kind }}-${{ inputs.part }}-${{ inputs.ref }}
+  group: build-${{ inputs.kind }}-${{ inputs.part }}-${{ inputs.opt_level }}-${{ inputs.ref }}
   cancel-in-progress: true
 
 env:
@@ -77,41 +82,53 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - name: Prepare the machine
-        run: ../scripts/github-machine.sh
+        run: |
+          ../scripts/github-machine.sh
+          nohup ../scripts/github-watch.sh >/dev/null 2>&1 &
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: solidcraft
           shared-key: ${{ matrix.part }}
           cache-on-failure: true
+      # After the saved libraries are in place: the variable would change their name, and it changes
+      # only SolidCraft's app crates, which are not among them.
+      - name: Optimization
+        if: inputs.opt_level != 'default'
+        env:
+          LEVEL: ${{ inputs.opt_level }}
+        run: echo "CARGO_PROFILE_DEV_OPT_LEVEL=$LEVEL" >>"$GITHUB_ENV"
       - name: Format
         if: matrix.part == 'lint'
-        run: cargo fmt --all --check
+        run: ../scripts/github-step.sh Format cargo fmt --all --check
       - name: Clippy
         if: matrix.part == 'lint' && !cancelled()
-        run: cargo clippy --locked -p solidcraft-feature-routing -p solidcraft-engine-routing -p solidcraft-engine -p solidcraft-ui-egui --all-targets -- -D warnings
+        run: ../scripts/github-step.sh Clippy cargo clippy --timings --locked -p solidcraft-feature-routing -p solidcraft-engine-routing -p solidcraft-engine -p solidcraft-ui-egui --all-targets -- -D warnings
       - name: Repository checks
         if: matrix.part == 'lint' && !cancelled()
         run: |
           code=0
           for c in layers app-geometry maths-copies lists; do
-            echo "== $c"; cargo xtask "$c" || code=1
+            ../scripts/github-step.sh "xtask $c" cargo xtask "$c" || code=1
           done
           exit $code
       - name: Feature crate tests
         if: matrix.part == 'engine'
-        run: cargo test --locked -p solidcraft-feature-routing
+        run: ../scripts/github-step.sh 'Feature crate tests' cargo test --timings --locked -p solidcraft-feature-routing
       - name: Engine tests (Routing and schema)
         if: matrix.part == 'engine' && !cancelled()
-        run: cargo test --locked -p solidcraft-engine --test integration -- routing schema
+        run: ../scripts/github-step.sh 'Engine tests' cargo test --timings --locked -p solidcraft-engine --test integration -- routing schema
       - name: Window tests (Routing)
         if: matrix.part == 'window'
-        run: cargo test --locked -p solidcraft-ui-egui --lib -- rout
+        run: ../scripts/github-step.sh 'Window tests' cargo test --timings --locked -p solidcraft-ui-egui --lib -- rout
       - name: Window scenarios (Routing)
         if: matrix.part == 'window' && !cancelled()
-        run: cargo test --locked -p solidcraft-ui-egui --test scenarios -- rout
+        run: ../scripts/github-step.sh 'Window scenarios' cargo test --timings --locked -p solidcraft-ui-egui --test scenarios -- rout
       - name: Disk left
         if: always()
         run: df -h / && du -sh target
+      - name: Summary
+        if: always()
+        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/cargo-timings/*.html' >>"$GITHUB_STEP_SUMMARY"
 
   check:
     if: inputs.kind == 'check'
@@ -129,7 +146,9 @@ jobs:
           persist-credentials: false
       - name: Prepare the machine
         working-directory: solidcraft
-        run: ../scripts/github-machine.sh
+        run: |
+          ../scripts/github-machine.sh
+          nohup ../scripts/github-watch.sh >/dev/null 2>&1 &
       - uses: taiki-e/install-action@1168f6810a3cb30a3514bf5756a3b7f0422c6df8 # v2.87.28
         with:
           tool: cargo-nextest
@@ -145,10 +164,14 @@ jobs:
         env:
           CHECK_BASE: ${{ inputs.base }}
           CHECK_CLIPPY_ALL: ${{ inputs.clippy_all && '1' || '0' }}
-        run: ../scripts/check.sh
+        run: ../scripts/github-step.sh check.sh ../scripts/check.sh
       - name: Disk left
         if: always()
         run: df -h /
+      - name: Summary
+        if: always()
+        working-directory: solidcraft
+        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/check-*.log' >>"$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

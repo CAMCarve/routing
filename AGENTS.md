@@ -196,6 +196,9 @@ In `CAMCarve/routing-solidcraft`:
     engine's Routing and schema tests) and `window` (the window's Routing tests and scenarios).
     Starting it again on the same branch cancels the run that is going. `-f part=lint` (or
     `engine`, `window`) runs one part again, when GitHub's machine failed and not the code.
+  - **Each run's page has a summary** per machine: time, compiling and tests per step, the failed
+    tests by name, the slowest pieces to compile, and the lowest free memory and disk. Read it
+    before the log.
   - **What it does not cover**: a package outside those four crates, anything only macOS shows,
     and trying the change in the real app. Run the missing tests as a focused build and say so in
     the PR.
