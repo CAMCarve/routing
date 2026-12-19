@@ -11,4 +11,11 @@ sudo apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1
 # The Rust each workspace pins, now: check.sh forbids rustup to install one by itself.
 rustup toolchain install
 (cd solidcore && rustup toolchain install)
+# Memory: SolidCraft's largest crates take several GB each to compile, and a machine that runs out
+# is shut down with no message. Swap, and no more compiles at once than the memory holds.
+sudo fallocate -l 12G /swapfile-build
+sudo chmod 600 /swapfile-build
+sudo mkswap /swapfile-build >/dev/null
+sudo swapon /swapfile-build
+scripts/ci/build-jobs.sh 5
 nproc; free -g; df -h /
