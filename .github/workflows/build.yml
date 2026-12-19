@@ -76,6 +76,10 @@ jobs:
       run:
         working-directory: solidcraft
     steps:
+      - name: The part is one of a PR build's
+        if: ${{ !contains(fromJSON('["lint","engine","window"]'), matrix.part) }}
+        working-directory: .
+        run: echo "kind=routing has the parts lint, engine and window" >&2; exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
