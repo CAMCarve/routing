@@ -199,6 +199,9 @@ In `CAMCarve/routing-solidcraft`:
   - **Each run's page has a summary** per machine: time, compiling and tests per step, the failed
     tests by name, the slowest pieces to compile, and the lowest free memory and disk. Read it
     before the log.
+  - **These builds do not optimize the app's own crates** (`opt_level` 0; compiling is nearly all
+    of the time). When a test fails only there, or is about speed, run it again with
+    `-f opt_level=cargo-toml`. `kind=check` always builds as `Cargo.toml` says.
   - **What it does not cover**: a package outside those four crates, anything only macOS shows,
     and trying the change in the real app. Run the missing tests as a focused build and say so in
     the PR.

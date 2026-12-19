@@ -6,10 +6,11 @@
 #   gh workflow run build.yml -R CAMCarve/routing -f ref=<branch or commit> -f kind=routing
 #
 # kind=routing: what a PR merges on: lint and the quick repository checks, the Routing tests of the
-#   feature and engine crates, and those of the window, each on its own machine.
-# kind=check: scripts/check.sh against `base`. At a phase end: -f base=main -f clippy_all=true.
+#   feature and engine crates, and those of the window, each on its own machine, with the app's own
+#   crates not optimized. Add -f opt_level=cargo-toml to build them as SolidCraft does.
+# kind=check: scripts/check.sh against `base`, optimized as Cargo.toml says. At a phase end: -f base=main -f clippy_all=true.
 name: Build
-run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.opt_level != 'default' && format(', opt-level {0}', inputs.opt_level) || '' }}
+run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
 
 on:
   workflow_dispatch:
@@ -36,10 +37,10 @@ on:
         type: boolean
         default: false
       opt_level:
-        description: "kind=routing: how far SolidCraft's own crates are optimized; default: as Cargo.toml says"
+        description: "kind=routing: how far the app's own crates are optimized; cargo-toml: as Cargo.toml says"
         type: choice
-        options: [default, "0", "1"]
-        default: default
+        options: ["0", "1", cargo-toml]
+        default: "0"
 
 permissions:
   contents: read
@@ -90,10 +91,11 @@ jobs:
           workspaces: solidcraft
           shared-key: ${{ matrix.part }}
           cache-on-failure: true
-      # After the saved libraries are in place: the variable would change their name, and it changes
-      # only SolidCraft's app crates, which are not among them.
+      # Not at all, unless asked: compiling is nearly all of the time, and the tests run no slower
+      # for it (#43). solidcore and the outside libraries keep Cargo.toml's level. After the saved
+      # libraries are in place: the variable would change their name.
       - name: Optimization
-        if: inputs.opt_level != 'default'
+        if: inputs.opt_level != 'cargo-toml'
         env:
           LEVEL: ${{ inputs.opt_level }}
         run: echo "CARGO_PROFILE_DEV_OPT_LEVEL=$LEVEL" >>"$GITHUB_ENV"
