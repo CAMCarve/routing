@@ -6,23 +6,9 @@ look at them. The owner told the maintainers the same day (tangency-labs/solidcr
 #23738 and discussion #26645). **Not given for upstream PRs**: none is opened until the maintainers
 say yes, and agents write nothing else under `tangency-labs/` without the owner's word.
 
-Last upstream sync: 2026-12-15 (`main` at `e6ac67a307`, SolidCraft 0.65, merged into `routing` as
-`47473d0935`; seven conflicts: five unions — routing's `solidcore-toolpath` and upstream's new
-`solidcore-weld-values` land at the same spot in `solidcore/Cargo.toml` members,
-`xtask/src/layers.rs` `NEUTRAL_CRATES`, `solidcore/docs/layers.md` and both locks, both kept
-(`solidcore/layers.toml` merged cleanly with both crates' layers) — and two ui-egui ones combining
-both sides (`context_menu.rs`: upstream's `ObjectId` Group/TimelineGroup/Canvas variants beside
-routing's `Toolpath(u64)`; `dialogs.rs`: routing's routing-toolpath scroll exception in the
-condition, upstream's create-variable remedy scroll in the body)). The merge also adapts routing's
-canvas-id references to upstream's `ObjectId` `Canvas.id`: canvas ids are still numbered today
-(`Document::new_object_id` keeps them so until #1017's stage 4 makes them random), so doc's
-resolver and fingerprint and engine-routing's `image_of` wrap the source's number in
-`ObjectId::numbered`, and the UI's `canvas_options` unwraps with `.number()` at the one boundary
-where routing's u64 spine meets the document. Before the sync, `origin/main` was force-reset to
-`9a0495a23b`, undoing #60's base mix-up (the fmt PR merged onto `main` carried all 174 routing
-commits, which would have made every future sync's push non-fast-forwardable; nothing unique was
-lost — all of it lives on in `routing`, and #60's page keeps the history; owner approved
-2026-12-15).
+Last upstream sync: 2026-12-19 (`main` at `7695870a87`, SolidCraft 0.68, merged into `routing` as
+`ce9b12c556`; four window files in conflict, both sides kept). The Mac's clippy is clean on it; the
+four-part `check.sh` is running on GitHub (run 50455749922).
 
 The post-sync check on `routing` (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh`) failed:
 `CHECK EXIT: 1 (in 70 min)`, three steps. The contaminated `main` had made every earlier run's
