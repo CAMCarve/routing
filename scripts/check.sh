@@ -34,8 +34,9 @@
 # CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` checks everything routing adds on top of
 # SolidCraft's main against the newly merged upstream code, and upstream's code for the macOS-only
 # lint failures its Linux CI never sees (AGENTS.md section 5).
-# CHECK_PART=<core|clippy|tests|rest> runs only that part of the steps (part_of below), for
-# GitHub's machines, which run the four side by side (build.yml). Only all four together are a check.
+# CHECK_PART=<core|clippy|tests|window|rest> runs only that part of the steps (part_of below), for
+# GitHub's machines, which run the five side by side (build.yml). Only all five together are a check.
+# `window` is the app tests of the window's packages, `tests` those of every other package.
 # Run it from a SolidCraft checkout (solidcraft/ or a worktree) to check that checkout; from
 # anywhere else it checks solidcraft/. The log goes to <checkout>/target/check-<branch>.log;
 # its last line is `CHECK EXIT: <code>`.
@@ -100,13 +101,14 @@ failed=()
 part_of() {
     case "$1" in
         "app clippy"*) echo clippy ;;
+        "app tests (window)") echo window ;;
         "app tests" | "model cache key") echo tests ;;
         "wasm solidcraft"*) echo rest ;;
         "solidcore "* | "wasm "*) echo core ;;
         *) echo rest ;;
     esac
 }
-case "${CHECK_PART:-}" in "" | core | clippy | tests | rest) ;; *) echo "check: unknown CHECK_PART $CHECK_PART" >&2; exit 2 ;; esac
+case "${CHECK_PART:-}" in "" | core | clippy | tests | window | rest) ;; *) echo "check: unknown CHECK_PART $CHECK_PART" >&2; exit 2 ;; esac
 # Run one step, log it, remember a failure and go on (every step runs).
 step() {
     local name=$1; shift
@@ -179,8 +181,26 @@ if [ ${#app_aff[@]} -gt 0 ] || [ ${#app_touch[@]} -gt 0 ] || [ "$app_global" = y
         sel=$(printf '%s\n' "$changed" | python3 -I "$here/test-filter.py" . "${app_touch[@]}" -- ${extra[@]+"${extra[@]}"})
         read -r -a tp <<<"$(printf '%s\n' "$sel" | sed -n 1p)"
         if [ ${#tp[@]} -gt 0 ]; then
-            setp "${tp[@]}"
-            step "app tests" cargo nextest run --no-tests=pass "${P[@]}" -E "$(printf '%s\n' "$sel" | sed -n 2p)"
+            filter=$(printf '%s\n' "$sel" | sed -n 2p)
+            if [ -z "${CHECK_PART:-}" ]; then
+                setp "${tp[@]}"
+                step "app tests" cargo nextest run --no-tests=pass "${P[@]}" -E "$filter"
+            else
+                # In parts, the window's packages apart: the tests of all of them built on one of
+                # GitHub's machines ran it out of memory (CAMCarve/routing#43).
+                win=(); oth=()
+                for c in "${tp[@]}"; do
+                    case "$c" in solidcraft | solidcraft-ui-*) win+=("$c") ;; *) oth+=("$c") ;; esac
+                done
+                if [ ${#oth[@]} -gt 0 ]; then
+                    setp "${oth[@]}"
+                    step "app tests" cargo nextest run --no-tests=pass "${P[@]}" -E "$filter"
+                fi
+                if [ ${#win[@]} -gt 0 ]; then
+                    setp "${win[@]}"
+                    step "app tests (window)" cargo nextest run --no-tests=pass "${P[@]}" -E "$filter"
+                fi
+            fi
         else
             echo "check: app tests: none in the changed files of ${app_touch[*]}" | tee -a "$log"
         fi

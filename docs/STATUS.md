@@ -8,7 +8,8 @@ say yes, and agents write nothing else under `tangency-labs/` without the owner'
 
 Last upstream sync: 2026-12-19 (`main` at `7695870a87`, SolidCraft 0.68, merged into `routing` as
 `ce9b12c556`; four window files in conflict, both sides kept). The Mac's clippy is clean on it; the
-four-part `check.sh` is running on GitHub (run 50455749922).
+phase-end `check.sh` on GitHub (run 50455749922) passed `core`, `clippy` and `rest`; the machine of `tests`
+died, out of memory by the look of it, so that part is now two (`tests`, `window`) and runs again (#43).
 Still to watch from the 2026-12-15 sync (`47473d0935`; its full note is in this file's history):
 canvas ids are numbered only until upstream's #1017 stage 4 makes them random. Routing's sources hold
 the number (`ObjectId::numbered` in doc's resolver and fingerprint and in engine-routing's `image_of`,

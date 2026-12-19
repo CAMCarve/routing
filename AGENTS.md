@@ -201,7 +201,8 @@ In `CAMCarve/routing-solidcraft`:
     before the log.
   - **These builds do not optimize the app's own crates** (`opt_level` 0; compiling is nearly all
     of the time). When a test fails only there, or is about speed, run it again with
-    `-f opt_level=cargo-toml`. `kind=check` always builds as `Cargo.toml` says.
+    `-f opt_level=cargo-toml`. In `kind=check` the parts `tests` and `window`
+    always build that way, and the others as `Cargo.toml` says.
   - **What was compiled from `solidcore/` and `vendor/` is saved between PR builds**
     (`scripts/github-saved.sh`) and used only when nothing in them changed. A PR that changes them
     compiles them all, which takes about 12 minutes longer. `-f fresh=true` uses nothing saved.
@@ -212,8 +213,8 @@ In `CAMCarve/routing-solidcraft`:
     failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
     not the code, say why; don't just run it again.
   - **The phase-end `check.sh` runs there too**: `-f ref=routing -f kind=check -f base=main
-    -f clippy_all=true`. Four machines each run a part (`core`, `clippy`, `tests`, `rest`), and it
-    passed only when all four did; `-f part=` runs one again. About 95 minutes. It is Linux, so
+    -f clippy_all=true`. Five machines each run a part (`core`, `clippy`, `tests`, `window`, `rest`),
+    and it passed only when all five did; `-f part=` runs one again. About 95 minutes. It is Linux, so
     clippy over both workspaces is also run on a Mac. The full CI still runs locally, under the
     rules below. A run's page can stop showing new lines while the run goes on: never take a quiet
     page for a stuck build.

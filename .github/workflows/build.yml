@@ -8,7 +8,8 @@
 # kind=routing: what a PR merges on: lint and the quick repository checks, the Routing tests of the
 #   feature and engine crates, and those of the window, each on its own machine, with the app's own
 #   crates not optimized. Add -f opt_level=cargo-toml to build them as SolidCraft does.
-# kind=check: scripts/check.sh against `base`, optimized as Cargo.toml says. At a phase end: -f base=main -f clippy_all=true.
+# kind=check: scripts/check.sh against `base`, in five parts on a machine each; the two that run
+#   tests build the app's own crates not optimized. At a phase end: -f base=main -f clippy_all=true.
 name: Build
 run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
 
@@ -25,7 +26,7 @@ on:
         options: [routing, check]
         default: routing
       part:
-        description: "All parts, or one again (routing: lint, engine, window; check: core, clippy, tests, rest)"
+        description: "All parts, or one again (routing: lint, engine, window; check: core, clippy, tests, window, rest)"
         type: choice
         options: [all, lint, engine, window, core, clippy, tests, rest]
         default: all
@@ -173,7 +174,7 @@ jobs:
       fail-fast: false
       matrix:
         # check.sh's CHECK_PART. The check passed only when all of them did.
-        part: ${{ fromJSON(inputs.part == 'all' && '["core","clippy","tests","rest"]' || format('["{0}"]', inputs.part)) }}
+        part: ${{ fromJSON(inputs.part == 'all' && '["core","clippy","tests","window","rest"]' || format('["{0}"]', inputs.part)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -189,6 +190,11 @@ jobs:
         run: |
           ../scripts/github-machine.sh
           nohup ../scripts/github-watch.sh >/dev/null 2>&1 &
+      # As in a PR build: optimizing the app's own crates took most of the time, and the memory of
+      # the whole machine (#43). Before the cache: its key counts the variable.
+      - name: Optimization
+        if: matrix.part == 'tests' || matrix.part == 'window'
+        run: echo "CARGO_PROFILE_DEV_OPT_LEVEL=0" >>"$GITHUB_ENV"
       - uses: taiki-e/install-action@1168f6810a3cb30a3514bf5756a3b7f0422c6df8 # v2.87.28
         with:
           tool: cargo-nextest
