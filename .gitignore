@@ -3,3 +3,5 @@
 .DS_Store
 # The implementer's scratch drafts (PR bodies, commit messages, plans)
 .opencode/
+# The owner's private rules for agents (AGENTS.md)
+/AGENTS.private.md

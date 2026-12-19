@@ -191,7 +191,7 @@ merge's fmt step caught it). `solidcore-toolpath` itself is untouched by the syn
   CAMCarve/routing-solidcraft#3 (`4f037851a4`, a merge commit pinned to the reviewed head with
   `--match-head-commit`), branch `wp/P1.3-vcarve-geometry`, commits `a3dfa975cd` (the port),
   `69e70148cd` (guard tests) and `b11b31222d` (the review's fixes), developed in a worktree
-  (`/Users/mark/projects/routing-p13/solidcraft`, removed after the merge). `solidcore-toolpath`
+  (removed after the merge). `solidcore-toolpath`
   gains: `medial.rs` (the medial axis on spade's constrained Delaunay triangulation — decision
   #5, routing#5 — spur pruning, chaining, `max_inscribed_radius`), `vcarve.rs` (`VCarveSpec`
   with upstream's validate, `vcarve_regions`: depth from width and angle, flat clearing on the

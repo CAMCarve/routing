@@ -1,6 +1,6 @@
 # Routing: instructions for agents
 
-This repository (`CAMCarve/routing`, private) is the home of the **Routing** project: CNC router
+This repository (`CAMCarve/routing`) is the home of the **Routing** project: CNC router
 CAM built into SolidCraft as a first-class **specialty tab** (like Sheet Metal and Weldments),
 replacing the Carvepath plugin family. You, the implementing agent, write the code. Another agent
 (the **reviewer**) reviews every pull request, and the **owner** decides anything this file
@@ -8,7 +8,8 @@ reserves for the owner.
 
 Read, in this order, before you change anything:
 
-1. This file, all of it.
+1. This file, all of it, and `AGENTS.private.md` beside it if it is there: the owner's rules for
+   their own computer. It is never committed, pasted or quoted.
 2. `docs/IMPLEMENTATION_PLAN.md`: what to build, in which order, and how each work package is
    accepted.
 3. `docs/STATUS.md`: where the work stands and what is next.
@@ -16,25 +17,18 @@ Read, in this order, before you change anything:
 5. Inside `solidcraft/`: SolidCraft's own `AGENTS.md` and the skills it routes to for your task.
    Its rules apply to every line of code you write there (see "Two rule sets" below).
 
-## 1. Stealth: the hard boundary
+## 1. Upstream, and what is public
 
-The owner made the repositories **public on 2026-12-18**: write everything in them for strangers to
-read, with no personal data. Going **upstream** still waits for the owner. Until `docs/STATUS.md`
-says it is given, with a date:
+These repositories are public: write everything in them for strangers to read, with no personal data.
 
-- **Push only to `CAMCarve/routing` and `CAMCarve/routing-solidcraft`.**
-  `solidcraft/` has its `upstream` push URL disabled on purpose: never re-enable it.
-- **Never write to anything under `tangency-labs/`**: no pull requests, issues, comments,
-  reactions, claims (`/claim`, draft PRs), discussions or Discord posts. Read-only `gh` and `git
-  fetch` against `tangency-labs/solidcraft` are fine.
-- **Never create a fork of SolidCraft**, public or otherwise.
-- SolidCraft's contributing rules that require an upstream step (claim by draft PR, open the PR,
-  ask the owner on an issue, screenshots in the PR) are **deferred**: do the work they protect
-  (search what is open, write the PR text, take the screenshots) inside `CAMCarve/routing-solidcraft`
-  and keep it ready for later.
-- Leave GitHub Actions disabled on `CAMCarve/routing-solidcraft`. SolidCraft's workflows are heavy
-  and some push to `tangency-labs`. Our own builds run on GitHub from *this* repository, which
-  checks that one out (section 5, "Builds on GitHub Actions").
+- **Contributing to SolidCraft is the owner's to start.** Push only to `CAMCarve/routing` and
+  `CAMCarve/routing-solidcraft`. Open no pull request, issue, comment or claim in
+  `tangency-labs/solidcraft`, and make no fork of it, unless the owner asks for that one. Reading
+  and fetching are fine. Keep the work ready for it: SolidCraft's contributing rules apply to every
+  PR here.
+- Leave GitHub Actions disabled on `CAMCarve/routing-solidcraft`: SolidCraft's workflows are there
+  and would all run. Our own builds run from *this* repository (section 5, "Builds on GitHub
+  Actions").
 - **No secret ever reaches a public repository** (owner, 2026-12-18). Every CAMCarve repository we
   work in is public, with its issues, branches, history and Actions logs. A push, an issue, a
   comment or a line printed by a build is published the moment it is made.
@@ -53,33 +47,20 @@ says it is given, with a date:
   - **If a secret does get out, stop and tell the owner at once**, saying where, without repeating
     the secret. It must be revoked: deleting the commit does not take it back.
 
-## 2. Existing projects are read-only
+## 2. What you leave alone
 
-These are reference material only. **Never modify, build into, commit to, push, tag, install or
-release any of them**, and never run their packaging scripts:
+Change only the repository your issue is in. Other projects are there to read, and to copy from what
+you port (section 6). A bug you find in one goes in `docs/STATUS.md` under "Found in the old
+projects".
 
-| Folder | What it is |
-|---|---|
-| `~/projects/carvepath` | Carvepath plugin, its engine and exporter, the laser sender (CAMCarve/Carvepath) |
-| `~/projects/carvepath-addon` | The crate add-ons use to drive Carvepath (CAMCarve/carvepath-addon) |
-| `~/projects/easymdfdoor`, `~/projects/easyhinge` | Add-on plugins CAMCarve Cabinet Door and CAMCarve Euro Hinge (ids `easy-mdf-door`, `easy-euro-hinge`), altered versions of JimAndi Gadgets' Easy MDF Door Maker and Easy Euro Hinge Maker |
-| `~/projects/tooldb` | Standalone tool-database manager (CAMCarve/tooldb) |
-| `~/projects/solidcraft-fork` | The owner's personal SolidCraft fork and dev build |
-| `~/projects/vcarve-plugin` | Old working folder with test files and the plugin's granted folders |
-
-Read their code, tests and docs freely, and copy what you port (Carvepath is CAMCarve's own code,
-see section 6). If a reference copy has a bug, write it down in `docs/STATUS.md` under "Found in
-the old projects"; don't fix it there.
-
-Also never: touch the owner's SolidCraft designs or open documents, install or remove plugins in
-the owner's SolidCraft, quit or restart the owner's SolidCraft, or change the owner's global git or
-`gh` configuration.
+Never touch the owner's SolidCraft, its designs or its plugins, or the global git or `gh`
+configuration.
 
 ## 3. Layout and identity
 
 ```
-~/projects/routing/            this repo (CAMCarve/routing): plan, status, decisions, issues
-~/projects/routing/solidcraft/ the code (CAMCarve/routing-solidcraft), git-ignored here
+./            this repository (CAMCarve/routing): plan, status, decisions, issues
+./solidcraft/ the code (CAMCarve/routing-solidcraft), git-ignored here
 ```
 
 `scripts/setup.sh` creates `solidcraft/` if it is missing; `scripts/sync-upstream.sh` brings in
@@ -118,7 +99,7 @@ for your task (`.agents/skills/solidcraft-*`). The ones you will need most:
   nothing more: no Vectric name, wording or layout in code, UI or docs.
 - `solidcraft-performance`: toolpath computation must never block the window thread.
 
-**This file adds the project rules** (stealth, read-only projects, identity, workflow, review).
+**This file adds the project rules** (upstream, what to leave alone, identity, workflow, review).
 Where the two conflict, the stricter rule wins; if you can't tell which is stricter, ask (section 8).
 
 Run `cargo fmt` only inside `solidcraft/`, which has its own `rustfmt.toml`. Never run it in the
@@ -143,12 +124,10 @@ In `CAMCarve/routing-solidcraft`:
 - **You never merge your own PR.** The reviewer approves it in the review on its issue (below), and
   the owner or the reviewer merges it. Address every finding with a new commit (never force-push a
   branch under review), then reply on the issue with the commit that fixes each finding.
-- **Merge locally, never with GitHub's merge button or `gh pr merge`** (owner, 2026-12-16). Both
-  author the merge commit as the gh account, which carries the owner's personal name and email.
-  Merge with `git -c user.name=CAMCarve -c user.email=camcarve@users.noreply.github.com merge
-  --no-ff <pr-head> -m "Merge pull request #<n> from CAMCarve/<branch>"` and push the base
-  branch: GitHub marks the PR merged. This applies to every CAMCarve repository. #21 recorded
-  the rewrite of the merges that had it.
+- **Merge locally, never with GitHub's merge button or `gh pr merge`**, so the merge commit is
+  CAMCarve's: `git -c user.name=CAMCarve -c user.email=camcarve@users.noreply.github.com merge
+  --no-ff <pr-head> -m "Merge pull request #<n> from CAMCarve/<branch>"`, then push the base
+  branch. GitHub marks the PR merged. This applies to every CAMCarve repository.
 - Push at least daily while a package is open. Keep a draft PR open from your first commit, so
   progress is visible.
 - **Every piece of work has an issue first**, in `CAMCarve/routing` (issues are disabled on
@@ -168,11 +147,8 @@ In `CAMCarve/routing-solidcraft`:
   the issue's review. A re-review after fixes is a new comment on the same issue, naming the new
   commit and each finding's outcome. Work that touched several issues gets its review on each.
   `reviews/` is kept as the archive of reviews before 2026-12-16; add no new files there.
-- **The same process covers the related repositories** (owner, 2026-12-16): Carvepath,
-  carvepath-addon, tooldb, the add-ons (easy-mdf-door, easy-euro-hinge, cabinet-door, euro-hinge)
-  and the plugins (lightbox, lightbox-frame, surfacing). Their work is tracked in each one's own
-  issues, as its `AGENTS.md` says. Carvepath, carvepath-addon and tooldb are public: their issues,
-  reviews and commits never mention this project or the private repositories.
+- **The same process covers the related repositories**: Carvepath, carvepath-addon, tooldb and the
+  plugins. Their work is tracked in each one's own issues, as its `AGENTS.md` says.
 - **When the PR merges, close the issue** with a comment naming the merge commit. An issue stays
   open while any of its findings is open, even if the PR merged (finding moved to a new issue:
   link it, then close).
@@ -203,10 +179,9 @@ In `CAMCarve/routing-solidcraft`:
   in `CHECK EXIT: <code> (in N min)`; that line goes in `docs/STATUS.md` with the phase. It
   refuses to start while another check on the same branch is running (exit 2): wait, don't start
   a second.
-- **Builds on GitHub Actions** (owner, 2026-12-18; #43): the owner's Mac is slow with more than
-  one build going, so a build a PR merges on runs on GitHub's free machines.
+- **Builds on GitHub Actions** (#43): a build a PR merges on runs on GitHub's free machines.
   - **When.** Before asking for a review, after the last commit; after review fixes; and when
-    reviewing a PR, instead of building it on the Mac (first look for a run on the same commit).
+    reviewing a PR, instead of building it locally (first look for a run on the same commit).
     Not after every small commit.
   - **How.** Commit, check for secrets (section 1), push the branch, then from any folder:
 
@@ -228,10 +203,9 @@ In `CAMCarve/routing-solidcraft`:
     failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
     not the code, say why; don't just run it again.
   - `-f kind=check -f base=<branch>` runs `check.sh` there. It is untried: until #43 says it
-    works, the phase-end `check.sh` and the full CI stay on the Mac, under the rules below.
-  - **On the Mac, one build at a time**, whoever started it. Look first with
-    `pgrep -fl 'cargo|rustc'`, and wait or use GitHub if one is going. Use a warm checkout: a new
-    worktree compiles everything again.
+    works, the phase-end `check.sh` and the full CI run locally, under the rules below.
+  - **Locally, one build at a time.** Look for one that is going first, and use a warm checkout: a
+    new worktree compiles everything again.
   - **The workflow stays safe for a public repository.** It uses no secrets and needs none, its
     token only reads, it starts by hand only (no `pull_request_target`), other people's actions
     are pinned to a full commit, and it never uses a self-hosted machine. Never print the
@@ -241,27 +215,15 @@ In `CAMCarve/routing-solidcraft`:
   into a big crate (engine, UI), with the private home below. **Each must finish in under 20
   minutes**; if one would take longer, narrow it (fewer packages, a tighter filter). They are the
   inner loop and what a mid-phase PR merges on, not a stand-in for the phase-end `check.sh`.
-- **Working in a worktree** of `solidcraft/`: run `~/projects/routing/scripts/check.sh` (and
-  `ci.sh`) from inside the worktree; both check the SolidCraft checkout they are run from, and
-  `solidcraft/` when run from anywhere else. Never run a bare `cargo xtask fast` or `xtask ci`
-  instead (nor a hand-picked subset of `check.sh`'s steps): the scripts give the private home folder, the lock and the log (which the owner's
-  build monitor reads).
-- **One long-lived implementer worktree**, never a new one per package: today
-  `~/projects/routing-solidcraft-p22` (keep that path even though the name is P2.2's). Start each
-  package with `git switch -c wp/<id>-<name> origin/routing` inside it, and never move, rename or
-  delete it. Each worktree has its own `target/` and Cargo keys the workspace's crates by their
-  path, so a new or moved worktree, or a shared `CARGO_TARGET_DIR`, builds from cold: a few
-  minutes for `check.sh` now, but the phase-end full CI there is a near-full build (28 minutes and
-  about 80 GB for a cold worktree on 2026-12-11). Reviewers may run `check.sh` in their
-  short-lived worktrees.
+- **Working in a worktree** of `solidcraft/`: run this repository's `scripts/check.sh` (and `ci.sh`)
+  from inside the worktree; both check the checkout they are run from. Never run a bare `cargo xtask
+  fast` or `xtask ci`, nor a hand-picked subset of `check.sh`'s steps. Keep one long-lived worktree
+  and switch branches in it.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
-  phase**, on `routing` (from Phase 2 on; Phase 1's end used the check below), after the
-  phase-end `check.sh` has passed, and at no other time. **It runs only overnight, after
-  midnight** (owner, 2026-12-13): never start it during the day; schedule it for the night. `check.sh` already tests every package a change can reach, dependents included, so a PR
-  never needs a full run, nor do its review fixes. The phase-end run is the one place everything
-  runs: upstream's whole suite, the shared crates on their own, the files no package owns (which
-  `check.sh` lists), and the goldens. (Owner, 2026-12-11: P2.1's and P2.2's per-PR full runs
-  re-tested upstream's code and found only the baseline failures.)
+  phase**, on `routing`, overnight, after the phase-end `check.sh` has passed, and at no other time.
+  `check.sh` tests every package a change can reach, so a PR never needs a full run, nor do its
+  review fixes. The phase-end run is the one place everything runs: upstream's whole suite, the
+  shared crates on their own, the files no package owns (which `check.sh` lists), and the goldens.
 
   After an upstream sync, the next phase-end check runs as `CHECK_BASE=main CHECK_CLIPPY_ALL=1
   scripts/check.sh` on `routing` (no separate run at the sync itself): it checks everything `routing` adds on top of SolidCraft's `main` against the newly merged code,
@@ -269,15 +231,10 @@ In `CAMCarve/routing-solidcraft`:
   Linux CI never sees, as the first 2026-12-11 sync's did. Never wait for full CI before asking
   for a review. Never run a bare `cargo xtask ci`. Don't run two full CI runs at once.
 - Both scripts give the tests a private, empty home folder: SolidCraft keeps its per-user data
-  (installed plugins, grants, recovery files, settings) under `$HOME`, and on this machine that is
-  the owner's real SolidCraft. Its installed plugins make the icon, toolbar and assistant-listing
-  tests fail, and tests must never touch the owner's data. They keep `CARGO_HOME` and
-  `RUSTUP_HOME` on the real folders (only `HOME` is private: otherwise every run downloads the
-  toolchain and every crate again, about 570 MB and several minutes), and run at full speed (no
-  `nice`, no `CARGO_BUILD_JOBS`, no `-j`; SolidCraft's advice to `nice` builds is for *shared*
-  machines, which this is not). Any other command that runs SolidCraft's tests or the app
-  (`cargo test -p ...`, `solidcraft-cli`) does the same: `HOME` set to an empty temporary folder,
-  `CARGO_HOME=~/.cargo` and `RUSTUP_HOME=~/.rustup` set explicitly, and the folder deleted after.
+  (installed plugins, settings, recovery files) under `$HOME`, and tests must never touch a real one.
+  Any other command that runs SolidCraft's tests or the app does the same: `HOME` set to an empty
+  temporary folder, with `CARGO_HOME` and `RUSTUP_HOME` set to the real ones, or every run downloads
+  the toolchain and every crate again.
 - Before marking a PR ready: the package's acceptance tests and the focused dev builds above pass
   (name the commands in the PR), the PR says `check.sh` is deferred to the phase end, and
   `docs/STATUS.md` in this repo is updated (separate commit here). The phase-end `check.sh` line
@@ -300,7 +257,7 @@ owner's agreement.
   in each porting PR which Carvepath files it came from. Never port third-party code you find in
   the old projects (sample files, Vectric data, the `samples/` folder).
 - **Behaviour parity first.** A ported toolpath must cut what Carvepath cut. Carvepath's golden
-  G-code files (`~/projects/carvepath/crates/engine/tests/data/gcode/*.nc`) and its unit tests are
+  G-code files (`crates/engine/tests/data/gcode/*.nc` in Carvepath's repository) and its unit tests are
   the oracle: port them as tests, and when output differs, the PR says exactly which lines differ
   and why the new output is still correct. Carvepath's G-code was verified on a real machine (the
   owner's cutting tests); don't change motion, feeds, depths or ordering silently.
@@ -338,8 +295,8 @@ The reviewer checks each PR against this list; check it yourself first.
   with the problem, the options you see, and your recommendation. Then continue with another work
   package that doesn't depend on it. List open questions in `docs/STATUS.md`.
 - **These decisions are the owner's**: anything visible to users that the plan leaves open (names on
-  the ribbon, defaults, which operations ship first), any new dependency, anything touching the
-  stealth boundary, the go-ahead, and when to start upstream PRs.
+  the ribbon, defaults, which operations ship first), any new dependency, and
+  when and what to send upstream.
 - If a SolidCraft rule blocks the plan (a check you can't pass honestly), stop that part and ask.
   Never edit a test, ledger, list or expectation only to make a check pass: SolidCraft calls that
   gaming a check and closes the PR.

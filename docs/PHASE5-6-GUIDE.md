@@ -5,7 +5,7 @@ Phase 6. It explains **what to build, in which order, where it goes, which exist
 how to test it, and the rules that get a PR refused**. It does not replace the project's own
 documents: read them first, in this order, and follow them where this guide is silent:
 
-1. `AGENTS.md` (this repository): the stealth rules, identity, branches, checks, review.
+1. `AGENTS.md` (this repository): the upstream and secrets rules, identity, branches, checks, review.
 2. `docs/IMPLEMENTATION_PLAN.md` §5.4 (dialogs), §5.5 (overlay, browser, panels), Phases 5–6.
 3. `docs/DECISIONS.md`: every decision already made. Don't reopen one.
 4. `docs/STATUS.md`: where things stand.
