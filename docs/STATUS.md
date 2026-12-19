@@ -1533,7 +1533,7 @@ CI.
 - **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
-- **Open**: #33 (the Tool Database panel opens with room for two tools).
+- **Open**: #44 (the Tool Library's error and delete lines can lose their last 6 px).
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
