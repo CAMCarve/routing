@@ -1526,7 +1526,10 @@ CI.
   `routing.material.import` and the Materials panel's Import… button add what the user's database
   doesn't have, never change what it has, and say what was left out. Merged before the full CI its
   review asks for (owner, 2026-12-18): the next full CI on `routing` covers it.
-- **`check.sh` is due** on `routing` at `04d6bedcb5`: #85, #86 and #87 ran their own packages' tests only.
+- **The Tool Library and Toolpaths panels open as tall as their rows need** (#33, merged as PR #88,
+  `9b98586ef4`), and the Toolpaths panel's bottom line is no longer cut off. Left over: #44.
+- **`check.sh` is due** on `routing` at `04d6bedcb5`: #85, #86 and #87 ran their own packages' tests only. #88
+  too. A run of it is going on GitHub for `04d6bedcb5` (#43); the upstream sync follows it.
 - **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
