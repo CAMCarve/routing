@@ -9,7 +9,7 @@
 #   feature and engine crates, and those of the window, each on its own machine.
 # kind=check: scripts/check.sh against `base`, as at a phase end.
 name: Build
-run-name: ${{ inputs.kind }} on ${{ inputs.ref }}
+run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}
 
 on:
   workflow_dispatch:
@@ -23,6 +23,11 @@ on:
         type: choice
         options: [routing, check]
         default: routing
+      part:
+        description: "kind=routing: all three parts, or one of them again"
+        type: choice
+        options: [all, lint, engine, window]
+        default: all
       base:
         description: "kind=check: the branch to compare with"
         default: routing
@@ -31,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ inputs.kind }}-${{ inputs.ref }}
+  group: build-${{ inputs.kind }}-${{ inputs.part }}-${{ inputs.ref }}
   cancel-in-progress: true
 
 env:
@@ -52,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [lint, engine, window]
+        part: ${{ fromJSON(inputs.part == 'all' && '["lint","engine","window"]' || format('["{0}"]', inputs.part)) }}
     defaults:
       run:
         working-directory: solidcraft

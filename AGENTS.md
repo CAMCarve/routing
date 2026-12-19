@@ -219,7 +219,8 @@ In `CAMCarve/routing-solidcraft`:
     It builds what is **pushed**, never your uncommitted files. Three machines run side by side:
     `lint` (format, clippy, the quick repository checks), `engine` (the feature crate's tests, the
     engine's Routing and schema tests) and `window` (the window's Routing tests and scenarios).
-    Starting it again on the same branch cancels the run that is going.
+    Starting it again on the same branch cancels the run that is going. `-f part=lint` (or
+    `engine`, `window`) runs one part again, when GitHub's machine failed and not the code.
   - **What it does not cover**: a package outside those four crates, anything only macOS shows,
     and trying the change in the real app. Run the missing tests as a focused build and say so in
     the PR.
