@@ -214,7 +214,7 @@ In `CAMCarve/routing-solidcraft`:
     not the code, say why; don't just run it again.
   - **The phase-end `check.sh` runs there too**: `-f ref=routing -f kind=check -f base=main
     -f clippy_all=true`. Five machines each run a part (`core`, `clippy`, `tests`, `window`, `rest`),
-    and it passed only when all five did; `-f part=` runs one again. About 95 minutes. It is Linux, so
+    and it passed only when all five did; `-f part=` runs one again. Nearly two hours. It is Linux, so
     clippy over both workspaces is also run on a Mac. The full CI still runs locally, under the
     rules below. A run's page can stop showing new lines while the run goes on: never take a quiet
     page for a stuck build.
