@@ -16,7 +16,7 @@ cd solidcraft
 git config user.name CAMCarve
 git config user.email camcarve@users.noreply.github.com
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/tangency-labs/solidcraft.git
-# Stealth: nothing is ever pushed to SolidCraft from here (AGENTS.md, section 1).
+# Nothing is ever pushed to SolidCraft from here (AGENTS.md, section 1).
 git remote set-url --push upstream DISABLED-no-pushes-to-upstream
 git fetch -q origin
 git rev-parse -q --verify routing >/dev/null || git switch -q -c routing --track origin/routing

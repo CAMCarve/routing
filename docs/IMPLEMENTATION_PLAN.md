@@ -2,16 +2,18 @@
 
 Status: **draft for the implementing agent**, written 10 Dec 2026. The premise is that SolidCraft's
 owner says yes to issue tangency-labs/solidcraft#30411 ("an optional Routing specialty tab for
-hobby CNC router CAM"). Until then the work stays private (see `AGENTS.md`, section 1).
+hobby CNC router CAM"). Until then nothing is sent upstream (see `AGENTS.md`, section 1). The
+repositories have been public since 2026-12-18.
 
 ## 0. Repositories and workspace
 
 | Repository | Visibility | Holds | Branches |
 |---|---|---|---|
-| [CAMCarve/routing](https://github.com/CAMCarve/routing) | private | This plan, `AGENTS.md`, status, decisions, scripts; issues (bugs, features, reviews) | `main` (commit directly) |
-| [CAMCarve/routing-solidcraft](https://github.com/CAMCarve/routing-solidcraft) | private, **not** a GitHub fork | The code: a mirror of tangency-labs/solidcraft | `main` = SolidCraft's `main`, untouched; `routing` = integration branch; `wp/<id>-<name>` = one per work package, PR into `routing` |
+| [CAMCarve/routing](https://github.com/CAMCarve/routing) | public | This plan, `AGENTS.md`, status, decisions, scripts; issues (bugs, features, reviews) | `main` (commit directly) |
+| [CAMCarve/routing-solidcraft](https://github.com/CAMCarve/routing-solidcraft) | public, **not** a GitHub fork | The code: a mirror of tangency-labs/solidcraft | `main` = SolidCraft's `main`, untouched; `routing` = integration branch; `wp/<id>-<name>` = one per work package, PR into `routing` |
 
-- GitHub Actions are **disabled** on `CAMCarve/routing-solidcraft`; run `cargo xtask ci` locally.
+- GitHub Actions are **disabled** on `CAMCarve/routing-solidcraft`; our builds run from this
+  repository's Actions or locally (`AGENTS.md`, section 5).
 - Local layout: `~/projects/routing/` is this repository; `~/projects/routing/solidcraft/` is the
   code checkout (git-ignored here). `scripts/setup.sh` creates and configures it;
   `scripts/sync-upstream.sh` mirrors SolidCraft's `main` and merges it into `routing`.

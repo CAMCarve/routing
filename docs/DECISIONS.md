@@ -5,7 +5,7 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
 
 ## Decided
 
-- **2026-12-10, owner: two private repositories.** The plan, rules and reviews live in
+- **2026-12-10, owner: two private repositories** (public since 2026-12-18, on the owner's word). The plan, rules and reviews live in
   `CAMCarve/routing`; the code in `CAMCarve/routing-solidcraft`, a private mirror of SolidCraft (not
   a GitHub fork, which would be public). No PR, issue or comment goes to `tangency-labs` until the
   go-ahead; then a public CAMCarve fork is created for upstream PRs.

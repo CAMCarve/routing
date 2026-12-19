@@ -20,15 +20,14 @@ If anything here disagrees with those, they win; say so in the PR's "For the rev
 
 These come from `AGENTS.md` and SolidCraft's rules. The reviewer checks every one.
 
-**Stealth and identity**
+**Upstream and identity**
 - Push only to `CAMCarve/routing` and `CAMCarve/routing-solidcraft`. Never write anything to
   `tangency-labs/*` (no PRs, issues, comments, reactions). Never re-enable the `upstream` push URL.
   With `gh`, always pass `--repo CAMCarve/routing-solidcraft`.
 - Commit as `CAMCarve <camcarve@users.noreply.github.com>` (check `git config user.email` first).
 - No personal data anywhere: no person's name, e-mail, `/Users/<name>` or `/home/<name>` path,
   machine name. Use `~` or `$HOME`.
-- Never touch the read-only projects (`~/projects/carvepath`, `carvepath-addon`, `easymdfdoor`,
-  `easyhinge`, `tooldb`, `solidcraft-fork`, `vcarve-plugin`). Read them, never write.
+- Change only this project's two repositories. Read the others, never write to them.
 - Never touch the owner's SolidCraft, its designs, plugins or settings. Run the app only on a
   scratch design, with a private `HOME` (below).
 
