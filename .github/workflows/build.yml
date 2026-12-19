@@ -1,0 +1,146 @@
+# Builds and tests a branch of CAMCarve/routing-solidcraft on GitHub's machines.
+#
+# It lives here because Actions stay off on that repository: SolidCraft's own workflows are there,
+# and they would all run (AGENTS.md). Nothing starts it but a person or an agent with write access:
+#
+#   gh workflow run build.yml -R CAMCarve/routing -f ref=<branch or commit> -f kind=routing
+#
+# kind=routing: what a PR merges on: lint and the quick repository checks, the Routing tests of the
+#   feature and engine crates, and those of the window, each on its own machine.
+# kind=check: scripts/check.sh against `base`, as at a phase end.
+name: Build
+run-name: ${{ inputs.kind }} on ${{ inputs.ref }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit of CAMCarve/routing-solidcraft
+        required: true
+        default: routing
+      kind:
+        description: What to run
+        type: choice
+        options: [routing, check]
+        default: routing
+      base:
+        description: "kind=check: the branch to compare with"
+        default: routing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ inputs.kind }}-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  # No line tables: the machines have little disk. A panic still names its file and line.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  # As SolidCraft's own test jobs set them.
+  RUST_MIN_STACK: "8388608"
+  VIEWPORT_TEST_GPU: software
+
+jobs:
+  routing:
+    if: inputs.kind == 'routing'
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lint, engine, window]
+    defaults:
+      run:
+        working-directory: solidcraft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CAMCarve/routing-solidcraft
+          ref: ${{ inputs.ref }}
+          path: solidcraft
+          # `xtask layers` and `app-geometry` compare with the base's history.
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Prepare the machine
+        run: ../scripts/github-machine.sh
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: solidcraft
+          shared-key: ${{ matrix.part }}
+          cache-on-failure: true
+      - name: Format
+        if: matrix.part == 'lint'
+        run: cargo fmt --all --check
+      - name: Clippy
+        if: matrix.part == 'lint' && !cancelled()
+        run: cargo clippy --locked -p solidcraft-feature-routing -p solidcraft-engine-routing -p solidcraft-engine -p solidcraft-ui-egui --all-targets -- -D warnings
+      - name: Repository checks
+        if: matrix.part == 'lint' && !cancelled()
+        run: |
+          code=0
+          for c in layers app-geometry maths-copies lists; do
+            echo "== $c"; cargo xtask "$c" || code=1
+          done
+          exit $code
+      - name: Feature crate tests
+        if: matrix.part == 'engine'
+        run: cargo test --locked -p solidcraft-feature-routing
+      - name: Engine tests (Routing and schema)
+        if: matrix.part == 'engine' && !cancelled()
+        run: cargo test --locked -p solidcraft-engine --test integration -- routing schema
+      - name: Window tests (Routing)
+        if: matrix.part == 'window'
+        run: cargo test --locked -p solidcraft-ui-egui --lib -- rout
+      - name: Window scenarios (Routing)
+        if: matrix.part == 'window' && !cancelled()
+        run: cargo test --locked -p solidcraft-ui-egui --test scenarios -- rout
+      - name: Disk left
+        if: always()
+        run: df -h / && du -sh target
+
+  check:
+    if: inputs.kind == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CAMCarve/routing-solidcraft
+          ref: ${{ inputs.ref }}
+          path: solidcraft
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Prepare the machine
+        working-directory: solidcraft
+        run: ../scripts/github-machine.sh
+      - uses: taiki-e/install-action@1168f6810a3cb30a3514bf5756a3b7f0422c6df8 # v2.87.28
+        with:
+          tool: cargo-nextest
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            solidcraft
+            solidcraft/solidcore
+          shared-key: check
+          cache-on-failure: true
+      - name: check.sh
+        working-directory: solidcraft
+        env:
+          CHECK_BASE: ${{ inputs.base }}
+        run: ../scripts/check.sh
+      - name: Disk left
+        if: always()
+        run: df -h /
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: check-log
+          path: solidcraft/target/check-*.log
