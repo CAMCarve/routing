@@ -7,7 +7,7 @@
 #
 # kind=routing: what a PR merges on: lint and the quick repository checks, the Routing tests of the
 #   feature and engine crates, and those of the window, each on its own machine.
-# kind=check: scripts/check.sh against `base`, as at a phase end.
+# kind=check: scripts/check.sh against `base`. At a phase end: -f base=main -f clippy_all=true.
 name: Build
 run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}
 
@@ -31,6 +31,10 @@ on:
       base:
         description: "kind=check: the branch to compare with"
         default: routing
+      clippy_all:
+        description: "kind=check: clippy over both whole workspaces, as at a phase end"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -140,6 +144,7 @@ jobs:
         working-directory: solidcraft
         env:
           CHECK_BASE: ${{ inputs.base }}
+          CHECK_CLIPPY_ALL: ${{ inputs.clippy_all && '1' || '0' }}
         run: ../scripts/check.sh
       - name: Disk left
         if: always()
