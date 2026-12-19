@@ -202,6 +202,9 @@ In `CAMCarve/routing-solidcraft`:
   - **These builds do not optimize the app's own crates** (`opt_level` 0; compiling is nearly all
     of the time). When a test fails only there, or is about speed, run it again with
     `-f opt_level=cargo-toml`. `kind=check` always builds as `Cargo.toml` says.
+  - **What was compiled from `solidcore/` and `vendor/` is saved between PR builds**
+    (`scripts/github-saved.sh`) and used only when nothing in them changed. A PR that changes them
+    compiles them all, which takes about 12 minutes longer. `-f fresh=true` uses nothing saved.
   - **What it does not cover**: a package outside those four crates, anything only macOS shows,
     and trying the change in the real app. Run the missing tests as a focused build and say so in
     the PR.
