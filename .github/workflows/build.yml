@@ -25,9 +25,9 @@ on:
         options: [routing, check]
         default: routing
       part:
-        description: "kind=routing: all three parts, or one of them again"
+        description: "All parts, or one again (routing: lint, engine, window; check: core, clippy, tests, rest)"
         type: choice
-        options: [all, lint, engine, window]
+        options: [all, lint, engine, window, core, clippy, tests, rest]
         default: all
       base:
         description: "kind=check: the branch to compare with"
@@ -162,8 +162,14 @@ jobs:
 
   check:
     if: inputs.kind == 'check'
+    name: check ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        # check.sh's CHECK_PART. The check passed only when all of them did.
+        part: ${{ fromJSON(inputs.part == 'all' && '["core","clippy","tests","rest"]' || format('["{0}"]', inputs.part)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,12 +193,13 @@ jobs:
           workspaces: |
             solidcraft
             solidcraft/solidcore
-          shared-key: check
+          shared-key: check-${{ matrix.part }}
           cache-on-failure: true
       - name: check.sh
         working-directory: solidcraft
         env:
           CHECK_BASE: ${{ inputs.base }}
+          CHECK_PART: ${{ matrix.part }}
           CHECK_CLIPPY_ALL: ${{ inputs.clippy_all && '1' || '0' }}
         run: ../scripts/github-step.sh check.sh ../scripts/check.sh
       - name: Disk left
@@ -205,5 +212,5 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: check-log
+          name: check-log-${{ matrix.part }}
           path: solidcraft/target/check-*.log

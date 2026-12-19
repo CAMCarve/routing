@@ -34,6 +34,8 @@
 # CHECK_CLIPPY_ALL=1 scripts/check.sh` on `routing` checks everything routing adds on top of
 # SolidCraft's main against the newly merged upstream code, and upstream's code for the macOS-only
 # lint failures its Linux CI never sees (AGENTS.md section 5).
+# CHECK_PART=<core|clippy|tests|rest> runs only that part of the steps (part_of below), for
+# GitHub's machines, which run the four side by side (build.yml). Only all four together are a check.
 # Run it from a SolidCraft checkout (solidcraft/ or a worktree) to check that checkout; from
 # anywhere else it checks solidcraft/. The log goes to <checkout>/target/check-<branch>.log;
 # its last line is `CHECK EXIT: <code>`.
@@ -94,9 +96,24 @@ unowned="$(field solidcore unowned) $(field app unowned)"
 } | tee -a "$log"
 
 failed=()
+# The part a step belongs to (CHECK_PART). A step not named here is in `rest`, so none is lost.
+part_of() {
+    case "$1" in
+        "app clippy"*) echo clippy ;;
+        "app tests" | "model cache key") echo tests ;;
+        "wasm solidcraft"*) echo rest ;;
+        "solidcore "* | "wasm "*) echo core ;;
+        *) echo rest ;;
+    esac
+}
+case "${CHECK_PART:-}" in "" | core | clippy | tests | rest) ;; *) echo "check: unknown CHECK_PART $CHECK_PART" >&2; exit 2 ;; esac
 # Run one step, log it, remember a failure and go on (every step runs).
 step() {
     local name=$1; shift
+    if [ -n "${CHECK_PART:-}" ] && [ "$(part_of "$name")" != "$CHECK_PART" ]; then
+        echo "check: $name left to the part $(part_of "$name")" | tee -a "$log"
+        return 0
+    fi
     echo "== $name: $*" >>"$log"
     local t0; t0=$(date +%s)
     if HOME="$ci_home" "$@" >>"$log" 2>&1; then
@@ -193,5 +210,5 @@ fi
 code=0
 [ ${#failed[@]} -gt 0 ] && code=1
 [ $code -ne 0 ] && echo "check: failed: ${failed[*]}" | tee -a "$log"
-echo "CHECK EXIT: $code (in $(( ($(date +%s) - start) / 60 )) min)" | tee -a "$log"
+echo "CHECK EXIT: $code${CHECK_PART:+ for the part $CHECK_PART} (in $(( ($(date +%s) - start) / 60 )) min)" | tee -a "$log"
 exit "$code"
