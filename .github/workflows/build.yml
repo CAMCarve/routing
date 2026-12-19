@@ -41,6 +41,10 @@ on:
         type: choice
         options: ["0", "1", cargo-toml]
         default: "0"
+      fresh:
+        description: "kind=routing: compile the geometry engine too, and use nothing saved of it"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -91,6 +95,22 @@ jobs:
           workspaces: solidcraft
           shared-key: ${{ matrix.part }}
           cache-on-failure: true
+      # What was compiled from solidcore/ and vendor/, when nothing in them changed since
+      # (github-saved.sh). Saved at the end of a run that found none and passed.
+      - name: Key of the saved geometry engine
+        id: key
+        run: echo "key=$(../scripts/github-saved.sh key "$PART")" >>"$GITHUB_OUTPUT"
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: saved
+        if: ${{ !inputs.fresh }}
+        with:
+          path: saved-engine
+          key: ${{ steps.key.outputs.key }}
+      - name: Use the saved geometry engine
+        if: steps.saved.outputs.cache-hit == 'true'
+        run: ../scripts/github-saved.sh restore ../saved-engine/compiled.tar
       # Not at all, unless asked: compiling is nearly all of the time, and the tests run no slower
       # for it (#43). solidcore and the outside libraries keep Cargo.toml's level. After the saved
       # libraries are in place: the variable would change their name.
@@ -125,6 +145,14 @@ jobs:
       - name: Window scenarios (Routing)
         if: matrix.part == 'window' && !cancelled()
         run: ../scripts/github-step.sh 'Window scenarios' cargo test --timings --locked -p solidcraft-ui-egui --test scenarios -- rout
+      - name: Save the geometry engine
+        if: success() && !inputs.fresh && steps.saved.outputs.cache-hit != 'true'
+        run: ../scripts/github-saved.sh save "$GITHUB_WORKSPACE/saved-engine/compiled.tar"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: success() && !inputs.fresh && steps.saved.outputs.cache-hit != 'true'
+        with:
+          path: saved-engine
+          key: ${{ steps.key.outputs.key }}
       - name: Disk left
         if: always()
         run: df -h / && du -sh target
