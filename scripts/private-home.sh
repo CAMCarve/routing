@@ -19,8 +19,9 @@ export RUSTUP_HOME="${RUSTUP_HOME:-$real_home/.rustup}"
 export PATH="$CARGO_HOME/bin:$PATH"
 # Never install a toolchain into a private home by accident: fail instead.
 export RUSTUP_AUTO_INSTALL=0
-# Full speed (AGENTS.md section 5): no job limit, no nice.
-unset CARGO_BUILD_JOBS
+# Full speed (AGENTS.md section 5): no job limit, no nice. Except on GitHub's machines, where
+# github-machine.sh sets a limit the memory can hold: without it two of them died (#43).
+[ "${GITHUB_ACTIONS:-}" = true ] || unset CARGO_BUILD_JOBS
 
 # macOS leaves a trailing slash on TMPDIR; mktemp would then return a path with a double slash
 # (`.../T//routing-ci-home.XXX`), and SolidCraft builds its cache paths two ways — one normalises,
