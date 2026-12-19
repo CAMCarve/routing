@@ -1526,7 +1526,13 @@ CI.
 - **A form's hook has 10 million fuel.** Lightbox 0.5.0 and cabinet-door 0.5.0 ran out with 40
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
-- **Open**: #44 (the Tool Library's error and delete lines can lose their last 6 px).
+- **The Tool Library's refusal and delete lines stay whole** (#44): the panel reserves each line's
+  own room — the separator, the label's real height and the spacing around it — instead of one line
+  of body text's height for both, so the panel's edge no longer cuts them. A test shows both lines
+  whole with more tools than fit (on the old maths, with both showing, the refusal ends 9 px past the
+  panel); in the built app the delete ask — before invisible altogether — shows whole at 1280×720 and
+  in a 900×540 window. PR CAMCarve/routing-solidcraft#89 (`ed51fd901e`), ready for review; its build
+  run passed (50506125825).
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
