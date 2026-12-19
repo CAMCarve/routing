@@ -33,7 +33,25 @@ says it is given, with a date:
   (search what is open, write the PR text, take the screenshots) inside `CAMCarve/routing-solidcraft`
   and keep it ready for later.
 - Leave GitHub Actions disabled on `CAMCarve/routing-solidcraft`. SolidCraft's workflows are heavy
-  and some push to `tangency-labs`. All checks run locally (`cargo xtask ci`).
+  and some push to `tangency-labs`. Our own builds run on GitHub from *this* repository, which
+  checks that one out (section 5, "Builds on GitHub Actions").
+- **No secret ever reaches a public repository** (owner, 2026-12-18). Every CAMCarve repository we
+  work in is public, with its issues, branches, history and Actions logs. A push, an issue, a
+  comment or a line printed by a build is published the moment it is made.
+  - **Secrets**: passwords, API keys and tokens (GitHub, Claude, the local model server's), private
+    and signing keys, `.env` files, cookies, connection strings. **Treat the same way**: personal
+    names and e-mail addresses, paths under a home folder, and the names and addresses of the
+    owner's machines and network.
+  - **Before every push**, read the whole diff, not only the file list
+    (`git diff origin/<base>...HEAD`), and search it:
+    `git diff origin/<base>...HEAD | grep -nEi 'api[_-]?key|token|secret|passw|BEGIN .*PRIVATE|gh[pousr]_|github_pat_|sk-|/Users/|/home/'`.
+    Account for every hit. Stage files by name, never `git add -A` or `git add .`.
+  - The same goes for logs, screenshots and command output pasted into an issue or a PR.
+  - GitHub's push protection is on in these repositories. It knows only common key formats, so it
+    does not replace reading the diff. If it blocks a push, **never bypass it**: take the secret
+    out of the commits and tell the owner.
+  - **If a secret does get out, stop and tell the owner at once**, saying where, without repeating
+    the secret. It must be revoked: deleting the commit does not take it back.
 
 ## 2. Existing projects are read-only
 
@@ -185,6 +203,38 @@ In `CAMCarve/routing-solidcraft`:
   in `CHECK EXIT: <code> (in N min)`; that line goes in `docs/STATUS.md` with the phase. It
   refuses to start while another check on the same branch is running (exit 2): wait, don't start
   a second.
+- **Builds on GitHub Actions** (owner, 2026-12-18; #43): the owner's Mac is slow with more than
+  one build going, so a build a PR merges on runs on GitHub's free machines.
+  - **When.** Before asking for a review, after the last commit; after review fixes; and when
+    reviewing a PR, instead of building it on the Mac (first look for a run on the same commit).
+    Not after every small commit.
+  - **How.** Commit, check for secrets (section 1), push the branch, then from any folder:
+
+    ```sh
+    gh workflow run build.yml -R CAMCarve/routing -f ref=<branch>       # prints the run's address
+    gh run watch <run id> -R CAMCarve/routing --exit-status             # wait for it
+    gh run view <run id> -R CAMCarve/routing --log-failed               # what failed
+    ```
+
+    It builds what is **pushed**, never your uncommitted files. Three machines run side by side:
+    `lint` (format, clippy, the quick repository checks), `engine` (the feature crate's tests, the
+    engine's Routing and schema tests) and `window` (the window's Routing tests and scenarios).
+    Starting it again on the same branch cancels the run that is going.
+  - **What it does not cover**: a package outside those four crates, anything only macOS shows,
+    and trying the change in the real app. Run the missing tests as a focused build and say so in
+    the PR.
+  - **In the PR or the review**, give the run's address, its commit and its result. A run that
+    failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
+    not the code, say why; don't just run it again.
+  - `-f kind=check -f base=<branch>` runs `check.sh` there. It is untried: until #43 says it
+    works, the phase-end `check.sh` and the full CI stay on the Mac, under the rules below.
+  - **On the Mac, one build at a time**, whoever started it. Look first with
+    `pgrep -fl 'cargo|rustc'`, and wait or use GitHub if one is going. Use a warm checkout: a new
+    worktree compiles everything again.
+  - **The workflow stays safe for a public repository.** It uses no secrets and needs none, its
+    token only reads, it starts by hand only (no `pull_request_target`), other people's actions
+    are pinned to a full commit, and it never uses a self-hosted machine. Never print the
+    environment, and upload only build logs. Ask the owner before changing any of this.
 - **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
   --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
   into a big crate (engine, UI), with the private home below. **Each must finish in under 20
