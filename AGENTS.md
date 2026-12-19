@@ -211,8 +211,12 @@ In `CAMCarve/routing-solidcraft`:
   - **In the PR or the review**, give the run's address, its commit and its result. A run that
     failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
     not the code, say why; don't just run it again.
-  - `-f kind=check -f base=<branch>` runs `check.sh` there. It is untried: until #43 says it
-    works, the phase-end `check.sh` and the full CI run locally, under the rules below.
+  - **The phase-end `check.sh` runs there too**: `-f ref=routing -f kind=check -f base=main
+    -f clippy_all=true`. Four machines each run a part (`core`, `clippy`, `tests`, `rest`), and it
+    passed only when all four did; `-f part=` runs one again. About 95 minutes. It is Linux, so
+    clippy over both workspaces is also run on a Mac. The full CI still runs locally, under the
+    rules below. A run's page can stop showing new lines while the run goes on: never take a quiet
+    page for a stuck build.
   - **Locally, one build at a time.** Look for one that is going first, and use a warm checkout: a
     new worktree compiles everything again.
   - **The workflow stays safe for a public repository.** It uses no secrets and needs none, its
