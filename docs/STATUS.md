@@ -1527,12 +1527,16 @@ CI.
   tools in the design. Fixed; cabinet-door would run out again at around 50.
 - **No starter data** for ABS or carbon fibre on any tool; XPS foam and G10 / FR4 on some only.
 - **The Tool Library's refusal and delete lines stay whole** (#44): the panel reserves each line's
-  own room — the separator, the label's real height and the spacing around it — instead of one line
-  of body text's height for both, so the panel's edge no longer cuts them. A test shows both lines
-  whole with more tools than fit (on the old maths, with both showing, the refusal ends 9 px past the
-  panel); in the built app the delete ask — before invisible altogether — shows whole at 1280×720 and
-  in a 900×540 window. PR CAMCarve/routing-solidcraft#89 (`ed51fd901e`), ready for review; its build
-  run passed (50506125825).
+  own measured room — the text's wrapped height at the panel's width, the separator and the spacing
+  around it — instead of one line of body text's height for both; the strip is capped at half the
+  available area and scrolls, so the panel's edge no longer cuts them however the lines wrap. A test
+  shows both lines whole with more tools than fit and with the review's wrapping cases (on the old
+  maths, with both showing, the refusal ends 9 px past the panel); in the built app the delete ask —
+  before cut off at the panel's edge — shows whole at 1280×720 and in a 900×540 window, and a wrapped
+  ask (a 70-character name) shows whole too. PR CAMCarve/routing-solidcraft#89: the review on #44
+  requested changes; round 2 (`db40b5e106`) measures each line, caps and scrolls the strip, and
+  extends the test with the wrapping cases; build run 50518268540 passed on it (lint, engine and
+  window). The Toolpaths panel's same one-line calculation is filed as #47.
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
