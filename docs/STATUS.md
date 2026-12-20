@@ -12,9 +12,10 @@ phase-end `check.sh` passed on GitHub in its five parts, `CHECK_BASE=main CHECK_
 `clippy` and `rest` (run 50455749922), `tests` (50463546198) and `window` (50473493139), 10,536 app tests.
 Two machines died on the way, not a test: check.sh dropped the limit on compiles at once (#43, fixed).
 Still to watch from the 2026-12-15 sync (`47473d0935`; its full note is in this file's history):
-canvas ids are numbered only until upstream's #1017 stage 4 makes them random. Routing's sources hold
-the number (`ObjectId::numbered` in doc's resolver and fingerprint and in engine-routing's `image_of`,
-`.number()` in the UI's `canvas_options`), so they need changing then.
+canvas ids are numbered only until upstream's #1017 stage 4 makes them random. Routing's sources
+hold either spelling since PR CAMCarve/routing-solidcraft#93, resolved through `canvas_object_id`,
+which builds `ObjectId::numbered` — when stage 4 replaces numbered ids with `ObjectId::converted`
+GUIDs, the sources must convert with the canvases (#61).
 
 The post-sync check on `routing` (`CHECK_BASE=main CHECK_CLIPPY_ALL=1 scripts/check.sh`) failed:
 `CHECK EXIT: 1 (in 70 min)`, three steps. The contaminated `main` had made every earlier run's
@@ -1544,9 +1545,12 @@ CI.
   older design saved it, or the 26 characters a random id writes as; doc reads either as an
   `ObjectId` where a source is resolved, fingerprinted or computed, and the drop-down shows a
   random-id picture like a numbered one. A test picks and cuts a canvas with a random id. PR
-  CAMCarve/routing-solidcraft#93 (`194533eb2c`), ready for review; build run 50560258470 passed on
-  it (lint, engine and window; the first attempt's lint job lost its runner, a flake). The canvas's
-  own id still loads numbered-only until stage 4.
+  CAMCarve/routing-solidcraft#93 (`f5f2a3925e`), ready for review. The review on #19 asked for small
+  changes; round 2 adds the drop-down's random-id test (listed, picked, saved, reopened on edit),
+  rewrites the format note (an older release leaves out all of `routing` while it is open, restored
+  into the file on save), and holds one id's two spellings as one source in the command, with a test
+  pinning it; build run 50569578042 passed on it (lint, engine and window). The stage-4 conversion
+  is filed as #61. The canvas's own id still loads numbered-only until stage 4.
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
