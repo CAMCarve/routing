@@ -1537,6 +1537,16 @@ CI.
   requested changes; round 2 (`db40b5e106`) measures each line, caps and scrolls the strip, and
   extends the test with the wrapping cases; build run 50518268540 passed on it (lint, engine and
   window). The Toolpaths panel's same one-line calculation is filed as #47.
+- **A routing source holds a canvas's id, numbered or random** (#19): the canvas source held a
+  `u64`, so the random ids #1017's stage 4 would give canvases would have nothing for a source to
+  hold — a new picture would drop out of the 3D/photo drop-down (which filtered to numbered ids)
+  and could never be cut. The source holds a `CanvasId` instead: a plain number, exactly as an
+  older design saved it, or the 26 characters a random id writes as; doc reads either as an
+  `ObjectId` where a source is resolved, fingerprinted or computed, and the drop-down shows a
+  random-id picture like a numbered one. A test picks and cuts a canvas with a random id. PR
+  CAMCarve/routing-solidcraft#93 (`194533eb2c`), ready for review; build run 50560258470 passed on
+  it (lint, engine and window; the first attempt's lint job lost its runner, a flake). The canvas's
+  own id still loads numbered-only until stage 4.
 - **Known flaky test**, not on the baseline list:
   `plugin_menu::tests::a_docked_plugin_dialog_widens_for_its_longest_choice_beside_a_long_label`
   fails on and off when the `plugin_menu` tests run together, on builds back to 2026-12-15.
