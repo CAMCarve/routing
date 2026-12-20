@@ -130,6 +130,14 @@ jobs:
       - name: Clippy
         if: matrix.part == 'lint' && !cancelled()
         run: ../scripts/github-step.sh Clippy cargo clippy --timings --locked -p solidcraft-feature-routing -p solidcraft-engine-routing -p solidcraft-engine -p solidcraft-ui-egui --all-targets -- -D warnings
+      # The CAM maths the app's Routing crates call into (#43): the Clippy above never reads
+      # solidcore/, so a lint error there rode a whole PR build in unseen. A phase-end check reads
+      # both whole workspaces, but that is a phase away; this reads the one crate of it the
+      # Routing work keeps touching.
+      - name: Clippy solidcore-toolpath
+        if: matrix.part == 'lint' && !cancelled()
+        working-directory: solidcraft/solidcore
+        run: ../../scripts/github-step.sh 'Clippy solidcore-toolpath' cargo clippy --locked -p solidcore-toolpath --all-targets -- -D warnings
       - name: Repository checks
         if: matrix.part == 'lint' && !cancelled()
         run: |
