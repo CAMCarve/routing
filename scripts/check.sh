@@ -20,9 +20,8 @@
 #   for hours); and never the Baseline CI Failures (scripts/baseline-tests.txt);
 # - the wasm check of the touched library packages;
 # - the quick repository checks: `cargo xtask layers`, `app-geometry`, `maths-copies`, `lists`,
-#   and `licences --check` when a manifest or lockfile changed;
-# - when an app Cargo.toml changed, `io`'s model-cache-key test (every crate the model is computed
-#   from must be in the cache's key; a new dependency edge can break it).
+#   `cache-key` (every crate the model is computed from must be in the model cache's key), and
+#   `licences --check` when a manifest or lockfile changed.
 # It never runs SolidCraft's `cargo xtask fast`: that is upstream's gate for any change anywhere
 # (every solidcore test for any solidcore change, every shared crate for a manifest change), close
 # to an hour here. The full CI at each phase end runs everything (AGENTS.md section 5).
@@ -102,7 +101,7 @@ part_of() {
     case "$1" in
         "app clippy"*) echo clippy ;;
         "app tests (window)") echo window ;;
-        "app tests" | "model cache key") echo tests ;;
+        "app tests") echo tests ;;
         "wasm solidcraft"*) echo rest ;;
         "solidcore "* | "wasm "*) echo core ;;
         *) echo rest ;;
@@ -218,14 +217,11 @@ step "app-geometry" cargo xtask app-geometry
 step "maths-copies" cargo xtask maths-copies
 step "lists" cargo xtask lists
 [ "$manifest" = yes ] && step "licences" cargo xtask licences --check
-# The model cache's key (crates/io/build.rs's EVALUATION_CRATES) must name every crate the model
-# is computed from; `io` checks it in one test. A dependency edge added in any app manifest can
-# break it, and `io` is usually a dependent here (compiled, not tested), so run that test whenever
-# an app Cargo.toml changed. P3.1's `doc` -> `feature-routing` edge got through to the Phase 3
-# full CI this way (2026-12-12).
-if printf '%s\n' "$changed" | grep -Eq '^(Cargo\.toml|crates/[^/]+/Cargo\.toml|apps/[^/]+/Cargo\.toml)$'; then
-    step "model cache key" cargo nextest run --no-tests=fail -p solidcraft-io -E 'test(=design::tests::the_cache_key_covers_every_crate_the_model_is_computed_from)'
-fi
+# The model cache's key (crates/io/evaluation-crates.txt) must name every crate the model is
+# computed from: a dependency edge added in any app manifest can break it. It reads manifests only,
+# so it always runs: P3.1's `doc` -> `feature-routing` edge got through to the Phase 3 full CI
+# (2026-12-12) while only some changes were checked.
+step "model cache key" cargo xtask cache-key
 
 code=0
 [ ${#failed[@]} -gt 0 ] && code=1
