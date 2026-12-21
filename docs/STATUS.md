@@ -6,11 +6,14 @@ look at them. The owner told the maintainers the same day (tangency-labs/solidcr
 #23738 and discussion #26645). **Not given for upstream PRs**: none is opened until the maintainers
 say yes, and agents write nothing else under `tangency-labs/` without the owner's word.
 
-Last upstream sync: 2026-12-19 (`main` at `7695870a87`, SolidCraft 0.68, merged into `routing` as
-`ce9b12c556`; four window files in conflict, both sides kept). The Mac's clippy is clean on it; the
-phase-end `check.sh` passed on GitHub in its five parts, `CHECK_BASE=main CHECK_CLIPPY_ALL=1`: `core`,
-`clippy` and `rest` (run 50455749922), `tests` (50463546198) and `window` (50473493139), 10,536 app tests.
-Two machines died on the way, not a test: check.sh dropped the limit on compiles at once (#43, fixed).
+Last upstream sync: 2026-12-20 (`main` at `201c9b5c48`, SolidCraft 0.69, 1,833 commits; merged into
+`routing` as `82d2c83d12`: `viewport.rs`, `browser.rs` and `selection_mode.rs` in conflict, routing's
+`Hit::Toolpath` and upstream's `Hit::TsplineMarker` both kept; `0af963557c` moves the routing crates
+to 0.69.0 in `Cargo.lock`). The whole workspace builds on the Mac with no warnings. On GitHub, at
+`0af963557c`: the phase-end check in five parts, `base=main`, `clippy_all=true` (run 50706099751),
+and full CI on one machine (run 50706096751, the second try for #43).
+Previous sync: 2026-12-19 (`main` at `7695870a87`, SolidCraft 0.68, merged as `ce9b12c556`); its
+check passed on GitHub in five parts (runs 50455749922, 50463546198, 50473493139).
 Still to watch from the 2026-12-15 sync (`47473d0935`; its full note is in this file's history):
 canvas ids are numbered only until upstream's #1017 stage 4 makes them random. Routing's sources
 hold either spelling since PR CAMCarve/routing-solidcraft#93, resolved through `canvas_object_id`,
