@@ -19,7 +19,13 @@ take_lock ci
 log="target/ci-${branch:-detached}.log"
 echo "CI on $(git rev-parse --short HEAD) ($branch), log: $PWD/$log"
 start=$(date +%s)
-HOME="$ci_home" cargo xtask ci "$@" >"$log" 2>&1
-code=$?
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  # On GitHub, the job's own output too: a machine GitHub loses takes the file with it (#43).
+  HOME="$ci_home" cargo xtask ci "$@" 2>&1 | tee "$log"
+  code=${PIPESTATUS[0]}
+else
+  HOME="$ci_home" cargo xtask ci "$@" >"$log" 2>&1
+  code=$?
+fi
 echo "CI EXIT: $code (in $(( ($(date +%s) - start) / 60 )) min)" | tee -a "$log"
 exit "$code"

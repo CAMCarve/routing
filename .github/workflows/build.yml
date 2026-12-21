@@ -270,7 +270,16 @@ jobs:
         working-directory: solidcraft
         env:
           BASE: ${{ inputs.base }}
-        run: ../scripts/github-step.sh ci.sh ../scripts/ci.sh --base "origin/$BASE"
+        # The machine's free memory, used swap and free disk (MB) every five minutes, in the job's
+        # own output: a machine GitHub loses takes its files with it (#43).
+        run: |
+          set +e
+          ( while sleep 300; do printf 'machine (MB): free memory, used swap, free disk: %s\n' "$(tail -1 "$RUNNER_TEMP/build-log/machine.tsv" 2>/dev/null)"; done ) &
+          watch=$!
+          ../scripts/github-step.sh ci.sh ../scripts/ci.sh --base "origin/$BASE"
+          code=$?
+          kill "$watch"
+          exit "$code"
       - name: Disk left
         if: always()
         run: df -h /
