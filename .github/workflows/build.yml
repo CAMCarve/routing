@@ -239,7 +239,9 @@ jobs:
   ci:
     if: inputs.kind == 'ci'
     name: ci
-    # CAMCarve's larger GitHub machine (GitHub Team, 2026-12-20): the whole CI on one machine.
+    # CAMCarve's larger GitHub machine (GitHub Team, 2026-12-20), billed by the minute. The owner's
+    # rule: it runs the full CI after an upstream sync and nothing else; every other job stays on
+    # GitHub's standard machines.
     runs-on: SC-Builder
     timeout-minutes: 355
     steps:
