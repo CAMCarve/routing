@@ -20,6 +20,17 @@ log="target/ci-${branch:-detached}.log"
 echo "CI on $(git rev-parse --short HEAD) ($branch), log: $PWD/$log"
 start=$(date +%s)
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  # GitHub's own known failures (#86) join upstream's list in this throwaway checkout only.
+  python3 -I - "$here/github-known-failing.txt" tests/KNOWN_FAILING_TESTS <<'MERGE' || exit 1
+import sys
+ours, theirs = sys.argv[1], sys.argv[2]
+def cases(path):
+    return [l.rstrip("\n") for l in open(path) if l.strip() and not l.lstrip().startswith("#")]
+head = [l.rstrip("\n") for l in open(theirs) if l.lstrip().startswith("#")]
+merged = sorted(set(cases(theirs)) | set(cases(ours)), key=lambda l: l.split()[0])
+open(theirs, "w").write("\n".join(head + merged) + "\n")
+MERGE
+  echo "Known failures: $(grep -vc '^#' "$here/github-known-failing.txt") GitHub-only tests added to tests/KNOWN_FAILING_TESTS (#86)"
   # On GitHub, the job's own output too: a machine GitHub loses takes the file with it (#43).
   HOME="$ci_home" cargo xtask ci "$@" 2>&1 | tee "$log"
   code=${PIPESTATUS[0]}
