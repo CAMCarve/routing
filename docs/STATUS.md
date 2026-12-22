@@ -1560,6 +1560,23 @@ CI.
 - **Phase-end `check.sh`**: passed, every stage, on `57316dfd92` (2026-12-18, 45 min).
 - **Owed**: full CI after midnight, and the non-English texts read by speakers.
 
+## 2026-12-22 (implementer, the machine library, #90–#98)
+
+- **Merged**: #90 (a job picks its machine, PR CAMCarve/routing-solidcraft#108) and #92 (the
+  Machine Manager panel, PR #109), into `routing` as `f6bd1e75b2`, after clean re-reviews on the
+  issues; build run 51142519891 (lint, engine, window) passed on the stack's top. Both issues closed.
+- **Stacked, draft PRs**: #91 Machine Setup picker (PR #110, now on `routing`), #93 machines by id
+  (#111), #94 export checks (#112), #95 plugins, import and export (#113), #96 materials by id
+  (#114), #97 toolpaths follow their tool by id (#115), #98 tool libraries by id (#116). Each lower
+  branch is merged up into the ones above it.
+- **Ids, not names** (owner, 2026-12-22): machines, materials, tools and tool libraries link by a
+  hidden GUID; the name stays beside it for display and as the fallback for older files. Each has a
+  pending format note.
+- **Builds**: deferred to one at the end of the work (owner's word for today); run 51148892218 on
+  `wp/library-ids` covers the whole stack.
+- **Review of #110**: one finding, fixed on its branch: an ask (Delete/Save to machine) outlived
+  picking another machine, so one press acted on a machine it had not asked about.
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
