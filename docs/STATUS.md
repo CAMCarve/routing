@@ -1576,6 +1576,20 @@ CI.
   `wp/library-ids` covers the whole stack.
 - **Review of #110**: one finding, fixed on its branch: an ask (Delete/Save to machine) outlived
   picking another machine, so one press acted on a machine it had not asked about.
+- **Merged** (later the same day): #91 and #93–#98, PRs #110–#116, into `routing` in order as
+  `697a86d809`, its tree the one build run 51161453813 checked on `wp/library-ids` (engine and
+  window passed; lint passed on a rerun after GitHub's runner lost contact mid-clippy, as build 4's
+  window job had). Review findings on #111, #112, #114 and #116 were fixed first. Each stacked
+  PR's base branch was fast-forwarded to its head so GitHub shows it merged. Issues closed.
+- **Machine phase's end `check.sh`**: owed; queued on Ubuntu-AI (`--big`) behind a running build.
+- **Bugs, draft PRs**: #88 laser lead blocked by a bridge (PR #117), #85 `routing.toolpath.paths`
+  read on a copy (PR #118).
+- **#59, core toolpath settings, one stacked draft PR each**: #72 drill retract gap and a dwell
+  after every peck (PR #119); #73 chamfer by depth, overcut, line at the bevel's top, ball-nose
+  chamfer (PR #120); #74 V-carve corner sharpening (PR #121: the sampled centre line stopped
+  0.09–0.29 mm short of every outside corner); #75 inlay plug cleared to the sheet edge (PR #122).
+  Each is off or at its old value by default with a pending format note; the window forms are not
+  yet built; one build for #117–#122 at the end of the work.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
