@@ -212,18 +212,30 @@ In `CAMCarve/routing-solidcraft`:
   - **In the PR or the review**, give the run's address, its commit and its result. A run that
     failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
     not the code, say why; don't just run it again.
-  - **The phase-end `check.sh` runs there too**: `-f ref=routing -f kind=check -f base=main
-    -f clippy_all=true`. Five machines each run a part (`core`, `clippy`, `tests`, `window`, `rest`),
-    and it passed only when all five did; `-f part=` runs one again. Nearly two hours. It is Linux, so
-    clippy over both workspaces is also run on a Mac. The full CI still runs locally, under the
-    rules below. A run's page can stop showing new lines while the run goes on: never take a quiet
-    page for a stuck build.
+  - **The phase-end `check.sh` can run there too**, when the owner's build server (next item) is not
+    available: `-f ref=routing -f kind=check -f base=main -f clippy_all=true`. Five machines each run a
+    part (`core`, `clippy`, `tests`, `window`, `rest`), and it passed only when all five did; `-f
+    part=` runs one again. Nearly two hours. It is Linux, so clippy over both workspaces is also run on
+    a Mac. A run's page can stop showing new lines while the run goes on: never take a quiet page for a
+    stuck build.
   - **Locally, one build at a time.** Look for one that is going first, and use a warm checkout: a
     new worktree compiles everything again.
   - **The workflow stays safe for a public repository.** It uses no secrets and needs none, its
     token only reads, it starts by hand only (no `pull_request_target`), other people's actions
     are pinned to a full commit, and it never uses a self-hosted machine. Never print the
     environment, and upload only build logs. Ask the owner before changing any of this.
+- **The owner's build server** (owner, 2026-12-22): the phase-end `check.sh` and the full CI run
+  there, and a pass there counts for a merge or a phase end as a pass on GitHub does. PR builds stay
+  on GitHub, which is faster for them; one that passed on the server counts too.
+  - It is started by hand from the owner's computer and builds what is **pushed**. It is
+    **never registered as a GitHub Actions runner**: these repositories are public.
+  - One build at a time, whoever started it. The server has other work, which comes first: a build
+    may wait or pause for it.
+  - It is Linux, so clippy over both workspaces is also run on a Mac.
+  - **In the PR, the review or `docs/STATUS.md`**, give the commit, the kind of build, the closing
+    line (`CHECK EXIT: ...` or `CI EXIT: ...`) and the names of any failed tests, since there is no
+    address to link to. Call it "the owner's build server": never its name, its address or a path on
+    it.
 - **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
   --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
   into a big crate (engine, UI), with the private home below. **Each must finish in under 20
@@ -234,7 +246,8 @@ In `CAMCarve/routing-solidcraft`:
   fast` or `xtask ci`, nor a hand-picked subset of `check.sh`'s steps. Keep one long-lived worktree
   and switch branches in it.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
-  phase**, on `routing`, overnight, after the phase-end `check.sh` has passed, and at no other time.
+  phase**, on `routing`, after the phase-end `check.sh` has passed, on the owner's build server
+  (above); locally only overnight. It runs at no other time.
   `check.sh` tests every package a change can reach, so a PR never needs a full run, nor do its
   review fixes. The phase-end run is the one place everything runs: upstream's whole suite, the
   shared crates on their own, the files no package owns (which `check.sh` lists), and the goldens.
