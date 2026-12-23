@@ -1,0 +1,102 @@
+# Builds solidcraft-cli from CAMCarve/routing-solidcraft's `routing` and publishes it to this
+# repository's `routing-cli` pre-release (#126), so the plugins' CIs run their SolidCraft cases on
+# GitHub until a SolidCraft release has the routing commands. It builds nothing when the tip
+# already has one. Lives here, as build.yml does: Actions stay off on routing-solidcraft.
+#
+#   gh workflow run routing-cli.yml -R CAMCarve/routing            # after a merge into routing
+#
+# The assets: solidcraft-cli-linux-x86_64.tar.gz, SHA256SUMS.txt, and COMMIT (the commit built).
+name: Routing CLI
+run-name: solidcraft-cli from ${{ inputs.ref || 'routing' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch of CAMCarve/routing-solidcraft
+        required: true
+        default: routing
+      force:
+        description: Build even when the pre-release already holds this commit
+        type: boolean
+        default: false
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: routing-cli
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  REF: ${{ inputs.ref || 'routing' }}
+  RELEASE: routing-cli
+
+jobs:
+  cli:
+    name: solidcraft-cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: The commit to build, unless it has one already
+        id: want
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          sha=$(git ls-remote https://github.com/CAMCarve/routing-solidcraft.git "refs/heads/$REF" | cut -f1)
+          [ -n "$sha" ] || { echo "no branch $REF" >&2; exit 1; }
+          have=$(gh release download "$RELEASE" -R "$GITHUB_REPOSITORY" -p COMMIT -O - 2>/dev/null || true)
+          echo "sha=$sha" >>"$GITHUB_OUTPUT"
+          if [ "$have" = "$sha" ] && [ "$FORCE" != true ]; then
+            echo "build=false" >>"$GITHUB_OUTPUT"; echo "the pre-release already holds $sha"
+          else
+            echo "build=true" >>"$GITHUB_OUTPUT"; echo "building $sha (the pre-release holds ${have:-nothing})"
+          fi
+      - if: steps.want.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.want.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CAMCarve/routing-solidcraft
+          ref: ${{ steps.want.outputs.sha }}
+          path: solidcraft
+          persist-credentials: false
+      - name: Prepare the machine
+        if: steps.want.outputs.build == 'true'
+        working-directory: solidcraft
+        run: ../scripts/github-machine.sh
+      - if: steps.want.outputs.build == 'true'
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: solidcraft
+          shared-key: routing-cli
+          cache-on-failure: true
+      - name: Build
+        if: steps.want.outputs.build == 'true'
+        working-directory: solidcraft
+        run: cargo build --locked --profile ci -p solidcraft-cli
+      - name: Publish
+        if: steps.want.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.want.outputs.sha }}
+        run: |
+          mkdir -p out/solidcraft-cli && cp solidcraft/target/ci/solidcraft-cli out/solidcraft-cli/
+          solidcraft/target/ci/solidcraft-cli --version
+          cd out
+          tar czf solidcraft-cli-linux-x86_64.tar.gz solidcraft-cli
+          sha256sum solidcraft-cli-linux-x86_64.tar.gz >SHA256SUMS.txt
+          echo "$SHA" >COMMIT
+          notes="solidcraft-cli for Linux x86_64, built from CAMCarve/routing-solidcraft@$SHA ($REF) with the ci profile, for the plugins' CIs. Not a SolidCraft release."
+          if gh release view "$RELEASE" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE" -R "$GITHUB_REPOSITORY" --clobber solidcraft-cli-linux-x86_64.tar.gz SHA256SUMS.txt COMMIT
+            gh release edit "$RELEASE" -R "$GITHUB_REPOSITORY" --notes "$notes"
+          else
+            gh release create "$RELEASE" -R "$GITHUB_REPOSITORY" --prerelease --target main --title "solidcraft-cli from routing" --notes "$notes" \
+              solidcraft-cli-linux-x86_64.tar.gz SHA256SUMS.txt COMMIT
+          fi
