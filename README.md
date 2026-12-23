@@ -14,6 +14,34 @@ Carvepath plugins. Proposed to SolidCraft in tangency-labs/solidcraft#30411; not
 
 Start: `bash scripts/setup.sh`, then read `AGENTS.md`.
 
+## Install
+
+Routing has no release yet: it comes with CAMCarve's copy of SolidCraft, built from source.
+
+1. Install Rust 1.95 or newer ([rustup](https://rustup.rs)). SolidCraft's
+   [docs/building.md](https://github.com/CAMCarve/routing-solidcraft/blob/routing/docs/building.md)
+   lists what each platform needs.
+2. Get the code and build it:
+   ```sh
+   git clone -b routing https://github.com/CAMCarve/routing-solidcraft.git
+   cd routing-solidcraft
+   cargo run --release -p solidcraft
+   ```
+3. Open the **Routing** tab. Its Job Setup, Machine Setup, tools, toolpaths and G-code export are
+   built in. No plugins are needed.
+
+**The plugins that cut on Routing**: [Lightbox Frame](https://github.com/CAMCarve/lightbox),
+[Cabinet Door](https://github.com/CAMCarve/cabinet-door),
+[Euro Hinge](https://github.com/CAMCarve/euro-hinge) and
+[Surfacing](https://github.com/CAMCarve/surfacing). Install each one's latest release with
+**Plugins › Install Plugin…**. Their versions made for Carvepath are deprecated.
+
+**Coming from Carvepath**: Carvepath and its Export G-code plugin are deprecated, with Routing
+replacing them. Open a design that has Carvepath toolpaths and press **Import Carvepath Data** on the
+Routing tab. Its toolpaths come into Routing, and the import lists any it can't bring (a laser
+toolpath, for one) or that need their shapes picked again. Then uninstall the two Carvepath
+plugins.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The code's repository has
