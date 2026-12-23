@@ -1,0 +1,7 @@
+[Unit]
+Description=Turn the machine off, whatever it is doing
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl poweroff --force

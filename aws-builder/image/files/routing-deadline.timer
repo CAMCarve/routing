@@ -1,0 +1,10 @@
+# In the image itself, so it holds even when boot.sh never ran. GitHub's longest job is 355 minutes.
+[Unit]
+Description=No build machine lives longer than this
+
+[Timer]
+OnBootSec=385min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

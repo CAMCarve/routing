@@ -222,8 +222,10 @@ In `CAMCarve/routing-solidcraft`:
     new worktree compiles everything again.
   - **The workflow stays safe for a public repository.** It uses no secrets and needs none, its
     token only reads, it starts by hand only (no `pull_request_target`), other people's actions
-    are pinned to a full commit, and it never uses a self-hosted machine. Never print the
-    environment, and upload only build logs. Ask the owner before changing any of this.
+    are pinned to a full commit, and it never uses a self-hosted machine, but for one exception
+    (owner, 2026-12-23): the one-job AWS machines that `aws-builder/spot-build` starts and ends
+    (`aws-builder/README.md`). Never print the environment, and upload only build logs. Ask the
+    owner before changing any of this.
 - **The Local Build Server** (owner, 2026-12-22): the phase-end `check.sh` and the full CI run
   there, and a pass there counts for a merge or a phase end as a pass on GitHub does. PR builds stay
   on GitHub, which is faster for them; one that passed on the server counts too.

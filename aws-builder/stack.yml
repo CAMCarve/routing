@@ -1,0 +1,269 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Spot build machines for CAMCarve/routing (aws-builder/README.md). Costs nothing while no machine runs.
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.77.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: routing-builder}, {Key: Project, Value: routing-builder}]
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{Key: Project, Value: routing-builder}]
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway}
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{Key: Project, Value: routing-builder}]
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+
+  # One subnet per zone: when one zone has no spot machine left, the next may.
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.77.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags: [{Key: Project, Value: routing-builder}]
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.77.1.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      Tags: [{Key: Project, Value: routing-builder}]
+  SubnetC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.77.2.0/24
+      AvailabilityZone: !Select [2, !GetAZs ""]
+      Tags: [{Key: Project, Value: routing-builder}]
+  RoutesA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubnetA, RouteTableId: !Ref Routes}
+  RoutesB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubnetB, RouteTableId: !Ref Routes}
+  RoutesC:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref SubnetC, RouteTableId: !Ref Routes}
+
+  # Nothing comes in. Out: HTTPS only (GitHub, crates.io, Rust). AWS's own DNS needs no rule.
+  BuilderSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Routing build machines - nothing in, HTTPS out
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS}
+      Tags: [{Key: Project, Value: routing-builder}]
+
+  # No instance profile: a build machine has no AWS permissions at all. It ends itself by turning
+  # off, which this template makes a termination.
+  BuilderTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: routing-builder
+      LaunchTemplateData:
+        InstanceType: m5.4xlarge
+        InstanceInitiatedShutdownBehavior: terminate
+        MetadataOptions: {HttpEndpoint: enabled, HttpTokens: required, HttpPutResponseHopLimit: 1}
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs: {VolumeType: gp3, VolumeSize: 200, Iops: 6000, Throughput: 500, Encrypted: true, DeleteOnTermination: true}
+        TagSpecifications:
+          - ResourceType: instance
+            Tags: [{Key: Name, Value: routing-builder}, {Key: Project, Value: routing-builder}]
+          - ResourceType: volume
+            Tags: [{Key: Project, Value: routing-builder}]
+
+  # The backstop outside the machine: spot-build gives each one a schedule that terminates it.
+  Deadlines:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties: {Name: routing-builder}
+  DeadlineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: {StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}}
+      Policies:
+        - PolicyName: terminate-builders
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ec2:TerminateInstances
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": routing-builder}}
+
+  # What `spot-build run`, `status` and `stop` may do.
+  LaunchRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: routing-builder-launch
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: launch
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Look
+                Effect: Allow
+                Action:
+                  - ec2:DescribeImages
+                  - ec2:DescribeInstances
+                  - ec2:DescribeSpotPriceHistory
+                Resource: "*"
+              - Sid: LookAtStack
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+              - Sid: ConsoleOutput
+                Effect: Allow
+                Action: ec2:GetConsoleOutput
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": routing-builder}}
+              - Sid: LaunchOnlyThisMachine
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                Condition:
+                  StringEquals: {"ec2:InstanceType": m5.4xlarge}
+                  ArnEquals: {"ec2:LaunchTemplate": !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:launch-template/${BuilderTemplate}"}
+              - Sid: LaunchOnlyOurImages
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}::image/*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": routing-builder}}
+              - Sid: LaunchWith
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:launch-template/${BuilderTemplate}"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:subnet/${SubnetA}"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:subnet/${SubnetB}"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:subnet/${SubnetC}"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/${BuilderSecurityGroup}"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:network-interface/*"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:volume/*"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:spot-instances-request/*"
+              - Sid: TagAtLaunch
+                Effect: Allow
+                Action: ec2:CreateTags
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:*/*"
+                Condition: {StringEquals: {"ec2:CreateAction": RunInstances}}
+              - Sid: Terminate
+                Effect: Allow
+                Action: ec2:TerminateInstances
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": routing-builder}}
+              - Sid: Deadlines
+                Effect: Allow
+                Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule]
+                Resource: !Sub "arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/routing-builder/*"
+              - Sid: DeadlineRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt DeadlineRole.Arn
+                Condition: {StringEquals: {"iam:PassedToService": scheduler.amazonaws.com}}
+
+  # What `spot-build image` may do: Packer's documented needs, in this region only.
+  ImageRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: routing-builder-image
+      MaxSessionDuration: 7200
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: image
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Look
+                Effect: Allow
+                Action: ec2:Describe*
+                Resource: "*"
+                Condition: {StringEquals: {"aws:RequestedRegion": !Ref AWS::Region}}
+              - Sid: Make
+                Effect: Allow
+                Action:
+                  - ec2:AuthorizeSecurityGroupIngress
+                  - ec2:CreateImage
+                  - ec2:CreateKeyPair
+                  - ec2:CreateSecurityGroup
+                  - ec2:CreateSnapshot
+                  - ec2:CreateTags
+                  - ec2:ModifyImageAttribute
+                  - ec2:RegisterImage
+                Resource: "*"
+                Condition: {StringEquals: {"aws:RequestedRegion": !Ref AWS::Region}}
+              - Sid: OneSmallMachine
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*"
+                Condition: {StringEquals: {"ec2:InstanceType": m5.large}}
+              - Sid: MachineParts
+                Effect: Allow
+                Action: ec2:RunInstances
+                NotResource: !Sub "arn:${AWS::Partition}:ec2:*:*:instance/*"
+                Condition: {StringEquals: {"aws:RequestedRegion": !Ref AWS::Region}}
+              # Packer's key and security group carry its own names; everything else our tag.
+              - Sid: CleanUpTemporary
+                Effect: Allow
+                Action: [ec2:DeleteKeyPair, ec2:DeleteSecurityGroup]
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:key-pair/packer_*"
+                  - !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*"
+              - Sid: ChangeOnlyOurs
+                Effect: Allow
+                Action:
+                  - ec2:DeleteSnapshot
+                  - ec2:DeleteVolume
+                  - ec2:DeregisterImage
+                  - ec2:ModifyInstanceAttribute
+                  - ec2:StopInstances
+                  - ec2:TerminateInstances
+                Resource: "*"
+                Condition: {StringEquals: {"aws:ResourceTag/Project": routing-builder}}
+              - Sid: UbuntuImageId
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}::parameter/aws/service/canonical/*"
+              - Sid: LookAtStack
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+
+Outputs:
+  Subnets: {Value: !Join [",", [!Ref SubnetA, !Ref SubnetB, !Ref SubnetC]]}
+  SecurityGroup: {Value: !Ref BuilderSecurityGroup}
+  LaunchTemplate: {Value: !Ref BuilderTemplate}
+  DeadlineRole: {Value: !GetAtt DeadlineRole.Arn}

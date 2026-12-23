@@ -1,0 +1,14 @@
+[Unit]
+Description=Run one GitHub job, then turn the machine off
+Wants=network-online.target
+# Not cloud-final: that one waits for multi-user.target, which waits for this. The disk has grown by then.
+After=network-online.target cloud-config.service
+
+[Service]
+Type=simple
+ExecStart=/opt/routing/boot.sh
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

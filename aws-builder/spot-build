@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Runs CAMCarve/routing's build.yml on AWS spot machines that end themselves. See README.md.
+
+  spot-build deploy                 set up or update the AWS side (stack.yml); needs an admin sign-in
+  spot-build image [--prune]        make a new machine image; --prune removes the older ones
+  spot-build run --ref BRANCH       build a branch, wait, and leave nothing running
+  spot-build status                 what is running now
+  spot-build stop                   terminate every build machine now
+"""
+import argparse, datetime as dt, json, os, random, secrets, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO, WORKFLOW = "CAMCarve/routing", "build.yml"
+REGION = os.environ.get("ROUTING_AWS_REGION", "us-west-2")
+STACK = PROJECT = "routing-builder"
+PARTS = {
+    "routing": ["lint", "engine", "window"],
+    "check": ["core", "clippy", "tests", "window", "rest"],
+    "ci": ["ci"],
+}
+# A little over each job's own timeout in build.yml.
+MAX_MINUTES = {"routing": 190, "check": 360, "ci": 365}
+IDLE_MINUTES = 10
+# AWS's answers that mean "not here, not now": another zone, or later, may do.
+NO_ROOM = ("InsufficientInstanceCapacity", "SpotMaxPriceTooLow", "InsufficientFreeAddressesInSubnet", "Unsupported")
+POLL = float(os.environ.get("SPOT_BUILD_POLL", "20"))  # seconds; the tests shorten it
+
+
+class Failed(Exception):
+    pass
+
+
+def say(text):
+    print(f"{dt.datetime.now():%H:%M:%S}  {text}", flush=True)
+
+
+def call(argv, env=None, stdin=None):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, env=env, input=stdin)
+    except FileNotFoundError:
+        raise Failed(f"{argv[0]} is not installed (README.md, Set up)")
+    if r.returncode:
+        raise Failed((r.stderr or r.stdout).strip() or f"{argv[0]} failed")
+    return r.stdout
+
+
+class Aws:
+    """The AWS CLI, as one of the stack's roles. A role's session lasts an hour: renewed in time."""
+
+    def __init__(self, role=None):
+        self.role, self.env, self.until = role, None, 0
+
+    def environ(self):
+        if self.role and time.time() > self.until:
+            me = json.loads(call(["aws", "sts", "get-caller-identity", "--output", "json"]))
+            if me["Arn"].endswith(":root"):
+                raise Failed("signed in as the account's root user, which can't use the builder's roles (README.md, Set up)")
+            arn = f"arn:aws:iam::{me['Account']}:role/{self.role}"
+            c = json.loads(call(["aws", "sts", "assume-role", "--role-arn", arn, "--role-session-name", "spot-build",
+                                 "--output", "json"]))["Credentials"]
+            env = {k: v for k, v in os.environ.items() if k not in ("AWS_PROFILE", "AWS_DEFAULT_PROFILE")}
+            env.update(AWS_ACCESS_KEY_ID=c["AccessKeyId"], AWS_SECRET_ACCESS_KEY=c["SecretAccessKey"],
+                       AWS_SESSION_TOKEN=c["SessionToken"], AWS_REGION=REGION)
+            self.env, self.until = env, time.time() + 45 * 60
+        return self.env
+
+    def __call__(self, *args):
+        out = call(["aws", *args, "--region", REGION, "--output", "json"], env=self.environ())
+        return json.loads(out) if out.strip() else {}
+
+    def outputs(self):
+        stack = self("cloudformation", "describe-stacks", "--stack-name", STACK)["Stacks"][0]
+        return {o["OutputKey"]: o["OutputValue"] for o in stack["Outputs"]}
+
+    def images(self):
+        found = self("ec2", "describe-images", "--owners", "self", "--filters", f"Name=tag:Project,Values={PROJECT}",
+                     "Name=state,Values=available")["Images"]
+        return sorted(found, key=lambda i: i["CreationDate"], reverse=True)
+
+    def machines(self, *filters):
+        got = self("ec2", "describe-instances", "--filters", f"Name=tag:Project,Values={PROJECT}", *filters)
+        return [i for r in got["Reservations"] for i in r["Instances"]]
+
+
+def github(path, method="GET", body=None):
+    argv = ["gh", "api", "-X", method, path]
+    if body is not None:
+        argv += ["--input", "-"]
+    out = call(argv, stdin=None if body is None else json.dumps(body))
+    return json.loads(out) if out.strip() else {}
+
+
+def patiently(ask, *args):
+    """A question asked again for ten minutes: a dropped connection must not cancel a build."""
+    until = time.time() + 30 * POLL
+    while True:
+        try:
+            return ask(*args)
+        except Failed as e:
+            if time.time() > until:
+                raise
+            say(f"no answer, asking again: {str(e).splitlines()[-1][:120]}")
+            time.sleep(POLL)
+
+
+def jobs_of(run):
+    return github(f"repos/{REPO}/actions/runs/{run}/jobs?filter=latest&per_page=100")["jobs"]
+
+
+def find_run(label, since):
+    """The run just started: the one whose jobs ask for our label, which nobody else has seen."""
+    for _ in range(30):
+        time.sleep(min(POLL, 4))
+        runs = github(f"repos/{REPO}/actions/runs?event=workflow_dispatch&per_page=20")["workflow_runs"]
+        for r in runs:
+            if r["created_at"] >= since and any(label in j["labels"] for j in jobs_of(r["id"])):
+                return r["id"], r["html_url"]
+    raise Failed(f"the run did not appear on GitHub; look at https://github.com/{REPO}/actions and cancel it there")
+
+
+class Build:
+    def __init__(self, aws, args, image):
+        self.aws, self.args = aws, args
+        self.out, self.minutes = aws.outputs(), MAX_MINUTES[args.kind]
+        self.label = f"aws-{secrets.token_hex(12)}"
+        self.machines = {}  # instance id -> runner's name and number, and whether we have seen it end
+        self.run = None
+        self.count = 0
+        self.image, self.replacements = image, 3
+
+    def launch(self):
+        """One machine for one job, in the first zone that has room."""
+        self.count += 1
+        name = f"{self.label}-{self.count}"
+        reg = github(f"repos/{REPO}/actions/runners/generate-jitconfig", "POST",
+                     {"name": name, "runner_group_id": 1, "labels": [self.label], "work_folder": "_work"})
+        runner = reg["runner"]["id"]
+        try:
+            instance = self.start(reg["encoded_jit_config"])
+        except BaseException:
+            self.forget_runner(runner)
+            raise
+        self.machines[instance] = {"name": name, "runner": runner, "ended": False}
+        # The backstop outside the machine. Without it the machine does not stay.
+        at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=self.minutes + 15)
+        self.aws("scheduler", "create-schedule", "--name", instance, "--group-name", PROJECT,
+                 "--schedule-expression", f"at({at:%Y-%m-%dT%H:%M:%S})", "--flexible-time-window", "Mode=OFF",
+                 "--action-after-completion", "DELETE", "--target",
+                 json.dumps({"Arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances",
+                             "RoleArn": self.out["DeadlineRole"], "Input": json.dumps({"InstanceIds": [instance]})}))
+
+    def start(self, jit):
+        subnets = self.out["Subnets"].split(",")
+        random.shuffle(subnets)
+        data = json.dumps({"jit": jit, "max_minutes": self.minutes, "idle_minutes": IDLE_MINUTES})
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as f:  # readable by this user only
+            f.write(data)
+            f.flush()
+            for attempt in range(self.args.capacity_tries):
+                if attempt:
+                    say("no spot m5.4xlarge in any zone; trying again in a minute")
+                    time.sleep(min(60, POLL * 3))
+                for subnet in subnets:
+                    try:
+                        return self.request(subnet, f.name, spot=True)
+                    except Failed as e:
+                        if not any(code in str(e) for code in NO_ROOM):
+                            raise
+            if self.args.on_demand:
+                say("no spot capacity: using a machine at the full price (--on-demand)")
+                for subnet in subnets:
+                    try:
+                        return self.request(subnet, f.name, spot=False)
+                    except Failed as e:
+                        if not any(code in str(e) for code in NO_ROOM):
+                            raise
+        raise Failed("AWS has no m5.4xlarge to give now. Try later, add --on-demand, or build on GitHub's free machines")
+
+    def request(self, subnet, data, spot):
+        argv = ["ec2", "run-instances", "--count", "1", "--image-id", self.image,
+                "--launch-template", f"LaunchTemplateId={self.out['LaunchTemplate']},Version=$Default",
+                "--user-data", f"file://{data}", "--network-interfaces",
+                json.dumps([{"DeviceIndex": 0, "SubnetId": subnet, "Groups": [self.out["SecurityGroup"]],
+                             "AssociatePublicIpAddress": True, "DeleteOnTermination": True}])]
+        if spot:
+            argv += ["--instance-market-options",
+                     json.dumps({"MarketType": "spot", "SpotOptions": {"SpotInstanceType": "one-time",
+                                                                       "InstanceInterruptionBehavior": "terminate"}})]
+        i = self.aws(*argv)["Instances"][0]
+        say(f"started {i['InstanceId']} in {i['Placement']['AvailabilityZone']} ({'spot' if spot else 'full price'})")
+        return i["InstanceId"]
+
+    def forget_runner(self, runner):
+        try:
+            github(f"repos/{REPO}/actions/runners/{runner}", "DELETE")
+        except Failed:
+            pass  # A runner that ran its job is gone already.
+
+    def interrupted(self):
+        """Names of the runners whose machine AWS took back, since the last time we asked."""
+        live = [i for i, m in self.machines.items() if not m["ended"]]
+        names = []
+        if not live:
+            return names
+        for i in self.aws("ec2", "describe-instances", "--instance-ids", *live)["Reservations"]:
+            for i in i["Instances"]:
+                if i["State"]["Name"] in ("shutting-down", "terminated"):
+                    m = self.machines[i["InstanceId"]]
+                    m["ended"] = True
+                    if i.get("StateReason", {}).get("Code", "").startswith("Server.Spot"):
+                        say(f"AWS took {i['InstanceId']} back")
+                        names.append(m["name"])
+        return names
+
+    def wait(self):
+        lost, last = [], None
+        while True:
+            lost += patiently(self.interrupted)
+            r = patiently(github, f"repos/{REPO}/actions/runs/{self.run}")
+            if r["status"] == "completed":
+                # AWS's word can come a little after GitHub's.
+                if r["conclusion"] != "success":
+                    time.sleep(min(POLL, 15))
+                    lost += patiently(self.interrupted)
+                return r["conclusion"], lost
+            jobs = patiently(jobs_of, self.run)
+            # Taken back before it had a job: nothing ran, so the waiting job just gets another machine.
+            taken = {j.get("runner_name") for j in jobs}
+            for name in [n for n in lost if n not in taken]:
+                lost.remove(name)
+                if self.replacements < 1:
+                    raise Failed("AWS keeps taking the machines back before they start")
+                self.replacements -= 1
+                self.launch()
+            state = ", ".join(f"{j['name']}: {j['conclusion'] or j['status']}" for j in jobs)
+            if state != last:
+                say(state)
+                last = state
+            if all(m["ended"] for m in self.machines.values()) and any(
+                    j["status"] == "queued" for j in jobs):
+                raise Failed("every machine has ended and a job still waits: see `spot-build status --log <instance>`")
+            time.sleep(POLL)
+
+    def rerun(self, lost):
+        """Start the jobs again that lost their machine; returns how many machines they need."""
+        jobs = [j for j in jobs_of(self.run) if j.get("runner_name") in lost and j["conclusion"] != "success"]
+        if not jobs:
+            return 0
+        if len(jobs) == 1:
+            github(f"repos/{REPO}/actions/jobs/{jobs[0]['id']}/rerun", "POST")
+        else:
+            github(f"repos/{REPO}/actions/runs/{self.run}/rerun-failed-jobs", "POST")
+        for _ in range(15):
+            time.sleep(min(POLL, 4))
+            waiting = [j for j in jobs_of(self.run) if j["status"] in ("queued", "waiting", "pending")]
+            if len(waiting) >= len(jobs):
+                return len(waiting)
+        raise Failed("GitHub did not start the lost jobs again")
+
+    def clean_up(self):
+        ids = list(self.machines)
+        if ids:
+            say("terminating: " + " ".join(ids))
+            self.aws("ec2", "terminate-instances", "--instance-ids", *ids)
+        for i, m in self.machines.items():
+            self.forget_runner(m["runner"])
+            try:
+                self.aws("scheduler", "delete-schedule", "--name", i, "--group-name", PROJECT)
+            except Failed as e:
+                if "ResourceNotFound" not in str(e):
+                    say(f"the deadline of {i} stays, harmless: {e}")
+
+
+def run(args):
+    aws = Aws("routing-builder-launch")
+    images = aws.images()
+    if not images:
+        raise Failed("no machine image yet: run `spot-build image`")
+    parts = PARTS[args.kind] if args.part == "all" else [args.part]
+    if args.kind != "ci" and args.part != "all" and args.part not in PARTS[args.kind]:
+        raise Failed(f"kind={args.kind} has the parts {', '.join(PARTS[args.kind])}")
+    if args.kind == "ci":
+        parts = ["ci"]
+    retries = args.retries if args.retries is not None else (1 if args.kind == "routing" else 0)
+    b = Build(aws, args, images[0]["ImageId"])
+    prices = aws("ec2", "describe-spot-price-history", "--instance-types", "m5.4xlarge", "--product-descriptions",
+                 "Linux/UNIX", "--start-time", f"{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}")
+    price = max((float(p["SpotPrice"]) for p in prices["SpotPriceHistory"]), default=None)
+    say(f"image {b.image}; {len(parts)} machine(s)" + (f", at most ${price:.2f} an hour each now" if price else ""))
+    fields = {"ref": args.ref, "kind": args.kind, "part": args.part, "machine": "aws", "runner_label": b.label}
+    fields.update(f.split("=", 1) for f in args.field)
+    since = f"{dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=2):%Y-%m-%dT%H:%M:%SZ}"
+    started = time.time()
+    call(["gh", "workflow", "run", WORKFLOW, "-R", REPO, "--ref", args.workflow_ref,
+          *[x for k, v in fields.items() for x in ("-f", f"{k}={v}")]])
+    done = False
+    try:
+        b.run, url = find_run(b.label, since)
+        say(url)
+        need = len(parts)
+        while True:
+            for _ in range(need):
+                b.launch()
+            conclusion, lost = b.wait()
+            if conclusion == "success" or not lost or retries < 1:
+                break
+            retries -= 1
+            need = b.rerun(lost)
+            if not need:
+                break
+            say(f"{need} job(s) again, on new machines")
+        done = True
+    finally:
+        # However this ends, Ctrl-C too, nothing stays: no waiting job, no machine.
+        try:
+            if not done and b.run:
+                github(f"repos/{REPO}/actions/runs/{b.run}/cancel", "POST")
+        except Failed as e:
+            say(f"could not cancel the run: {e}")
+        b.clean_up()
+    say(f"{conclusion} after {(time.time() - started) / 60:.0f} min: {url}")
+    if lost:
+        say("AWS took a machine back during this build: that is not the code's failure. Run it again.")
+    return 0 if conclusion == "success" else 1
+
+
+def status(args):
+    aws = Aws("routing-builder-launch")
+    if args.log:
+        print(aws("ec2", "get-console-output", "--instance-id", args.log, "--latest").get("Output", "nothing yet"))
+        return 0
+    live = aws.machines("Name=instance-state-name,Values=pending,running,shutting-down,stopping,stopped")
+    for i in live:
+        print(i["InstanceId"], i["State"]["Name"], i["InstanceType"], "since", i["LaunchTime"])
+    print(f"{len(live)} machine(s); newest image: " + next((i["ImageId"] + " " + i["Name"] for i in aws.images()), "none"))
+    return 0
+
+
+def stop(_):
+    aws = Aws("routing-builder-launch")
+    ids = [i["InstanceId"] for i in aws.machines("Name=instance-state-name,Values=pending,running,stopping,stopped")]
+    if ids:
+        aws("ec2", "terminate-instances", "--instance-ids", *ids)
+    print("terminated: " + (" ".join(ids) or "nothing was running"))
+    return 0
+
+
+def deploy(_):
+    aws = Aws()
+    try:  # Once per account; every later try says it is there.
+        aws("iam", "create-service-linked-role", "--aws-service-name", "spot.amazonaws.com")
+    except Failed as e:
+        if "has been taken" not in str(e):
+            raise
+    subprocess.run(["aws", "cloudformation", "deploy", "--region", REGION, "--stack-name", STACK, "--template-file",
+                    os.path.join(HERE, "stack.yml"), "--capabilities", "CAPABILITY_NAMED_IAM",
+                    "--no-fail-on-empty-changeset"], check=True)
+    return 0
+
+
+def image(args):
+    aws = Aws("routing-builder-image")
+    if not args.prune:
+        subnet = aws.outputs()["Subnets"].split(",")[0]
+        folder = os.path.join(HERE, "image")
+        subprocess.run(["packer", "init", folder], check=True)
+        subprocess.run(["packer", "build", "-var", f"region={REGION}", "-var", f"subnet_id={subnet}", folder],
+                       check=True, env=aws.environ())
+        return 0
+    for old in aws.images()[1:]:
+        aws("ec2", "deregister-image", "--image-id", old["ImageId"], "--delete-associated-snapshots")
+        print("removed", old["ImageId"], old["Name"])
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("deploy").set_defaults(go=deploy)
+    s = sub.add_parser("image")
+    s.add_argument("--prune", action="store_true", help="remove every image but the newest; makes none")
+    s.set_defaults(go=image)
+    s = sub.add_parser("run")
+    s.add_argument("--ref", required=True, help="branch or commit of CAMCarve/routing-solidcraft")
+    s.add_argument("--kind", choices=PARTS, default="routing")
+    s.add_argument("--part", default="all")
+    s.add_argument("-f", "--field", action="append", default=[], metavar="NAME=VALUE", help="another input of build.yml")
+    s.add_argument("--retries", type=int, help="times to start again after AWS takes a machine back "
+                   "(default: 1 for kind=routing; 0 for the long builds, whose reruns count against the day)")
+    s.add_argument("--capacity-tries", type=int, default=5, help="rounds over all zones, a minute apart")
+    s.add_argument("--on-demand", action="store_true", help="if there is no spot machine, pay the full price")
+    s.add_argument("--workflow-ref", default="main", help="branch of CAMCarve/routing to take build.yml from")
+    s.set_defaults(go=run)
+    s = sub.add_parser("status")
+    s.add_argument("--log", metavar="INSTANCE", help="a machine's console output instead")
+    s.set_defaults(go=status)
+    sub.add_parser("stop").set_defaults(go=stop)
+    args = p.parse_args()
+    try:
+        return args.go(args)
+    except (Failed, subprocess.CalledProcessError) as e:
+        print(f"spot-build: {e}", file=sys.stderr)
+        return 3
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

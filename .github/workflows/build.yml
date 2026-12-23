@@ -15,8 +15,10 @@
 # machine: kind=routing and kind=check run on GitHub's standard machines, free; -f machine=sc-builder
 #   runs them on SC-Builder, CAMCarve's larger machine, billed by the minute (allowed for speed
 #   2026-12-23 to 2026-12-26). Its caches are its own: it runs a newer Ubuntu.
+# machine=aws: on spot machines of CAMCarve's AWS account, one per job, gone when it ends. Never
+#   chosen here: aws-builder/spot-build starts the run and its machines (aws-builder/README.md).
 name: Build
-run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.machine == 'sc-builder' && ', SC-Builder' || '' }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
+run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.machine == 'sc-builder' && ', SC-Builder' || inputs.machine == 'aws' && ', AWS' || '' }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
 
 on:
   workflow_dispatch:
@@ -48,10 +50,13 @@ on:
         options: ["0", "1", cargo-toml]
         default: "0"
       machine:
-        description: "kind=routing and kind=check: GitHub's standard machines (free), or SC-Builder (larger, billed by the minute)"
+        description: "kind=routing and kind=check: GitHub's standard machines (free), or SC-Builder (larger, billed by the minute); aws: only aws-builder/spot-build"
         type: choice
-        options: [standard, sc-builder]
+        options: [standard, sc-builder, aws]
         default: standard
+      runner_label:
+        description: "machine=aws: set by aws-builder/spot-build; leave empty"
+        default: ""
       fresh:
         description: "kind=routing: compile the geometry engine too, and use nothing saved of it"
         type: boolean
@@ -75,10 +80,10 @@ env:
 
 jobs:
   routing:
-    if: inputs.kind == 'routing'
+    if: inputs.kind == 'routing' && (inputs.machine != 'aws' || startsWith(inputs.runner_label, 'aws-'))
     name: ${{ matrix.part }}
     # SC-Builder when asked: the owner allows it for speed, 2026-12-23 to 2026-12-26; else free.
-    runs-on: ${{ inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.machine == 'aws' && inputs.runner_label || inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -109,7 +114,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: solidcraft
-          shared-key: ${{ matrix.part }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
+          shared-key: ${{ matrix.part }}${{ inputs.machine != 'standard' && format('-{0}', inputs.machine) || '' }}
           cache-on-failure: true
       # What was compiled from solidcore/ and vendor/, when nothing in them changed since
       # (github-saved.sh). Saved at the end of a run that found none and passed.
@@ -123,7 +128,7 @@ jobs:
         if: ${{ !inputs.fresh }}
         with:
           path: saved-engine
-          key: ${{ steps.key.outputs.key }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
+          key: ${{ steps.key.outputs.key }}${{ inputs.machine != 'standard' && format('-{0}', inputs.machine) || '' }}
       - name: Use the saved geometry engine
         if: steps.saved.outputs.cache-hit == 'true'
         run: ../scripts/github-saved.sh restore ../saved-engine/compiled.tar
@@ -176,7 +181,7 @@ jobs:
         if: success() && !inputs.fresh && steps.saved.outputs.cache-hit != 'true'
         with:
           path: saved-engine
-          key: ${{ steps.key.outputs.key }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
+          key: ${{ steps.key.outputs.key }}${{ inputs.machine != 'standard' && format('-{0}', inputs.machine) || '' }}
       - name: Disk left
         if: always()
         run: df -h / && du -sh target
@@ -185,10 +190,10 @@ jobs:
         run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/cargo-timings/*.html' | tee -a "$GITHUB_STEP_SUMMARY"
 
   check:
-    if: inputs.kind == 'check'
+    if: inputs.kind == 'check' && (inputs.machine != 'aws' || startsWith(inputs.runner_label, 'aws-'))
     name: check ${{ matrix.part }}
     # SC-Builder when asked: the owner allows it for speed, 2026-12-23 to 2026-12-26; else free.
-    runs-on: ${{ inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.machine == 'aws' && inputs.runner_label || inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -223,7 +228,7 @@ jobs:
           workspaces: |
             solidcraft
             solidcraft/solidcore
-          shared-key: check-${{ matrix.part }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
+          shared-key: check-${{ matrix.part }}${{ inputs.machine != 'standard' && format('-{0}', inputs.machine) || '' }}
           cache-on-failure: true
       - name: check.sh
         working-directory: solidcraft
@@ -247,12 +252,12 @@ jobs:
 
   # The full CI as the Mac runs it, on one machine: as long as GitHub gives a job (#43).
   ci:
-    if: inputs.kind == 'ci'
+    if: inputs.kind == 'ci' && (inputs.machine != 'aws' || startsWith(inputs.runner_label, 'aws-'))
     name: ci
     # CAMCarve's larger GitHub machine (GitHub Team, 2026-12-20), billed by the minute. The owner's
     # rule: it runs the full CI after an upstream sync; the other jobs take it only with
     # `machine: sc-builder`, which the owner allows for speed from 2026-12-23 to 2026-12-26.
-    runs-on: SC-Builder
+    runs-on: ${{ inputs.machine == 'aws' && inputs.runner_label || 'SC-Builder' }}
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,7 +282,7 @@ jobs:
           workspaces: |
             solidcraft
             solidcraft/solidcore
-          shared-key: ci
+          shared-key: ci${{ inputs.machine == 'aws' && '-aws' || '' }}
           cache-on-failure: true
       - name: ci.sh
         working-directory: solidcraft
