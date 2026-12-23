@@ -1590,6 +1590,23 @@ CI.
   0.09–0.29 mm short of every outside corner); #75 inlay plug cleared to the sheet edge (PR #122).
   Each is off or at its old value by default with a pending format note; the window forms are not
   yet built; one build for #117–#122 at the end of the work.
+- **#59, continued**: #76 Quick Engrave cross-hatch, passes and nose cone (PR #123; the diamond
+  drag kind is waiting on the owner, asked on #76); #77 fluting ramp as a percentage (PR #124); #78
+  thread mill fit allowance, direction, multi-point tools, clear first (PR #125; pitch presets wait
+  on the window); #79 Photo V-carve at an angle, cross-hatched, along a drawn line (PR #126); #80
+  laser hatch fill, overscan (G1 at S0, moves at `LASER_DARK_Z`), repeats (PR #127); #81 2D and
+  V-carve toolpaths laid onto a body given as a source (PR #128); #82 `routing.toolpath.select` and
+  toolpath templates (PR #129). Provisional choices, each in its PR: a template's missing tool is
+  refused with its name, not added; one `sources` for all of a template's toolpaths; an open curve
+  is one shape on its own. Command-only for now (forms wait on the window): following a line,
+  picking the body, the filter, template files. New: #99 (body sources link by name).
+- **The one build**: the window crate built with the whole stack; 83 routing form tests pass. It
+  found a duplicate text key from #79 (fixed on its branch, #80–#82 rebased). The stack merges onto
+  `routing` without conflicts; its phase-end check is next.
+- **Machine phase's end check**: failed three setup form tests (run on `697a86d809`, base pushed as
+  `phase-base/machine-library`). Cause: the data-file tests race across nextest's processes (#100;
+  6–7 of 38 fail per run without a serial group, none with it). Fix in PR #130; the check is rerun
+  on it.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
