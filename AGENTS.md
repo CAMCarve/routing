@@ -171,7 +171,7 @@ In `CAMCarve/routing-solidcraft`:
   `feature-routing` edge broke it unseen until the Phase 3 full CI). A few minutes. It never runs SolidCraft's `cargo xtask fast`, upstream's gate for any change anywhere:
   for a change that touched `solidcore/` and a manifest it ran every solidcore test and built every
   shared crate, 49 minutes, and failed on 34 upstream kernel tests no Routing crate reaches (P2.3,
-  2026-12-11). **When it runs (owner, 2026-12-13): once at the end of each phase**, on `routing`,
+  2026-12-11). **When it runs (owner, 2026-12-13): once at the end of each phase, and at most twice a day** (the daily limits below), on `routing`,
   with `CHECK_BASE` set to the commit the phase started from, so one run covers every package the
   phase merged. A phase is not complete until that run passes. It does not run per push, per PR or
   per bundle. `-p <package>` adds a package to clippy and test, for a change meant to alter a
@@ -236,6 +236,21 @@ In `CAMCarve/routing-solidcraft`:
     line (`CHECK EXIT: ...` or `CI EXIT: ...`) and the names of any failed tests, since there is no
     address to link to. Call it "the Local Build Server": never its name, its address or a path on
     it.
+- **Daily limits on the long builds** (owner, 2026-12-22). They count every agent, branch and
+  machine together (the Local Build Server, GitHub and a local computer), by the owner's calendar day:
+  - **Full CI: at most one a day, started after 1 am**, never during the day or evening.
+  - **Phase-end `check.sh`: at most two a day.**
+  - **A rerun counts**, also after a failure or of one part. Before a rerun, collect every failure
+    from the log and fix them all, and prove each fix with a focused dev build. When the day's runs
+    are used up, the next one waits for the next day; keep working meanwhile.
+  - **Always bundle the work.** Finish and merge everything that is ready, then run one long build on
+    `routing` that covers all of it. Never start one for a single fix, PR or package. PR builds
+    (`build.yml`) have no daily limit, but bundle them too: one at the end of a piece of work, on the
+    top branch of a stack.
+  - **Before starting a long build**, count the day's runs in `docs/STATUS.md` and in GitHub's list of
+    runs, and look for one that is going. Then add a line to `docs/STATUS.md`: the date and time, the
+    kind, the commit and what it covers; add the result when it ends.
+  - Only the owner can allow a run over these limits, each time.
 - **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
   --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
   into a big crate (engine, UI), with the private home below. **Each must finish in under 20
@@ -247,7 +262,8 @@ In `CAMCarve/routing-solidcraft`:
   and switch branches in it.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
   phase**, on `routing`, after the phase-end `check.sh` has passed, on the Local Build Server
-  (above); locally only overnight. It runs at no other time.
+  (above), within the daily limits (above): at most one a day, started after 1 am. It runs at no
+  other time.
   `check.sh` tests every package a change can reach, so a PR never needs a full run, nor do its
   review fixes. The phase-end run is the one place everything runs: upstream's whole suite, the
   shared crates on their own, the files no package owns (which `check.sh` lists), and the goldens.
