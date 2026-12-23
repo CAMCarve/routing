@@ -170,5 +170,16 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   test set: one shape per toolpath" (15 files, one per toolpath, on one board, with the pass
   criteria) — is P10.3's source; the plan regenerates it from the native tab for the owner to run.
 
+- **2026-12-23, owner: the review's build plan** (#108–#124) goes ahead as proposed: a tool whose shape
+  changed marks its toolpaths "Tool changed", with an Update button; serious export warnings ask before
+  writing and never block; the eye only shows and hides, and a separate tick puts a toolpath in the
+  G-code; importing machines keeps the user's own, with an explicit Replace.
+- **2026-12-23, owner: Euro Hinge** refuses a run with Create toolpaths off while the design still has
+  the last run's toolpaths, and says why.
+- **2026-12-23, implementer: touching shapes are cut as their joined outline** by every toolpath that cuts
+  closed shapes; a cut on the line still follows each shape (#131).
+- **2026-12-23, owner: the plugins keep their copies of the files they share** ("keep it simple"), with a
+  check that the copies match (#123).
+
 ## Open
-(none)
+- #122: whether the Carvepath importer stays only in this fork.
