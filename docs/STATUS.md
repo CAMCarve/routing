@@ -1641,6 +1641,39 @@ CI.
   today's two checks are used, so it runs after midnight. The stack merges into `routing` once it
   passes. #102 (pitch presets) and #99 stay open.
 
+## 2026-12-22/23 (implementer, #59 merged, ids, deprecation)
+
+- **#59 merged** (owner: "merge now and continue", before the check's rerun): the stack, PRs
+  #117–#129, into `routing` as `b5657b48c8`. Each stacked branch was set to the top so GitHub shows
+  it merged. Then #101 (text reads through `tr!()`, PR #131) as `86ce409b21`. Closed: #59, #72–#82,
+  #85, #88, #101.
+- **#43 closed**: the PR build is on main, and the phase check and full CI run on the Local Build
+  Server. Branch `wp/full-ci-on-github` (34b2d6c) was left unmerged. #86 stays open until tonight's
+  server full CI.
+- **#99** (a body source follows its body's rename, PR #132) and **#87** (Laser Profile
+  `start_at`: corner or side-middle starts, so a square cut-out's lead has room; nearest and picked
+  are refused; PR #133) merged as `e848dcccaf`. Both have pending format notes. They were checked
+  together on the merged tree with the PR build's whole set run locally. GitHub's lint job lost
+  its runner mid-Clippy twice on #132.
+- **#107, ids made from names** (owner: only a true GUID is safe between Routing and the Vault):
+  every `fresh_id` slug maker is gone. The 35 starter records (2 machines, 19 materials, 14 tools)
+  take fixed version 4 GUIDs in `crates/feature-routing/src/starter_ids.rs`, the same ones CAMCarve
+  Vault 0.3.0 embeds through the pinned `tests/data/starter-*.json` (#134). There is no conversion
+  code, by the owner's word: the owner's own databases were rewritten to these GUIDs by hand
+  (backup `~/SolidCraft-backup-2026-12-22-ids`). Older files with slug ids keep working by name,
+  but an old starter library doesn't get the later starter rows. The Carvepath import still keeps
+  the deprecated plugin's tool ids. PR #135 merged as `3a8d7b5eed`; the Vault's side is
+  camcarve-vault#30.
+- **Deprecated** (owner, 2026-12-22): Carvepath, carvepath-exporter, carvepath-addon and the
+  Carvepath-era plugin repos (lightbox-frame, easy-mdf-door, easy-euro-hinge). Each README opens
+  with a notice that forwards users to this repo's new **Install** section, and each description
+  starts with "Deprecated". The current lightbox, cabinet-door, euro-hinge and surfacing repos are
+  alive and cut on Routing.
+- **New issues**: #102 (thread-mill pitch presets), and #103–#105 (window forms for follow-a-line,
+  the project body pick, and the shape filter with templates).
+- **Owed tonight** (Local Build Server): the phase-end check rerun on `e848dcccaf` (after
+  midnight, today's first), then the one full CI after 1 am, which settles #86.
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
