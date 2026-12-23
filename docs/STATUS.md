@@ -1581,7 +1581,7 @@ CI.
   window passed; lint passed on a rerun after GitHub's runner lost contact mid-clippy, as build 4's
   window job had). Review findings on #111, #112, #114 and #116 were fixed first. Each stacked
   PR's base branch was fast-forwarded to its head so GitHub shows it merged. Issues closed.
-- **Machine phase's end `check.sh`**: owed; queued on Ubuntu-AI (`--big`) behind a running build.
+- **Machine phase's end `check.sh`**: owed; queued on the Local Build Server (`--big`) behind a running build.
 - **Bugs, draft PRs**: #88 laser lead blocked by a bridge (PR #117), #85 `routing.toolpath.paths`
   read on a copy (PR #118).
 - **#59, core toolpath settings, one stacked draft PR each**: #72 drill retract gap and a dwell

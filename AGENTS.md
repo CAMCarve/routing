@@ -212,7 +212,7 @@ In `CAMCarve/routing-solidcraft`:
   - **In the PR or the review**, give the run's address, its commit and its result. A run that
     failed, or ran on an older commit, is not a pass. If a failure looks like GitHub's machine and
     not the code, say why; don't just run it again.
-  - **The phase-end `check.sh` can run there too**, when the owner's build server (next item) is not
+  - **The phase-end `check.sh` can run there too**, when the Local Build Server (next item) is not
     available: `-f ref=routing -f kind=check -f base=main -f clippy_all=true`. Five machines each run a
     part (`core`, `clippy`, `tests`, `window`, `rest`), and it passed only when all five did; `-f
     part=` runs one again. Nearly two hours. It is Linux, so clippy over both workspaces is also run on
@@ -224,7 +224,7 @@ In `CAMCarve/routing-solidcraft`:
     token only reads, it starts by hand only (no `pull_request_target`), other people's actions
     are pinned to a full commit, and it never uses a self-hosted machine. Never print the
     environment, and upload only build logs. Ask the owner before changing any of this.
-- **The owner's build server** (owner, 2026-12-22): the phase-end `check.sh` and the full CI run
+- **The Local Build Server** (owner, 2026-12-22): the phase-end `check.sh` and the full CI run
   there, and a pass there counts for a merge or a phase end as a pass on GitHub does. PR builds stay
   on GitHub, which is faster for them; one that passed on the server counts too.
   - It is started by hand from the owner's computer and builds what is **pushed**. It is
@@ -234,7 +234,7 @@ In `CAMCarve/routing-solidcraft`:
   - It is Linux, so clippy over both workspaces is also run on a Mac.
   - **In the PR, the review or `docs/STATUS.md`**, give the commit, the kind of build, the closing
     line (`CHECK EXIT: ...` or `CI EXIT: ...`) and the names of any failed tests, since there is no
-    address to link to. Call it "the owner's build server": never its name, its address or a path on
+    address to link to. Call it "the Local Build Server": never its name, its address or a path on
     it.
 - **Focused dev builds while developing** are expected: `cargo test -p` and `cargo clippy -p
   --all-targets -- -D warnings` on the packages you are changing, or a narrow `nextest -E` filter
@@ -246,7 +246,7 @@ In `CAMCarve/routing-solidcraft`:
   fast` or `xtask ci`, nor a hand-picked subset of `check.sh`'s steps. Keep one long-lived worktree
   and switch branches in it.
 - **Full CI (`scripts/ci.sh`, 60–90 minutes, the whole machine) runs once at the end of each
-  phase**, on `routing`, after the phase-end `check.sh` has passed, on the owner's build server
+  phase**, on `routing`, after the phase-end `check.sh` has passed, on the Local Build Server
   (above); locally only overnight. It runs at no other time.
   `check.sh` tests every package a change can reach, so a PR never needs a full run, nor do its
   review fixes. The phase-end run is the one place everything runs: upstream's whole suite, the
