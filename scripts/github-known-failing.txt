@@ -1,0 +1,8 @@
+# Tests that fail in the full CI on GitHub's Ubuntu 26.04 machines and not because of Routing's code
+# (CAMCarve/routing#86). scripts/ci.sh merges these into the checkout's tests/KNOWN_FAILING_TESTS,
+# on GitHub only; upstream's file stays as upstream has it. Format as that file's: `<binary id>::<test>
+# <why it fails>`, sorted. A listed test that passes fails the run as FIXED: then drop its line.
+solidcraft-cli::integration::snapshot_camera::linux_software_policy_finds_opengl_llvmpipe_without_vulkan_icd `gpu --policy software` finds no adapter on GitHub's Ubuntu 26.04 image (#86)
+solidcraft-engine::cmd::sheet::tests::an_older_designs_fold_keeps_the_side_the_build_that_saved_it_kept as_before(&older) fails at sheet_tests.rs:2653 on GitHub's Ubuntu 26.04 image, SolidCraft 201c9b5c48 (#86)
+solidcraft-gpu::path::tests::gpu_integer_relative_fast_paths_match_ordered_rounding the software GPU's rounding differs at candidate 8 on GitHub's Ubuntu 26.04 image (#86)
+solidcraft-ui-egui::update::tests::a_running_mcp_server_holding_the_installation_is_closed_and_a_window_is_left_alone Ubuntu 26.04's coreutils names no program solidcraft-cli, so the running server is not found (#86)

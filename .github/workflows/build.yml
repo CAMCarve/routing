@@ -10,8 +10,13 @@
 #   crates not optimized. Add -f opt_level=cargo-toml to build them as SolidCraft does.
 # kind=check: scripts/check.sh against `base`, in five parts on a machine each; the two that run
 #   tests build the app's own crates not optimized. At a phase end: -f base=main -f clippy_all=true.
+# kind=ci: scripts/ci.sh, SolidCraft's whole `cargo xtask ci` against `base`, on one machine, to
+#   learn whether it fits there (#43). -f base=main at a phase end.
+# machine: kind=routing and kind=check run on GitHub's standard machines, free; -f machine=sc-builder
+#   runs them on SC-Builder, CAMCarve's larger machine, billed by the minute (allowed for speed
+#   2026-12-23 to 2026-12-26). Its caches are its own: it runs a newer Ubuntu.
 name: Build
-run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
+run-name: ${{ inputs.kind }} (${{ inputs.part }}) on ${{ inputs.ref }}${{ inputs.machine == 'sc-builder' && ', SC-Builder' || '' }}${{ inputs.kind == 'routing' && inputs.opt_level != '0' && format(', opt-level {0}', inputs.opt_level) || '' }}
 
 on:
   workflow_dispatch:
@@ -23,7 +28,7 @@ on:
       kind:
         description: What to run
         type: choice
-        options: [routing, check]
+        options: [routing, check, ci]
         default: routing
       part:
         description: "All parts, or one again (routing: lint, engine, window; check: core, clippy, tests, window, rest)"
@@ -31,7 +36,7 @@ on:
         options: [all, lint, engine, window, core, clippy, tests, rest]
         default: all
       base:
-        description: "kind=check: the branch to compare with"
+        description: "kind=check and kind=ci: the branch to compare with"
         default: routing
       clippy_all:
         description: "kind=check: clippy over both whole workspaces, as at a phase end"
@@ -42,6 +47,11 @@ on:
         type: choice
         options: ["0", "1", cargo-toml]
         default: "0"
+      machine:
+        description: "kind=routing and kind=check: GitHub's standard machines (free), or SC-Builder (larger, billed by the minute)"
+        type: choice
+        options: [standard, sc-builder]
+        default: standard
       fresh:
         description: "kind=routing: compile the geometry engine too, and use nothing saved of it"
         type: boolean
@@ -51,7 +61,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ inputs.kind }}-${{ inputs.part }}-${{ inputs.opt_level }}-${{ inputs.ref }}
+  group: build-${{ inputs.kind }}-${{ inputs.part }}-${{ inputs.opt_level }}-${{ inputs.machine }}-${{ inputs.ref }}
   cancel-in-progress: true
 
 env:
@@ -67,7 +77,8 @@ jobs:
   routing:
     if: inputs.kind == 'routing'
     name: ${{ matrix.part }}
-    runs-on: ubuntu-latest
+    # SC-Builder when asked: the owner allows it for speed, 2026-12-23 to 2026-12-26; else free.
+    runs-on: ${{ inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -98,7 +109,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: solidcraft
-          shared-key: ${{ matrix.part }}
+          shared-key: ${{ matrix.part }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
           cache-on-failure: true
       # What was compiled from solidcore/ and vendor/, when nothing in them changed since
       # (github-saved.sh). Saved at the end of a run that found none and passed.
@@ -112,7 +123,7 @@ jobs:
         if: ${{ !inputs.fresh }}
         with:
           path: saved-engine
-          key: ${{ steps.key.outputs.key }}
+          key: ${{ steps.key.outputs.key }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
       - name: Use the saved geometry engine
         if: steps.saved.outputs.cache-hit == 'true'
         run: ../scripts/github-saved.sh restore ../saved-engine/compiled.tar
@@ -165,7 +176,7 @@ jobs:
         if: success() && !inputs.fresh && steps.saved.outputs.cache-hit != 'true'
         with:
           path: saved-engine
-          key: ${{ steps.key.outputs.key }}
+          key: ${{ steps.key.outputs.key }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
       - name: Disk left
         if: always()
         run: df -h / && du -sh target
@@ -176,7 +187,8 @@ jobs:
   check:
     if: inputs.kind == 'check'
     name: check ${{ matrix.part }}
-    runs-on: ubuntu-latest
+    # SC-Builder when asked: the owner allows it for speed, 2026-12-23 to 2026-12-26; else free.
+    runs-on: ${{ inputs.machine == 'sc-builder' && 'SC-Builder' || 'ubuntu-latest' }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -211,7 +223,7 @@ jobs:
           workspaces: |
             solidcraft
             solidcraft/solidcore
-          shared-key: check-${{ matrix.part }}
+          shared-key: check-${{ matrix.part }}${{ inputs.machine == 'sc-builder' && '-sc-builder' || '' }}
           cache-on-failure: true
       - name: check.sh
         working-directory: solidcraft
@@ -232,3 +244,64 @@ jobs:
         with:
           name: check-log-${{ matrix.part }}
           path: solidcraft/target/check-*.log
+
+  # The full CI as the Mac runs it, on one machine: as long as GitHub gives a job (#43).
+  ci:
+    if: inputs.kind == 'ci'
+    name: ci
+    # CAMCarve's larger GitHub machine (GitHub Team, 2026-12-20), billed by the minute. The owner's
+    # rule: it runs the full CI after an upstream sync; the other jobs take it only with
+    # `machine: sc-builder`, which the owner allows for speed from 2026-12-23 to 2026-12-26.
+    runs-on: SC-Builder
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CAMCarve/routing-solidcraft
+          ref: ${{ inputs.ref }}
+          path: solidcraft
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Prepare the machine
+        working-directory: solidcraft
+        run: |
+          ../scripts/github-machine.sh
+          nohup ../scripts/github-watch.sh >/dev/null 2>&1 &
+      - uses: taiki-e/install-action@1168f6810a3cb30a3514bf5756a3b7f0422c6df8 # v2.87.28
+        with:
+          tool: cargo-nextest
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            solidcraft
+            solidcraft/solidcore
+          shared-key: ci
+          cache-on-failure: true
+      - name: ci.sh
+        working-directory: solidcraft
+        env:
+          BASE: ${{ inputs.base }}
+        # The machine's free memory, used swap and free disk (MB) every five minutes, in the job's
+        # own output: a machine GitHub loses takes its files with it (#43).
+        run: |
+          set +e
+          ( while sleep 300; do printf 'machine (MB): free memory, used swap, free disk: %s\n' "$(tail -1 "$RUNNER_TEMP/build-log/machine.tsv" 2>/dev/null)"; done ) &
+          watch=$!
+          ../scripts/github-step.sh ci.sh ../scripts/ci.sh --base "origin/$BASE"
+          code=$?
+          kill "$watch"
+          exit "$code"
+      - name: Disk left
+        if: always()
+        run: df -h /
+      - name: Summary
+        if: always()
+        working-directory: solidcraft
+        run: python3 -I ../scripts/github-summary.py "$RUNNER_TEMP/build-log" 'target/ci-*.log' | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ci-log
+          path: solidcraft/target/ci-*.log
