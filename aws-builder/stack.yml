@@ -262,6 +262,22 @@ Resources:
                 Action: cloudformation:DescribeStacks
                 Resource: !Ref AWS::StackId
 
+  # The person's sign-in: a user in this group can sign in with `aws login` and take the two roles
+  # above, and nothing else.
+  People:
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: routing-builder
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/SignInLocalDevelopmentAccess"]
+      Policies:
+        - PolicyName: take-the-builder-roles
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sts:AssumeRole
+                Resource: [!GetAtt LaunchRole.Arn, !GetAtt ImageRole.Arn]
+
 Outputs:
   Subnets: {Value: !Join [",", [!Ref SubnetA, !Ref SubnetB, !Ref SubnetC]]}
   SecurityGroup: {Value: !Ref BuilderSecurityGroup}

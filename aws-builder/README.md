@@ -15,15 +15,25 @@ builds stay where they are.
 
 1. Tools: `brew install awscli hashicorp/tap/packer`, and `gh`, signed in with admin rights on
    `CAMCarve/routing`.
-2. In the AWS console, make an IAM user (or an Identity Center user) with administrator access and
-   MFA. The account's root user can't use the builder's roles.
-3. `aws login --region us-west-2` signs this computer in through the browser. No key is stored, and
-   none belongs in a chat, this repository or GitHub.
+2. The AWS side needs an administrator once. In the AWS console, signed in as one (the root user will
+   do for this step), open CloudShell in us-west-2, upload `stack.yml` and run:
+
+   ```sh
+   aws iam create-service-linked-role --aws-service-name spot.amazonaws.com   # "has been taken" is fine
+   aws cloudformation deploy --region us-west-2 --stack-name routing-builder \
+     --template-file stack.yml --capabilities CAPABILITY_NAMED_IAM
+   ```
+
+   It makes the network, the launch template and the roles, and costs nothing. (`spot-build deploy`
+   does the same from a computer that is signed in as an administrator.)
+3. In IAM, make a user with console access in the group `routing-builder`, and give it MFA. It can
+   start and end build machines and make their image, nothing else. Then `aws login --region
+   us-west-2` signs this computer in as that user, through the browser. No key is stored, and none
+   belongs in a chat, this repository or GitHub.
 4. In Service Quotas, look at EC2's "All Standard (A, C, D, H, I, M, R, T, Z) Spot Instance
    Requests" in us-west-2. It counts vCPUs: 16 for one job, **48 for a PR build**, 80 for `kind=check`.
    New accounts often have less; an increase is free and may take a day.
-5. `aws-builder/spot-build deploy` makes the network, the launch template and the roles. Free.
-6. `aws-builder/spot-build image` makes the machine image. About $0.05, then about $0.50 a month.
+5. `aws-builder/spot-build image` makes the machine image. About $0.05, then about $0.50 a month.
 
 A budget alert in AWS Billing (say $20 a month) is worth the minute it takes.
 
@@ -63,7 +73,7 @@ Each of these alone is enough. Turning off is terminating, and the disk goes too
   its SHA-256 from its release page), then `spot-build image`. The newest image is used from then on.
   After a good build, `spot-build image --prune` removes the older ones. Make a new image about
   monthly for Ubuntu's fixes. A Rust the image lacks is installed during the build.
-- **`stack.yml`**: `spot-build deploy` again.
+- **`stack.yml`**: step 2 of the set-up again.
 
 ## Remove everything
 
