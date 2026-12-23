@@ -1674,6 +1674,35 @@ CI.
 - **Owed tonight** (Local Build Server): the phase-end check rerun on `e848dcccaf` (after
   midnight, today's first), then the one full CI after 1 am, which settles #86.
 
+## 2026-12-23 (reviewer and implementer, the whole-Routing review, build plan stages 1 and 2)
+
+The owner asked for a review of everything built so far, then had its 18 findings filed and stages 1
+and 2 of its build plan started. The issues are #108–#124 here and `camcarve-vault`#38, with the
+plugins' own: `cabinet-door`#13, `euro-hinge`#13, `lightbox`#21.
+
+**Stage 1, safe cutting: four PRs in `routing-solidcraft`, open, in review by the other session (the
+owner's word, 2026-12-23).** Each is merged once its review is clean.
+
+| PR | Issues | What |
+|---|---|---|
+| #136 | #108, #109 | Tool changes go by the cutter, not its name; two tools under one number are refused with M6 |
+| #137 | #110 | 3D roughing's links stay inside the boundary |
+| #138 | #111 | Tabs are held on every pass |
+| #139 | #112 | Opening and saving a form never changes an entered size |
+
+All four merged together (`wp/stage-1-build`, `74b1d3ef97`, a branch for building only: delete it once
+they are merged) passed the GitHub build, run 51375364059. That build doesn't run
+`solidcore-toolpath`'s own tests: 255 passed on the Mac. The stage's `check.sh` runs once, after the
+merges: **not run yet**.
+
+**Stage 2, the plugins keep the design's job:** Lightbox #22 and Cabinet Door #14 merged. Euro Hinge
+#14 is open at `a5b7b74`, its CI green, waiting for its second review. The owner decided its last
+question: a run with **Create toolpaths** off is refused, and says why, while the design still has the
+last run's toolpaths.
+
+Next: the reviews' findings, the merges, the stage's `check.sh`. Routing #102–#105 wait for #139.
+Stages 3 to 6 (warnings, forms, libraries, tidying and the guide) are not started.
+
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
 2026-12-11: exact sampling with `Body::fire_rays`; see `docs/DECISIONS.md`)
