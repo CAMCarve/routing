@@ -1607,6 +1607,39 @@ CI.
   `phase-base/machine-library`). Cause: the data-file tests race across nextest's processes (#100;
   6–7 of 38 fail per run without a serial group, none with it). Fix in PR #130; the check is rerun
   on it.
+- **Machine phase: complete.** PR #130 (the `routing-data` nextest group) merged into `routing` as
+  `656b9ab722`; the rerun check passed (`CHECK EXIT: 0`, 16 min, on the Local Build Server). #100
+  closed.
+- **#76's diamond drag** (owner, 2026-12-22: option 3): a Quick Engrave setting on a V-bit, not a
+  tool kind. `diamond_drag` and `drag_pressure` (0.05–5 mm); the spindle is off (`M5`, never
+  `M3 S0`); the notes give the line's width and depth. On PR #123.
+- **Stack upkeep**: #73's test used `f64::sin`, which clippy refuses (`038f12b438`); the stack was
+  rebased, with #77's conflicts kept on both sides. The phase branch `phase/core-settings` is
+  `routing` merged with #117, #118 and #129's branches (one conflict in `laser_profile`: #88's
+  bridge warning, then #80's repeats, both kept).
+- **Laser Calibration Burn 0.2.1** (private repo, owner's word): its three buttons on the Routing
+  tab with their own icons, and in a menu; released with the zip.
+- **tooldb** (public, unreleased): #17 cutting data links its material and machine by id (PR #19,
+  `9693505`); #18 a library's hidden id is dropped on export and on a clashing import (PR #20,
+  `6d8e328`). Reviewed on their issues, merged, closed. A release waits on the owner.
+- **Reviews of #117–#129**: posted on #88, #85 and #72–#82. Findings:
+  - #118/#129 (important): #85's audit now counts Routing's read-only commands by their marker, so
+    #82's `routing.toolpath.select` and `routing.template.save` failed it on the merged tree. Fixed on
+    #129's branch (`fa82d82bb8`): both are read on a copy. The audit passes on the merged tree.
+  - #129 (nit): a template kept an inlay's unused V-carve start points, another design's curve ids
+    with them. Fixed (`b6cd9762bc`).
+  - #129 (important, merged tree): loading a template looked tools up by name, not by #97's
+    `tool_id`. The stack predates #97, so the fix is on `phase/core-settings` (`b5657b48c8`): id
+    first, then the name (another design's tools have ids of their own, so there it is the name).
+  - #125 (scope): pitch presets moved to their own issue, **#102**, so #78 can close when #125
+    merges.
+  - The rest are clean.
+- **#59's phase-end check** on `phase/core-settings` at `e8485a5c6f` (before the fixes above):
+  `CHECK EXIT: 1` (41 min, Local Build Server). Every step passed except the app tests: 3,264 of the
+  3,265 run passed, and the one failure was the copy-read audit above, now fixed (nextest stopped
+  before the last 41). The model came back healthy. A rerun on the fixed tip `b5657b48c8` is owed;
+  today's two checks are used, so it runs after midnight. The stack merges into `routing` once it
+  passes. #102 (pitch presets) and #99 stay open.
 
 ## Open questions
 (none; #4 decided 2026-12-11: `cavalier_contours` in `solidcore-toolpath`; #2's outcome recorded
