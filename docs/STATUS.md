@@ -40,7 +40,19 @@ overlapping circles that was picked alone was cut on its own line.
 The Toolpath form sorts picked shapes into sources in one place (#135, routing-solidcraft #166): nothing
 changes for users. Its GitHub build passed (lint, engine and window).
 
-`routing` is at `7701e7750c`.
+**Straight Inlay** is a new toolpath (#136, routing-solidcraft #167, `a939c25c1a`): a pocket and a matching
+plug with straight walls, cut by one end mill. Its icon was approved by the owner on 2026-12-24.
+**V-Carve Inlay fixed** (#147, routing-solidcraft #168, `5a1d35d4f2`): the plug of a shape inside another's
+hole was cut away. A margin of 0 is now refused, and a plug too near the sheet's edge is refused or said.
+GitHub runs 51505840593 and 51513077507 passed on the merged commits.
+
+**Now: the other toolpath types** (owner, 2026-12-24: "continue through the remaining toolpath types without
+stopping"), listed in #60. Two sessions share them and review each other's work: keyhole slot (#137),
+texture (#138), moulding (#139), sketch carving (#142) and drag knife (#144) in one; array copy (#140),
+merge (#141), laser picture (#143), drill bank (#145) and rotary rounding (#146) in the other. New icons are
+drafts until the owner has seen them all together.
+
+`routing` is at `5a1d35d4f2`.
 
 ## Builds
 
