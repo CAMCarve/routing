@@ -56,10 +56,11 @@ drafts until the owner has seen them all together.
 |---|---|
 | Array copy (#140) | Merged, #170, `d84ec2aa0e` |
 | Merge (#141) | Merged, #172, `5a137c5d00` |
-| Laser picture (#143) | Approved, #176; its build on the newest commit is running |
-| Drill bank (#145) | Approved, #177; it merges after #176 |
-| Rotary rounding (#146) | Written, being checked. Not tried on any real machine |
-| Keyhole slot, texture, moulding, sketch carving, drag knife (#137, #138, #139, #142, #144) | Written, being checked before their reviews |
+| Laser picture (#143) | Merged, #176 `39d9476d52`. Not tried on a real laser yet |
+| Drill bank (#145) | Merged, #177 `52be0aa3ec` |
+| Rotary rounding (#146) | Approved, #178; its build on the newest commit is running. Not tried on any real machine |
+| Texture (#138), sketch carving (#142) | Approved, #179 and #180, once their builds pass |
+| Keyhole slot (#137), moulding (#139), drag knife (#144) | Reviewed, #181, #182 and #183: changes requested |
 
 Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149, `7cb302c311`).
 
