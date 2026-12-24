@@ -19,7 +19,7 @@ builds stay where they are.
    do for this step), open CloudShell in us-west-2, upload `stack.yml` and run:
 
    ```sh
-   aws iam create-service-linked-role --aws-service-name spot.amazonaws.com   # "has been taken" is fine
+   aws iam create-service-linked-role --no-cli-pager --aws-service-name spot.amazonaws.com   # "has been taken" is fine
    aws cloudformation deploy --region us-west-2 --stack-name routing-builder \
      --template-file stack.yml --capabilities CAPABILITY_NAMED_IAM
    ```
@@ -106,9 +106,18 @@ Looked up 2026-12-23. Spot prices move: `run` prints the current one.
 | December to the 23rd, 870 minutes | $36.53, of which $20.00 billed | about $5.60 |
 | Standing, a month | none | about $0.50 for the image |
 
-The AWS figures assume the same build times. An m5 core may be slower than SC-Builder's, and each
-machine is billed for a minute or two of starting; at twice the time it would still be about a third
-of the price. GitHub's standard machines stay free for this public repository, and GitHub does not
+The AWS figures in the last rows assume the same build times. Measured on 2026-12-23, the same part
+(`lint`) with nothing saved from earlier builds, on two different commits:
+
+| | SC-Builder | AWS |
+| --- | --- | --- |
+| Preparing the machine | 121 s | under 1 s |
+| Format, Clippy and the repository checks | 833 s | 1,040 s |
+| The whole job | 16.8 min | 18.4 min |
+| Billed | 17 min, $0.71 | 19.4 min with starting and ending, about $0.12 |
+
+So an m5 core is about a quarter slower, the ready-made image wins most of that back, and the build
+costs about a sixth. GitHub's standard machines stay free for this public repository, and GitHub does not
 bill for self-hosted ones.
 
 Sources: CAMCarve's GitHub billing report; [AWS spot prices](https://aws.amazon.com/ec2/spot/pricing/);
