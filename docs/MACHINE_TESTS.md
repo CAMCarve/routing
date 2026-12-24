@@ -23,8 +23,8 @@ real: stop and check it.
 - **Probe, depth gauge, calipers.** An M20 × 1.5 bolt for test 06. The dragon photo image file
   for test 15 (the plugin embedded it; the native Photo V-carve dialog picks it from disk).
 - **The shapes are redrawn natively** (§3). The old `Carvepath test set.sc` design's toolpaths
-  cannot cut as they stand — their sources are the plugin's own sketches — but the import command
-  (`routing.import_carvepath`) shows what came over, and the shapes themselves are simple.
+  cannot cut as they stand (their sources are the plugin's own sketches), and the shapes themselves
+  are simple.
 
 ## 2. Setups (the ROUTING tab's dialogs)
 
@@ -216,8 +216,7 @@ smooth — the pass criteria are unchanged.
    the machine-setup laser keys, which are a P8.1 follow-up (the D1 Pro defaults cut without a
    write path; no command writes them yet) — a later test day.
 8. **The old design.** Its toolpaths cannot cut natively as they stand (plugin sketch sources);
-   the shapes are redrawn (§3). `routing.import_carvepath` is there to show what came over, if the
-   owner wants the comparison.
+   the shapes are redrawn (§3).
 
 ## 8. Results log
 

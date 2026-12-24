@@ -22,17 +22,19 @@ The whole of Routing was reviewed on 2026-12-23 and its findings filed as #108�
 |---|---|
 | 1, safe cutting (#108–#112) | Merged. Its check passed four of five parts; GitHub's machine dropped out during the tests part. Covered by the run of 2026-12-24, below. |
 | 2, the plugins keep the design's job | Merged: Lightbox, Cabinet Door and Euro Hinge. |
-| 3, warnings and forms (#113, #114) | Merged, except one part of #113: the checks don't show in the toolpath forms yet. |
+| 3, warnings and forms (#113, #114) | Merged. |
 | 4, forms (#115–#118) | Merged. |
-| 5, libraries, regeneration, commands (#119–#121) | Merged, except routing-solidcraft #157 (#121): Load template shows its warnings. |
-| 6, tidy and explain (#122–#124) | In review: routing-solidcraft #158, #159 and #160. Not started: fewer places to declare each toolpath setting (#123). |
+| 5, libraries, regeneration, commands (#119–#121) | Merged. |
+| 6, tidy and explain (#122–#124) | Merged, except part of #123: fewer places to declare each toolpath setting, and a check in each plugin that its copied files match. |
 
 **Urgent defect, fixed 2026-12-23 (#130, #131):** a Profile could not be given a sketch's edges, and could
 not cut the outside of a sketch whose shapes touch. routing-solidcraft #155 and #156. Existing Profiles
 of touching shapes now follow their joined outline. One of several regions with the same edges can't be
 picked alone yet: #132.
 
-`routing` is at `600bc299d2`.
+**The Carvepath importer is gone** (#133, owner, 2026-12-23: "drop it entirely. no longer needed").
+
+`routing` is at `5dce9111dd`.
 
 ## Builds
 
@@ -40,16 +42,16 @@ picked alone yet: #132.
   Mac, one at a time on each.
 - **Limits on long builds are lifted from 2026-12-23 to 2026-12-26** (owner). They apply again from
   2026-12-27.
-- `600bc299d2`, on the Mac: clippy, 219 Routing engine tests, 796 schema tests, 187 window tests, all
-  passed.
+- `5dce9111dd`, on the Mac: clippy, the feature tests, 200 Routing engine and 796 schema tests, 188
+  window Routing tests, the preview, `i18n` and icon tests and the repository checks, all passed.
 - #156 on the Local Build Server (`205c2f1375`): every step passed.
-- **Planned: 2026-12-24, 01:05**, on the Local Build Server: the phase-end check of stages 1 to 5
+- **Planned: 2026-12-24, 01:05**, on the Local Build Server: the phase-end check of stages 1 to 6
   (`base=phase-base/stage-1`), then the full CI. Its result goes here. Clippy over both whole workspaces
   on the Mac is still to run.
 
 ## Open questions
 
-- #122: does the Carvepath importer stay only in this fork? Recommended: yes.
+None.
 
 ## Waiting
 

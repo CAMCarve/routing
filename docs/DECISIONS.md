@@ -180,6 +180,5 @@ until decided. The ids D1–D6 come from `docs/IMPLEMENTATION_PLAN.md`, section 
   closed shapes; a cut on the line still follows each shape (#131).
 - **2026-12-23, owner: the plugins keep their copies of the files they share** ("keep it simple"), with a
   check that the copies match (#123).
-
-## Open
-- #122: whether the Carvepath importer stays only in this fork.
+- **2026-12-23, owner: the Carvepath importer is removed** ("drop it entirely. no longer needed"). It
+  replaces plan section 10's import and P10.1; the plan and the inventory keep their old text (#133).
