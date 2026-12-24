@@ -46,11 +46,11 @@ plug with straight walls, cut by one end mill. Its icon was approved by the owne
 hole was cut away. A margin of 0 is now refused, and a plug too near the sheet's edge is refused or said.
 GitHub runs 51505840593 and 51513077507 passed on the merged commits.
 
-**Now: the other toolpath types** (owner, 2026-12-24: "continue through the remaining toolpath types without
+**All the other toolpath types are merged** at `05458d0ce9` (owner, 2026-12-24: "continue through the remaining toolpath types without
 stopping"), listed in #60. Two sessions share them and review each other's work: keyhole slot (#137),
 texture (#138), moulding (#139), sketch carving (#142) and drag knife (#144) in one; array copy (#140),
 merge (#141), laser picture (#143), drill bank (#145) and rotary rounding (#146) in the other. New icons are
-drafts until the owner has seen them all together.
+drafts until the owner has decided on them: eight are waiting, listed on #60.
 
 | Toolpath | State |
 |---|---|
@@ -59,8 +59,14 @@ drafts until the owner has seen them all together.
 | Laser picture (#143) | Merged, #176 `39d9476d52`. Not tried on a real laser yet |
 | Drill bank (#145) | Merged, #177 `52be0aa3ec` |
 | Rotary rounding (#146) | Merged, #178 `cdfb4c4fb2`. Not tried on any real machine |
-| Texture (#138), sketch carving (#142) | Approved, #179 and #180. They merge in one chain with the three below |
-| Keyhole slot (#137), moulding (#139), drag knife (#144) | Approved after fixes, #181, #182 and #183, once their builds pass |
+| Keyhole slot (#137) | Merged, #181 `25247e43ac`. Not cut on a real machine yet |
+| Texture (#138) | Merged, #179 `6d78f0d57b`. Not cut on a real machine yet |
+| Moulding (#139) | Merged, #182 `45b96d572b`. Not cut on a real machine yet |
+| Drag knife (#144) | Merged, #183 `a8df67425c`. Not cut on a real machine yet |
+| Sketch carving (#142) | Merged, #180 `05458d0ce9`. Not cut on a real machine yet |
+
+The last five were built together: GitHub run 51592853589 passed on `0686ca47af`, which differs from
+`05458d0ce9` only by a leftover backup file, since deleted.
 
 Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149, `7cb302c311`).
 
@@ -90,8 +96,8 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 - **2026-12-24, on GitHub**: the phase-end check at `52be0aa3ec` (laser picture and drill bank in),
   run 51546050202. Four of its five parts passed. `tests` failed on 1 of 5,317:
   `skills::tests::this_repository_passes`, because the Routing skill page had passed 3,600 characters
-  (#154, fixed in routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again once
-  all the new toolpath types are in.
+  (#154, fixed in routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again at
+  `05458d0ce9`, with all the new toolpath types in: run 51598966143, started 2026-12-24.
 
 ## Open questions
 
