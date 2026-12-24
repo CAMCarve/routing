@@ -37,7 +37,10 @@ overlapping circles that was picked alone was cut on its own line.
 
 **The Carvepath importer is gone** (#133, owner, 2026-12-23: "drop it entirely. no longer needed").
 
-`routing` is at `d288283b2f`.
+The Toolpath form sorts picked shapes into sources in one place (#135, routing-solidcraft #166): nothing
+changes for users. Its GitHub build passed (lint, engine and window).
+
+`routing` is at `7701e7750c`.
 
 ## Builds
 
