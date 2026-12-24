@@ -25,12 +25,14 @@ The whole of Routing was reviewed on 2026-12-23 and its findings filed as #108�
 | 3, warnings and forms (#113, #114) | Merged. |
 | 4, forms (#115–#118) | Merged. |
 | 5, libraries, regeneration, commands (#119–#121) | Merged. |
-| 6, tidy and explain (#122–#124) | Merged, except part of #123: fewer places to declare each toolpath setting, and a check in each plugin that its copied files match. |
+| 6, tidy and explain (#122–#124) | Merged, except the last part of #123, one list of the fields each command takes: draft routing-solidcraft #164, not tested yet. The plugins' check that their copied files match is merged in all four. |
 
 **Urgent defect, fixed 2026-12-23 (#130, #131):** a Profile could not be given a sketch's edges, and could
 not cut the outside of a sketch whose shapes touch. routing-solidcraft #155 and #156. Existing Profiles
-of touching shapes now follow their joined outline. One of several regions with the same edges can't be
-picked alone yet: #132.
+of touching shapes now follow their joined outline. Tried in the running app at `5dce9111dd`: the outer
+and inner edges and an open line can be picked, and a sketch of touching shapes previews the joined cut.
+One of several regions with the same edges can't be picked alone yet (#132): draft routing-solidcraft
+#163, not tested yet.
 
 **The Carvepath importer is gone** (#133, owner, 2026-12-23: "drop it entirely. no longer needed").
 
