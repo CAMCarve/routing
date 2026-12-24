@@ -58,9 +58,9 @@ drafts until the owner has seen them all together.
 | Merge (#141) | Merged, #172, `5a137c5d00` |
 | Laser picture (#143) | Merged, #176 `39d9476d52`. Not tried on a real laser yet |
 | Drill bank (#145) | Merged, #177 `52be0aa3ec` |
-| Rotary rounding (#146) | Approved, #178; its build on the newest commit is running. Not tried on any real machine |
-| Texture (#138), sketch carving (#142) | Approved, #179 and #180, once their builds pass |
-| Keyhole slot (#137), moulding (#139), drag knife (#144) | Reviewed, #181, #182 and #183: changes requested |
+| Rotary rounding (#146) | Merged, #178 `cdfb4c4fb2`. Not tried on any real machine |
+| Texture (#138), sketch carving (#142) | Approved, #179 and #180. They merge in one chain with the three below |
+| Keyhole slot (#137), moulding (#139), drag knife (#144) | Approved after fixes, #181, #182 and #183, once their builds pass |
 
 Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149, `7cb302c311`).
 
@@ -90,7 +90,7 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 - **2026-12-24, on GitHub**: the phase-end check at `52be0aa3ec` (laser picture and drill bank in),
   run 51546050202. Four of its five parts passed. `tests` failed on 1 of 5,317:
   `skills::tests::this_repository_passes`, because the Routing skill page had passed 3,600 characters
-  (#154, routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again once
+  (#154, fixed in routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again once
   all the new toolpath types are in.
 
 ## Open questions
