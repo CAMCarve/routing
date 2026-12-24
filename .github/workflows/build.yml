@@ -174,7 +174,8 @@ jobs:
       # (US spelling, #157) and what a tool panel may lay out itself (#158).
       - name: Window rules
         if: matrix.part == 'window' && !cancelled()
-        run: ../scripts/github-step.sh 'Window rules' cargo test --locked -p solidcraft-ui-egui --lib -- i18n:: ui_kit_guard
+        run: |
+          ../scripts/github-step.sh 'Window rules' cargo test --locked -p solidcraft-ui-egui --lib -- i18n:: ui_kit_guard
       - name: Window scenarios (Routing)
         if: matrix.part == 'window' && !cancelled()
         run: ../scripts/github-step.sh 'Window scenarios' cargo test --timings --locked -p solidcraft-ui-egui --test scenarios -- rout
