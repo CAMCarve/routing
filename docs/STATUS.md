@@ -106,7 +106,7 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
   passed steps 1 to 18, and 42,465 of 42,473 tests. The 8 failures are known: 6 on SolidCraft's own list and
   2 from #86. Those 2 aren't on SolidCraft's list, so the run is marked failed and stops at step 19; the
   three steps after it were run on the Mac at `ef50a46289`, the merged code, and passed.
-- PR builds are getting the quick ones of these checks (#160).
+- PR builds now run the quick ones of these checks (#160).
 
 ## Open questions
 
