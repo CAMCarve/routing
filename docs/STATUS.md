@@ -32,7 +32,8 @@ not cut the outside of a sketch whose shapes touch. routing-solidcraft #155 and 
 of touching shapes now follow their joined outline. Tried in the running app at `5dce9111dd`: the outer
 and inner edges and an open line can be picked, and a sketch of touching shapes previews the joined cut.
 One of several regions with the same edges can now be picked alone (#132, routing-solidcraft #163), except
-one with a spline or an ellipse round it.
+one with a spline or an ellipse round it. Tried in the running app at `d288283b2f`: each area of two
+overlapping circles that was picked alone was cut on its own line.
 
 **The Carvepath importer is gone** (#133, owner, 2026-12-23: "drop it entirely. no longer needed").
 
@@ -51,7 +52,7 @@ one with a spline or an ellipse round it.
 - #156 on the Local Build Server (`205c2f1375`): every step passed.
 - **Planned: 2026-12-24, 01:05**, on the Local Build Server: the phase-end check of stages 1 to 6
   (`base=phase-base/stage-1`), then the full CI. Its result goes here. Clippy over both whole workspaces
-  on the Mac is still to run.
+  on the Mac passed at `d288283b2f`.
 
 ## Open questions
 
