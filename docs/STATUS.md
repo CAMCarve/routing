@@ -52,7 +52,16 @@ texture (#138), moulding (#139), sketch carving (#142) and drag knife (#144) in 
 merge (#141), laser picture (#143), drill bank (#145) and rotary rounding (#146) in the other. New icons are
 drafts until the owner has seen them all together.
 
-`routing` is at `5a1d35d4f2`.
+| Toolpath | State |
+|---|---|
+| Array copy (#140) | Merged, #170, `d84ec2aa0e` |
+| Merge (#141) | Merged, #172, `5a137c5d00` |
+| Laser picture (#143) | Approved, #176; its build on the newest commit is running |
+| Drill bank (#145) | Approved, #177; it merges after #176 |
+| Rotary rounding (#146) | Written, being checked. Not tried on any real machine |
+| Keyhole slot, texture, moulding, sketch carving, drag knife (#137, #138, #139, #142, #144) | Written, being checked before their reviews |
+
+Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149, `7cb302c311`).
 
 ## Builds
 
@@ -74,7 +83,8 @@ drafts until the owner has seen them all together.
   - the full CI stopped at its assets step on the missing attribution row for `routing_machine_list.svg`
     (#149, routing-solidcraft #173).
 
-  Every other step of the check passed. Both are run again once #175 and #173 are merged.
+  Every other step of the check passed. #175 and #173 are merged since. Both run again once
+  the laser picture and the drill bank are in.
   Clippy over both whole workspaces on the Mac passed at `d288283b2f`.
 
 ## Open questions
