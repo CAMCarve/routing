@@ -87,6 +87,11 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
   Every other step of the check passed. #175 and #173 are merged since. Both run again once
   the laser picture and the drill bank are in.
   Clippy over both whole workspaces on the Mac passed at `d288283b2f`.
+- **2026-12-24, on GitHub**: the phase-end check at `52be0aa3ec` (laser picture and drill bank in),
+  run 51546050202. Four of its five parts passed. `tests` failed on 1 of 5,317:
+  `skills::tests::this_repository_passes`, because the Routing skill page had passed 3,600 characters
+  (#154, routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again once
+  all the new toolpath types are in.
 
 ## Open questions
 
