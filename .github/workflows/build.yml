@@ -153,10 +153,14 @@ jobs:
         if: matrix.part == 'lint' && !cancelled()
         run: |
           code=0
-          for c in layers app-geometry maths-copies lists; do
+          for c in layers app-geometry maths-copies lists assets skills ui-text-ids; do
             ../scripts/github-step.sh "xtask $c" cargo xtask "$c" || code=1
           done
           exit $code
+      # The full CI's icon rules: six new icons broke them unseen until it ran (#156).
+      - name: Icon rules
+        if: matrix.part == 'lint' && !cancelled()
+        run: ../scripts/github-step.sh 'Icon rules' python3 -B crates/look/icons/design/tools/lint_icons.py
       - name: Feature crate tests
         if: matrix.part == 'engine'
         run: ../scripts/github-step.sh 'Feature crate tests' cargo test --timings --locked -p solidcraft-feature-routing
@@ -166,6 +170,12 @@ jobs:
       - name: Window tests (Routing)
         if: matrix.part == 'window'
         run: ../scripts/github-step.sh 'Window tests' cargo test --timings --locked -p solidcraft-ui-egui --lib -- rout
+      # Whole-window rules a Routing change can break, whose tests don't name Routing: the texts
+      # (US spelling, #157) and what a tool panel may lay out itself (#158).
+      - name: Window rules
+        if: matrix.part == 'window' && !cancelled()
+        run: |
+          ../scripts/github-step.sh 'Window rules' cargo test --locked -p solidcraft-ui-egui --lib -- i18n:: ui_kit_guard
       - name: Window scenarios (Routing)
         if: matrix.part == 'window' && !cancelled()
         run: ../scripts/github-step.sh 'Window scenarios' cargo test --timings --locked -p solidcraft-ui-egui --test scenarios -- rout
