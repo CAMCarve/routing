@@ -20,15 +20,16 @@ Routing comes with CAMCarve's copy of SolidCraft, built from source. The
 [latest release](https://github.com/CAMCarve/routing/releases/latest) names the tag of
 routing-solidcraft to build; the `routing` branch has the newest code.
 
-1. Install Rust 1.95 or newer ([rustup](https://rustup.rs)). SolidCraft's
+1. Install Rust with [rustup](https://rustup.rs): it fetches the version the code pins. SolidCraft's
    [docs/building.md](https://github.com/CAMCarve/routing-solidcraft/blob/routing/docs/building.md)
-   lists what each platform needs.
+   lists what else each platform needs.
 2. Get the code and build it:
    ```sh
    git clone -b routing https://github.com/CAMCarve/routing-solidcraft.git
    cd routing-solidcraft
    cargo run --release -p solidcraft
    ```
+   For a release, use its tag in place of `routing`.
 3. Open the **Routing** tab. Its Job Setup, Machine Setup, tools, toolpaths and G-code export are
    built in. No plugins are needed.
 
@@ -39,10 +40,8 @@ routing-solidcraft to build; the `routing` branch has the newest code.
 **Plugins › Install Plugin…**. Their versions made for Carvepath are deprecated.
 
 **Coming from Carvepath**: Carvepath and its Export G-code plugin are deprecated, with Routing
-replacing them. Open a design that has Carvepath toolpaths and press **Import Carvepath Data** on the
-Routing tab. Its toolpaths come into Routing, and the import lists any it can't bring (a laser
-toolpath, for one) or that need their shapes picked again. Then uninstall the two Carvepath
-plugins.
+replacing them. Routing can't import Carvepath toolpaths: the shapes stay in the design,
+and you make the toolpaths again on the Routing tab. Then uninstall the two Carvepath plugins.
 
 ## License
 
