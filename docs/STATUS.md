@@ -65,9 +65,17 @@ drafts until the owner has seen them all together.
   tests, the forms' screenshots and the repository checks, all passed. The feature, core, engine, schema
   and 188 window tests ran one test-only fix earlier.
 - #156 on the Local Build Server (`205c2f1375`): every step passed.
-- **Planned: 2026-12-24, 01:05**, on the Local Build Server: the phase-end check of stages 1 to 6
-  (`base=phase-base/stage-1`), then the full CI. Its result goes here. Clippy over both whole workspaces
-  on the Mac passed at `d288283b2f`.
+- **2026-12-24, 01:17 to 02:03**, on the Local Build Server: the phase-end check of stages 1 to 6
+  (`base=phase-base/stage-1`, `e848dcccaf`) **failed**, and so did the full CI after it. Two causes:
+  - one app test, `manage_dialogs_tests::a_blank_design_seeded_earlier_takes_the_library_opened_last`.
+    It's a real bug: a blank design kept the first library it was given when New Design ran with another
+    one remembered, because the library id that #98 added was left out of the check (#151,
+    routing-solidcraft #175);
+  - the full CI stopped at its assets step on the missing attribution row for `routing_machine_list.svg`
+    (#149, routing-solidcraft #173).
+
+  Every other step of the check passed. Both are run again once #175 and #173 are merged.
+  Clippy over both whole workspaces on the Mac passed at `d288283b2f`.
 
 ## Open questions
 
@@ -77,7 +85,12 @@ None.
 
 - #61: when SolidCraft gives canvases permanent ids, Routing's links to canvases must convert too.
 - #86: four upstream tests fail on GitHub's Ubuntu 26.04 machine in the full CI.
-- #60: new toolpath types are on hold until the owner says so.
+- **Provisional choices on the new toolpath types**, for the owner to confirm or change:
+  - The starter drag knife (#144) has no cutting data, because there is no card, vinyl or foam material
+    yet. Adding such materials is the owner's call.
+  - A drag knife always runs with the spindle off (speed 0, M5). A drag knife whose cutting data asks for
+    a speed is refused in the library.
+  - The laser picture (#143) has not been tried on a real laser yet.
 
 ## Found in the old projects
 
