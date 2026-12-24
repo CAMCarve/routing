@@ -25,18 +25,18 @@ The whole of Routing was reviewed on 2026-12-23 and its findings filed as #108�
 | 3, warnings and forms (#113, #114) | Merged. |
 | 4, forms (#115–#118) | Merged. |
 | 5, libraries, regeneration, commands (#119–#121) | Merged. |
-| 6, tidy and explain (#122–#124) | Merged, except the last part of #123, one list of the fields each command takes: draft routing-solidcraft #164, not tested yet. The plugins' check that their copied files match is merged in all four. |
+| 6, tidy and explain (#122–#124) | Merged, with the plugins' check that their copied files match. |
 
 **Urgent defect, fixed 2026-12-23 (#130, #131):** a Profile could not be given a sketch's edges, and could
 not cut the outside of a sketch whose shapes touch. routing-solidcraft #155 and #156. Existing Profiles
 of touching shapes now follow their joined outline. Tried in the running app at `5dce9111dd`: the outer
 and inner edges and an open line can be picked, and a sketch of touching shapes previews the joined cut.
-One of several regions with the same edges can't be picked alone yet (#132): draft routing-solidcraft
-#163, not tested yet.
+One of several regions with the same edges can now be picked alone (#132, routing-solidcraft #163), except
+one with a spline or an ellipse round it.
 
 **The Carvepath importer is gone** (#133, owner, 2026-12-23: "drop it entirely. no longer needed").
 
-`routing` is at `5dce9111dd`.
+`routing` is at `d288283b2f`.
 
 ## Builds
 
@@ -44,8 +44,10 @@ One of several regions with the same edges can't be picked alone yet (#132): dra
   Mac, one at a time on each.
 - **Limits on long builds are lifted from 2026-12-23 to 2026-12-26** (owner). They apply again from
   2026-12-27.
-- `5dce9111dd`, on the Mac: clippy, the feature tests, 200 Routing engine and 796 schema tests, 188
-  window Routing tests, the preview, `i18n` and icon tests and the repository checks, all passed.
+- `d288283b2f`, on the Mac: clippy on the Routing packages, the feature and core tests, 45 `doc` Routing
+  and 228 `doc` format tests, 200 Routing engine and 796 schema tests, 188 window Routing and 361 preview
+  tests, the forms' screenshots and the repository checks, all passed. The feature, core, engine, schema
+  and 188 window tests ran one test-only fix earlier.
 - #156 on the Local Build Server (`205c2f1375`): every step passed.
 - **Planned: 2026-12-24, 01:05**, on the Local Build Server: the phase-end check of stages 1 to 6
   (`base=phase-base/stage-1`), then the full CI. Its result goes here. Clippy over both whole workspaces
