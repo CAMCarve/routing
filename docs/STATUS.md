@@ -49,8 +49,8 @@ GitHub runs 51505840593 and 51513077507 passed on the merged commits.
 **All the other toolpath types are merged** at `05458d0ce9` (owner, 2026-12-24: "continue through the remaining toolpath types without
 stopping"), listed in #60. Two sessions share them and review each other's work: keyhole slot (#137),
 texture (#138), moulding (#139), sketch carving (#142) and drag knife (#144) in one; array copy (#140),
-merge (#141), laser picture (#143), drill bank (#145) and rotary rounding (#146) in the other. New icons are
-drafts until the owner has decided on them: eight are waiting, listed on #60.
+merge (#141), laser picture (#143), drill bank (#145) and rotary rounding (#146) in the other. The owner has
+approved every new icon.
 
 | Toolpath | State |
 |---|---|
@@ -96,8 +96,17 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 - **2026-12-24, on GitHub**: the phase-end check at `52be0aa3ec` (laser picture and drill bank in),
   run 51546050202. Four of its five parts passed. `tests` failed on 1 of 5,317:
   `skills::tests::this_repository_passes`, because the Routing skill page had passed 3,600 characters
-  (#154, fixed in routing-solidcraft #185). The run stopped there, with 79 tests not started. It runs again at
-  `05458d0ce9`, with all the new toolpath types in: run 51598966143, started 2026-12-24.
+  (#154, fixed in routing-solidcraft #185). The run stopped there, with 79 tests not started. It ran again at
+  `05458d0ce9`, with all the new toolpath types in, and **passed**: run 51598966143, all five parts (the
+  window part on its second try, after GitHub lost its first machine).
+- **2026-12-24, the full CI** on the Local Build Server, against `phase-base/stage-1`. It found four slips
+  that the PR builds and the phase-end check don't look for: icon line styles (#156), British spelling (#157; the button
+  is now "Molding"), a window in a tool panel's file and the generated icon list (#158), and 18 commands
+  missing from the kernel-case list (#159). All are fixed and merged at `70b48f8555`. At `bec3608a47` it
+  passed steps 1 to 18, and 42,465 of 42,473 tests. The 8 failures are known: 6 on SolidCraft's own list and
+  2 from #86. Those 2 aren't on SolidCraft's list, so the run is marked failed and stops at step 19; the
+  three steps after it were run on the Mac at `ef50a46289`, the merged code, and passed.
+- PR builds are getting the quick ones of these checks (#160).
 
 ## Open questions
 
