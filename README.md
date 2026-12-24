@@ -16,7 +16,9 @@ Start: `bash scripts/setup.sh`, then read `AGENTS.md`.
 
 ## Install
 
-Routing has no release yet: it comes with CAMCarve's copy of SolidCraft, built from source.
+Routing comes with CAMCarve's copy of SolidCraft, built from source. The
+[latest release](https://github.com/CAMCarve/routing/releases/latest) names the tag of
+routing-solidcraft to build; the `routing` branch has the newest code.
 
 1. Install Rust 1.95 or newer ([rustup](https://rustup.rs)). SolidCraft's
    [docs/building.md](https://github.com/CAMCarve/routing-solidcraft/blob/routing/docs/building.md)
