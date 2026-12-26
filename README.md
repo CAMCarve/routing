@@ -16,6 +16,10 @@ Start: `bash scripts/setup.sh`, then read `AGENTS.md`.
 
 ## Install
 
+**New to building software?** Follow the illustrated
+[step-by-step guide](docs/install-guide.md): it covers Mac, Windows and Linux, from the first
+download to installing the plugins. The short version follows.
+
 Routing comes with CAMCarve's copy of SolidCraft, built from source. The
 [latest release](https://github.com/CAMCarve/routing/releases/latest) names the tag of
 routing-solidcraft to build; the `routing` branch has the newest code.
