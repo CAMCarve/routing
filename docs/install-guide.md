@@ -10,17 +10,20 @@ add the CAMCarve plugins. Copy each command exactly; you don't need to understan
 toolpaths and G-code.*
 
 > [!WARNING]
-> **This copy is still called SolidCraft.** Routing is not part of SolidCraft's own releases yet,
-> so the app you build has SolidCraft's name. If you already have SolidCraft installed, this
-> replaces it. Your designs, settings and plugins stay where they are, and both versions use them.
-> A copy you build yourself never offers SolidCraft's own updates.
+> **This is CAMCarve's copy of SolidCraft, not a SolidCraft release.** SolidCraft's maintainers
+> have not reviewed it. It still carries SolidCraft's name, so:
+> - **Report problems in [Routing's issues](https://github.com/CAMCarve/routing/issues)**, not with
+>   the app's **Report a bug** button, which goes to SolidCraft's maintainers.
+> - On a Mac, installing it replaces an installed SolidCraft. On every computer it shares
+>   SolidCraft's settings and plugins; your designs stay where they are.
+> - A copy you build yourself never offers SolidCraft's own updates.
 
 **What you need**
 
 | | |
 |---|---|
 | A computer | A Mac (Apple silicon or Intel), Windows 10 or 11, or Linux |
-| Free disk space | About **25 GB** while building. The finished app is much smaller. |
+| Free disk space | About **25 GB** while building, **45 GB** on a Mac if you do both Step 4 and Step 5. The finished app is much smaller. |
 | Internet | To download the tools and the code |
 | Time | About an hour the first time, most of it waiting |
 
@@ -156,8 +159,8 @@ itself during the first build.
 
 ## Step 3: Get the code
 
-This downloads Routing's code into a new folder called `routing-solidcraft` in your home folder,
-then moves the terminal into that folder. It is the same on every computer:
+This downloads Routing's code (about 1.5 GB) into a new folder called `routing-solidcraft` in your
+home folder, then moves the terminal into that folder. It is the same on every computer:
 
 ```sh
 cd ~
@@ -218,9 +221,10 @@ bash packaging/macos/package.sh --arch aarch64
 On an **Intel** Mac, use `--arch x86_64` instead. (Not sure which you have? Open the Apple menu ›
 **About This Mac**: it says *Chip Apple M…* or *Processor Intel*.)
 
-This builds SolidCraft again, in the form a Mac app needs, so expect another long wait. (If you
-know you want the app, you can skip Step 4 on a Mac and run this instead.) When it ends with
-`==> done`:
+This builds SolidCraft again, in the form a Mac app needs, so expect another long wait and about
+20 GB more disk space. (If you know you want the app, you can skip Step 4 on a Mac and run this
+instead. Short of space? Run `cargo clean` first: it deletes Step 4's build files.) When it ends
+with `==> done`:
 
 ![Installing on a Mac: make the disk image, double-click it, and drag SolidCraft onto Applications](images/install/mac-install.svg)
 
@@ -248,8 +252,8 @@ The build from Step 4 is already a working program:
    explorer target\release
    ```
 
-2. Right-click **solidcraft.exe** › **Show more options** › **Send to** › **Desktop (create
-   shortcut)**.
+2. Right-click **solidcraft.exe**, then **Send to** › **Desktop (create shortcut)**. (On Windows
+   11, **Send to** is under **Show more options**.)
 3. Start SolidCraft from that shortcut. You can also drag the shortcut onto the Start menu or the
    taskbar.
 
@@ -268,6 +272,15 @@ install -Dm755 target/release/solidcraft ~/.local/bin/solidcraft
 
 Then type `solidcraft` in a terminal to start it. (If it says *command not found*, log out and back
 in once: most systems add `~/.local/bin` to the search path when it exists.)
+
+To start it from your apps menu as well, add a menu entry:
+
+```sh
+mkdir -p ~/.local/share/applications
+printf '[Desktop Entry]\nType=Application\nName=SolidCraft (Routing)\nExec=%s\nTerminal=false\nCategories=Graphics;Engineering;\n' "$HOME/.local/bin/solidcraft" > ~/.local/share/applications/solidcraft-routing.desktop
+```
+
+**SolidCraft (Routing)** then appears with your other apps.
 
 </details>
 
@@ -306,7 +319,9 @@ Workshop. Check that the second line names **github.com/CAMCarve/…**.
 
 ![The Install plugin review screen for CAMCarve Lightbox Frame 0.7.0, with the Install button ringed](images/install/install-review.png)
 
-**e. Repeat b to d** for each plugin you want. They are listed under **Installed**:
+**e. Repeat b to d** for each plugin you want. They are listed under **Installed**. *Approved for
+nothing yet* under each one is normal: that line lists extra access, such as folders, and these
+plugins ask for none.
 
 ![Preferences, Plugins page with four CAMCarve plugins installed](images/install/plugins-installed.png)
 
@@ -368,6 +383,7 @@ To update a plugin, install it again from its URL (Step 6): the newer version re
 | What you see | What to do |
 |---|---|
 | `command not found: cargo` or `cargo is not recognized` | Close the terminal and open a new one. Still there? Run the Rust installer again (Step 2). |
+| `rustup could not choose a version of cargo to run` | Run `rustup default stable`, then try again. |
 | `xcrun: error: invalid active developer path` (Mac) | The command-line tools are missing: run `xcode-select --install`. |
 | `linker 'link.exe' not found` (Windows) | The C++ build tools are missing: run Step 2's third `winget` command. |
 | `The system library 'dbus-1' … was not found` (Linux) | Install `libdbus-1-dev` (Ubuntu, Debian) or `dbus-devel` (Fedora). |

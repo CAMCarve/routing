@@ -30,7 +30,7 @@
       <circle cy="95" r="48" fill="#2f7de1"/>
       <text y="112" font-size="48" font-weight="700" fill="#fff">3</text>
       <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Get the code</text>
-      <text y="208" font-size="17" fill="#5b6b7f">2 minutes</text>
+      <text y="208" font-size="17" fill="#5b6b7f">2–10 minutes</text>
     </g>
     <g transform="translate(688 0)">
       <circle cy="95" r="48" fill="#e0861a"/>
@@ -42,7 +42,7 @@
       <circle cy="95" r="48" fill="#2f7de1"/>
       <text y="112" font-size="48" font-weight="700" fill="#fff">5</text>
       <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Install the app</text>
-      <text y="208" font-size="17" fill="#5b6b7f">5–30 minutes</text>
+      <text y="208" font-size="17" fill="#5b6b7f">5 min; on a Mac 20–60</text>
     </g>
     <g transform="translate(1080 0)">
       <circle cy="95" r="48" fill="#2a9d61"/>

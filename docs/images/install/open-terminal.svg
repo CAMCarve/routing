@@ -36,6 +36,6 @@
     <text x="1064" y="126" text-anchor="middle" font-size="28" fill="#5b6b7f">+</text>
     <use href="#key" x="1075" y="86"/><text x="1118" y="125" text-anchor="middle" font-size="22" fill="#1d2a3a">T</text>
     <text x="1000" y="205" text-anchor="middle" font-size="19" fill="#5b6b7f">or find <tspan font-weight="700" fill="#1d2a3a">Terminal</tspan> in your apps</text>
-    <text x="1000" y="262" text-anchor="middle" font-size="19" fill="#5b6b7f">(Ubuntu, Mint, Fedora and most others)</text>
+    <text x="1000" y="262" text-anchor="middle" font-size="19" fill="#5b6b7f">(Ubuntu, Mint and many others)</text>
   </g>
 </svg>
