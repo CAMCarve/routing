@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>What the build looks like in the terminal: many Compiling lines, then Finished and Running, and then SolidCraft opens</title>
+  <rect x="10" y="10" width="790" height="410" rx="14" fill="#1e2430"/>
+  <rect x="10" y="10" width="790" height="44" rx="14" fill="#2b3240"/>
+  <rect x="10" y="40" width="790" height="14" fill="#2b3240"/>
+  <circle cx="40" cy="32" r="8" fill="#ff5f57"/><circle cx="66" cy="32" r="8" fill="#febc2e"/><circle cx="92" cy="32" r="8" fill="#28c840"/>
+  <text x="405" y="38" text-anchor="middle" font-size="17" fill="#aab4c3">Terminal: routing-solidcraft</text>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19">
+    <text x="34" y="94" fill="#7ee787">$ <tspan fill="#e6edf3">cargo run --release -p solidcraft</tspan></text>
+    <text x="34" y="132" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">   Compiling</tspan> proc-macro2 v1.0.107</text>
+    <text x="34" y="162" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">   Compiling</tspan> serde v1.0.230</text>
+    <text x="34" y="192" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">   Compiling</tspan> solidcraft-engine-routing v0.69.0</text>
+    <text x="34" y="226" fill="#8b949e">   … hundreds more lines like these …</text>
+    <text x="34" y="260" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">   Compiling</tspan> solidcraft v0.69.0</text>
+    <text x="34" y="306" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">    Finished</tspan> `release` profile [optimized] target(s) in 31m 04s</text>
+    <text x="34" y="336" fill="#e6edf3"><tspan fill="#7ee787" font-weight="700">     Running</tspan> `target/release/solidcraft`</text>
+    <rect x="34" y="364" width="12" height="24" fill="#e6edf3"/>
+  </g>
+  <g stroke="#e0861a" stroke-width="3" fill="none">
+    <path d="M770 112 h16 v156 h-16"/>
+    <path d="M770 284 h16 v62 h-16"/>
+  </g>
+  <g font-size="20">
+    <text x="820" y="168" font-weight="700" fill="#1d2a3a">The long part</text>
+    <text x="820" y="196" fill="#4a5a6e">20 to 60 minutes the first time.</text>
+    <text x="820" y="222" fill="#4a5a6e">Leave the window open and wait.</text>
+    <text x="820" y="248" fill="#4a5a6e">Later builds take a few minutes.</text>
+    <text x="820" y="306" font-weight="700" fill="#2a9d61">Done</text>
+    <text x="820" y="334" fill="#4a5a6e">SolidCraft opens in its own window.</text>
+    <text x="820" y="360" fill="#4a5a6e">Closing it brings the terminal back.</text>
+  </g>
+</svg>

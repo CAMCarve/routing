@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>The six steps: open a terminal, install the tools, get the code, build it, install the app, add the plugins</title>
+  <rect width="1200" height="250" rx="16" fill="#f4f7fb"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#9bb0c9"/>
+    </marker>
+  </defs>
+  <g stroke="#9bb0c9" stroke-width="4" marker-end="url(#a)">
+    <line x1="152" y1="95" x2="228" y2="95"/>
+    <line x1="348" y1="95" x2="424" y2="95"/>
+    <line x1="544" y1="95" x2="620" y2="95"/>
+    <line x1="740" y1="95" x2="816" y2="95"/>
+    <line x1="936" y1="95" x2="1012" y2="95"/>
+  </g>
+  <g text-anchor="middle">
+    <g transform="translate(100 0)">
+      <circle cy="95" r="48" fill="#2f7de1"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">1</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Open a terminal</text>
+      <text y="208" font-size="17" fill="#5b6b7f">1 minute</text>
+    </g>
+    <g transform="translate(296 0)">
+      <circle cy="95" r="48" fill="#2f7de1"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">2</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Install the tools</text>
+      <text y="208" font-size="17" fill="#5b6b7f">10–20 minutes, once</text>
+    </g>
+    <g transform="translate(492 0)">
+      <circle cy="95" r="48" fill="#2f7de1"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">3</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Get the code</text>
+      <text y="208" font-size="17" fill="#5b6b7f">2–10 minutes</text>
+    </g>
+    <g transform="translate(688 0)">
+      <circle cy="95" r="48" fill="#e0861a"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">4</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Build and try it</text>
+      <text y="208" font-size="17" fill="#5b6b7f">20–60 minutes</text>
+    </g>
+    <g transform="translate(884 0)">
+      <circle cy="95" r="48" fill="#2f7de1"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">5</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Install the app</text>
+      <text y="208" font-size="17" fill="#5b6b7f">5 min; on a Mac 20–60</text>
+    </g>
+    <g transform="translate(1080 0)">
+      <circle cy="95" r="48" fill="#2a9d61"/>
+      <text y="112" font-size="48" font-weight="700" fill="#fff">6</text>
+      <text y="180" font-size="21" font-weight="600" fill="#1d2a3a">Add the plugins</text>
+      <text y="208" font-size="17" fill="#5b6b7f">5 minutes</text>
+    </g>
+  </g>
+</svg>

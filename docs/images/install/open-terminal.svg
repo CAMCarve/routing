@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Opening a terminal: on a Mac press Command and Space, type Terminal and press Return; on Windows open Start, type PowerShell and press Enter; on Linux press Control, Alt and T</title>
+  <defs>
+    <g id="key">
+      <rect width="86" height="60" rx="10" fill="#fff" stroke="#9bb0c9" stroke-width="2"/>
+      <rect x="4" y="50" width="78" height="6" rx="3" fill="#dfe7f1"/>
+    </g>
+  </defs>
+  <g>
+    <rect x="10" y="10" width="380" height="280" rx="16" fill="#f4f7fb"/>
+    <text x="200" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#1d2a3a">Mac</text>
+    <use href="#key" x="85" y="86"/><text x="128" y="125" text-anchor="middle" font-size="22" fill="#1d2a3a">⌘ cmd</text>
+    <text x="200" y="126" text-anchor="middle" font-size="28" fill="#5b6b7f">+</text>
+    <use href="#key" x="229" y="86"/><text x="272" y="125" text-anchor="middle" font-size="20" fill="#1d2a3a">space</text>
+    <rect x="60" y="176" width="280" height="44" rx="10" fill="#fff" stroke="#2f7de1" stroke-width="2"/>
+    <text x="80" y="205" font-size="20" fill="#5b6b7f">🔍</text>
+    <text x="112" y="206" font-size="21" fill="#1d2a3a">Terminal</text>
+    <text x="200" y="262" text-anchor="middle" font-size="19" fill="#5b6b7f">type <tspan font-weight="700" fill="#1d2a3a">Terminal</tspan>, press <tspan font-weight="700" fill="#1d2a3a">Return</tspan></text>
+  </g>
+  <g>
+    <rect x="410" y="10" width="380" height="280" rx="16" fill="#f4f7fb"/>
+    <text x="600" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#1d2a3a">Windows</text>
+    <use href="#key" x="557" y="86"/>
+    <g transform="translate(583 100)" fill="#2f7de1"><rect width="15" height="15"/><rect x="18" width="15" height="15"/><rect y="18" width="15" height="15"/><rect x="18" y="18" width="15" height="15"/></g>
+    <rect x="460" y="176" width="280" height="44" rx="10" fill="#fff" stroke="#2f7de1" stroke-width="2"/>
+    <text x="480" y="205" font-size="20" fill="#5b6b7f">🔍</text>
+    <text x="512" y="206" font-size="21" fill="#1d2a3a">PowerShell</text>
+    <text x="600" y="262" text-anchor="middle" font-size="19" fill="#5b6b7f">type <tspan font-weight="700" fill="#1d2a3a">PowerShell</tspan>, press <tspan font-weight="700" fill="#1d2a3a">Enter</tspan></text>
+  </g>
+  <g>
+    <rect x="810" y="10" width="380" height="280" rx="16" fill="#f4f7fb"/>
+    <text x="1000" y="56" text-anchor="middle" font-size="26" font-weight="700" fill="#1d2a3a">Linux</text>
+    <use href="#key" x="839" y="86"/><text x="882" y="125" text-anchor="middle" font-size="22" fill="#1d2a3a">ctrl</text>
+    <text x="946" y="126" text-anchor="middle" font-size="28" fill="#5b6b7f">+</text>
+    <use href="#key" x="957" y="86"/><text x="1000" y="125" text-anchor="middle" font-size="22" fill="#1d2a3a">alt</text>
+    <text x="1064" y="126" text-anchor="middle" font-size="28" fill="#5b6b7f">+</text>
+    <use href="#key" x="1075" y="86"/><text x="1118" y="125" text-anchor="middle" font-size="22" fill="#1d2a3a">T</text>
+    <text x="1000" y="205" text-anchor="middle" font-size="19" fill="#5b6b7f">or find <tspan font-weight="700" fill="#1d2a3a">Terminal</tspan> in your apps</text>
+    <text x="1000" y="262" text-anchor="middle" font-size="19" fill="#5b6b7f">(Ubuntu, Mint and many others)</text>
+  </g>
+</svg>
