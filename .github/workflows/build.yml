@@ -171,11 +171,13 @@ jobs:
         if: matrix.part == 'window'
         run: ../scripts/github-step.sh 'Window tests' cargo test --timings --locked -p solidcraft-ui-egui --lib -- rout
       # Whole-window rules a Routing change can break, whose tests don't name Routing: the texts
-      # (US spelling, #157) and what a tool panel may lay out itself (#158).
+      # (US spelling, #157), what a tool panel may lay out itself (#158), the help every ribbon
+      # command needs (command_help) and the ribbon's layout (workspace; the render and drawing
+      # workspaces' own tests are skipped).
       - name: Window rules
         if: matrix.part == 'window' && !cancelled()
         run: |
-          ../scripts/github-step.sh 'Window rules' cargo test --locked -p solidcraft-ui-egui --lib -- i18n:: ui_kit_guard
+          ../scripts/github-step.sh 'Window rules' cargo test --locked -p solidcraft-ui-egui --lib -- i18n:: ui_kit_guard command_help:: workspace:: --skip render_workspace:: --skip drawing_workspace::
       - name: Window scenarios (Routing)
         if: matrix.part == 'window' && !cancelled()
         run: ../scripts/github-step.sh 'Window scenarios' cargo test --timings --locked -p solidcraft-ui-egui --test scenarios -- rout
