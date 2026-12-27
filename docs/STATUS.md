@@ -76,9 +76,11 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 | Issue | What | Merged |
 |---|---|---|
 | #169 | The Toolpaths panel is gone; the Browser's Toolpaths folder holds its rows and actions | merged earlier (see #169) |
-| #172 | Ribbon sections Sketch, Job, Libraries, Toolpaths, Output; Machine Setup renamed **CNC Setup** (owner, 2026-12-25); the Tool Library button and panel named **Tools** | routing-solidcraft #195, `ae001bd6cb` |
+| #172 | Ribbon sections Sketch, Job, Libraries, Toolpaths, Output; Machine Setup renamed **CNC Setup** (owner, 2026-12-25); the Tool Library button and panel named **Tools** (owner confirmed, 2026-12-27) | routing-solidcraft #195, `ae001bd6cb` |
 | #170 | Tools, Materials and Machines built from the UI kit, docked as three tabs of one card on the right, shown on the Routing tab only; New in the header, the rest in its ⋯ menu; empty job chips read "No material" / "No machine" | routing-solidcraft #196, `3f2fd05152` |
 | #171 | Drag a toolpath row in the Browser to change the cutting order (one undo step; Esc cancels) | routing-solidcraft #197, `fe694d84fc` |
+| #179 | Job Setup's *Manage materials…* button removed; the Materials panel is on the ribbon | routing-solidcraft #198, `d941853d43` |
+| #180 | A new job's Job Setup opens with *Size to part* off, so Width and Height show until it is turned on (the engine command still fits the part) | routing-solidcraft #198, `d941853d43` |
 
 The phase-end `check.sh` for this work has not run yet. Follow-ups: #173, #174, #175 (a flaky form
 test, `a_form_warns_of_what_the_export_asks_about`, about one run in four, on `routing` too), #177 and #178.
@@ -123,9 +125,12 @@ test, `a_form_warns_of_what_the_export_asks_about`, about one run in four, on `r
 
 ## Open questions
 
-- #176: the libraries card as tabs (now) or columns, and what to do about the Job Setup form covering
-  the card's header (recommended: set the form aside).
-- The name **Tools** for the Tool Library (#172): proposed, waiting for the owner's word.
+Answered by the owner on 2026-12-27:
+- #176: the libraries open as tabs of one card (the current default). The Job Setup form question went away with #179.
+- The name **Tools** for the Tool Library (#172) stays.
+- #181: a new job's material size stays at a fixed 300 × 200 mm; it is not taken from the part.
+
+No questions are waiting for the owner now.
 
 ## Waiting
 
