@@ -70,6 +70,19 @@ The last five were built together: GitHub run 51592853589 passed on `0686ca47af`
 
 Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149, `7cb302c311`).
 
+**The Routing tab's UI rework** (#169–#172, planned from the 2026-12-25 UI/UX review), all merged into
+`routing`. Each passed its GitHub build (lint, engine, window), and each review is on its issue.
+
+| Issue | What | Merged |
+|---|---|---|
+| #169 | The Toolpaths panel is gone; the Browser's Toolpaths folder holds its rows and actions | merged earlier (see #169) |
+| #172 | Ribbon sections Sketch, Job, Libraries, Toolpaths, Output; Machine Setup renamed **CNC Setup** (owner, 2026-12-25); the Tool Library button and panel named **Tools** | routing-solidcraft #195, `ae001bd6cb` |
+| #170 | Tools, Materials and Machines built from the UI kit, docked as three tabs of one card on the right, shown on the Routing tab only; New in the header, the rest in its ⋯ menu; empty job chips read "No material" / "No machine" | routing-solidcraft #196, `3f2fd05152` |
+| #171 | Drag a toolpath row in the Browser to change the cutting order (one undo step; Esc cancels) | routing-solidcraft #197, `fe694d84fc` |
+
+The phase-end `check.sh` for this work has not run yet. Follow-ups: #173, #174, #175 (a flaky form
+test, `a_form_warns_of_what_the_export_asks_about`, about one run in four, on `routing` too), #177 and #178.
+
 ## Builds
 
 - **GitHub build minutes are nearly used up** (2026-12-23): builds run on the Local Build Server and the
@@ -110,7 +123,9 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 
 ## Open questions
 
-None.
+- #176: the libraries card as tabs (now) or columns, and what to do about the Job Setup form covering
+  the card's header (recommended: set the form aside).
+- The name **Tools** for the Tool Library (#172): proposed, waiting for the owner's word.
 
 ## Waiting
 
