@@ -8,8 +8,28 @@ move its entry to HISTORY.
 **Upstream pull requests: not given.** None is opened until the maintainers say yes, and agents write
 nothing under `tangency-labs/` without the owner's word.
 
-**Last upstream sync:** 2026-12-20, SolidCraft 0.69 (`201c9b5c48`), merged into `routing` as
-`82d2c83d12`.
+**Last upstream sync:** 2026-12-28, SolidCraft 0.75 (`14cae190a2`), merged into `routing` as
+`80d07c2e58`; `routing` at `89d713b3ce` with the follow-ups below. Phase-end check on the Local
+Build Server against `main` (`CHECK EXIT: 0`, 19 min): solidcore 350 passed, app 11,566 passed.
+
+What the 0.75 sync changed for Routing:
+
+- The model cache key moved into `apps/solidcraft-cli/evaluation_source.rs`; `feature-routing` is
+  keyed there, and `cargo xtask cache-key` reads that list (`crates/io/evaluation-crates.txt` is gone).
+- The ribbon tables moved to `crates/engine/src/ribbon.rs`, the Routing tab's with them.
+- Pick kinds are bits now: a toolpath line is `selection::TOOLPATHS`, picked in every mode.
+- The new kernel refuses a ray that grazes a curved side (status 1001): 3D toolpaths read such a
+  ray again moved 1e-5 mm across (`grazed_height`), the highest answer kept.
+- Every command must be registered in `tools::REGISTRATIONS`. The 42 Routing commands that open
+  no tool have reasons. The 25 that open a form are exempt in the fork
+  (`xtask/viewport-routing-forms.txt`), the owner's choice (2026-12-28), until SolidCraft registers
+  its own tools; this has to be undone before any upstream PR.
+- AGENTS.md: two rules joined and two check lists shortened, so the Routing skill's row fits the
+  router's 5,600 characters (5,584).
+- The status bar counts selected toolpaths (`status.selected.toolpath_*`, eight languages).
+- Upstream's own, not ours: `a_raised_line_on_a_sloping_face_stays_whole_when_supersampled`
+  (viewport-gpu) fails on this Mac. Our catalogs translate "Toolpaths" two ways in Hebrew and
+  Japanese; to make them agree.
 
 **Finished:** the plan's phases 1 to 10, the material database, the machine library, and linking by
 id. Phase 11, sending the work upstream, has not started.
