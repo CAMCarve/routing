@@ -82,8 +82,34 @@ Also merged on 2026-12-24: #174 (#150), #175 (#151, `e1ead6543e`) and #173 (#149
 | #179 | Job Setup's *Manage materials…* button removed; the Materials panel is on the ribbon | routing-solidcraft #198, `d941853d43` |
 | #180 | A new job's Job Setup opens with *Size to part* off, so Width and Height show until it is turned on (the engine command still fits the part) | routing-solidcraft #198, `d941853d43` |
 
-The phase-end `check.sh` for this work has not run yet. Follow-ups: #173, #174, #175 (a flaky form
-test, `a_form_warns_of_what_the_export_asks_about`, about one run in four, on `routing` too), #177 and #178.
+**Follow-ups, merged on 2026-12-27.** Each was reviewed on its issue. The last several were checked
+together on this Mac instead of GitHub: lint passed every step, the feature crate's 196 tests and the
+engine's 1,014 Routing and schema tests passed, and the window's Routing tests passed (see below for the
+one failure, which is not ours).
+
+| Issue | What | Merged |
+|---|---|---|
+| #173 | A toolpath that needs attention is drawn differently from an up-to-date one | routing-solidcraft #200, `cf6b3a1785` |
+| #174 | The GitHub build runs the ribbon's help and layout tests | routing #182, `9e63042155` |
+| #175 | The flaky form test `a_form_warns_of_what_the_export_asks_about` fixed | routing-solidcraft #199, `e3faed2ce4` |
+| #177, #178 | Drag toolpaths below the last row, and several at once | routing-solidcraft #201, `cc6bf6f2bf` |
+| #188 | The routing skill trimmed under upstream's 3,600-character limit (detail in `reference.md`) | routing-solidcraft #202, `6bf9975d06` |
+| #187 | A drop below the last shown toolpath, also during a multi-drag | routing-solidcraft #205, `ac1c5c7a44` |
+| #189 | The Edit Tool drawing scales an inch tool correctly (a ⅛" end mill was drawn about 5 px wide) | routing-solidcraft #207, `51978163f7` |
+| #186 | Delete on a Tools, Materials or Machines row asks about that row and no longer also deletes the selected body | routing-solidcraft #204, `1169d7dad5` |
+| #185 | German and Korean for all Routing text (736 strings) | routing-solidcraft #203, `be5f35566e` |
+| #183 | The needs-attention sign: 20 px on a round backing (look approved by the owner) | routing-solidcraft #206, `838f7dee1b` |
+| #190 | Inch callouts on the Edit Tool drawing give the size exactly (0.125, not 0.12) | routing-solidcraft #208, `becfa89b79` |
+
+Open follow-ups: #184 (Apply on toolpath forms), #191 (the Delete guard and popped-out panels), #192 (the
+flute callout's width, and testing the drawn text). The German and Korean text would benefit from a
+native read; "V-카브" in particular.
+
+**Fails on this Mac only:** `prefs::settings_search_tests::every_preferences_setting_has_a_tooltip`
+(ui-egui), on the Mac-only "Cmd + modifiers" setting. No Routing change touches it. The setting exists only on macOS,
+so GitHub's Linux build never runs that case.
+
+The phase-end `check.sh` for this work has not run yet.
 
 ## Builds
 
