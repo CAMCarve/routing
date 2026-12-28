@@ -100,16 +100,23 @@ one failure, which is not ours).
 | #185 | German and Korean for all Routing text (736 strings) | routing-solidcraft #203, `be5f35566e` |
 | #183 | The needs-attention sign: 20 px on a round backing (look approved by the owner) | routing-solidcraft #206, `838f7dee1b` |
 | #190 | Inch callouts on the Edit Tool drawing give the size exactly (0.125, not 0.12) | routing-solidcraft #208, `becfa89b79` |
+| #191 | The Delete guard counts only a list drawn in the same window (popped-out panels) | routing-solidcraft #211, `9613dc5bce` |
+| #192 | The Edit Tool drawing's flute callout stays inside the figure | routing-solidcraft #210, `1aa825f999` |
+| #184 | New toolpath forms end in Cancel · Apply · Done (owner, 2026-12-27); Apply and Done wait for a pick | routing-solidcraft #209, `e932878fca` |
+| #194 | Test only: Enter with nothing picked shows "Pick what to cut" (it was never shown raw) | routing-solidcraft #212, `36375ae3f6` |
+| #195 | Test only: the figure's callout test installs the catalogs (failed under nextest) | routing-solidcraft #213, `7b3075f4c5` |
 
-Open follow-ups: #184 (Apply on toolpath forms), #191 (the Delete guard and popped-out panels), #192 (the
-flute callout's width, and testing the drawn text). The German and Korean text would benefit from a
+Open follow-up: #193 (very long translated callouts on the Edit Tool drawing). The German and Korean text would benefit from a
 native read; "V-카브" in particular.
 
 **Fails on this Mac only:** `prefs::settings_search_tests::every_preferences_setting_has_a_tooltip`
 (ui-egui), on the Mac-only "Cmd + modifiers" setting. No Routing change touches it. The setting exists only on macOS,
 so GitHub's Linux build never runs that case.
 
-The phase-end `check.sh` for this work has not run yet.
+**Phase-end check passed** on the Local Build Server, on `routing` at `7b3075f4c5` against `70b48f8555`
+(before the 2026-12-25 merges), so it covers the UI rework and all the follow-ups above: `CHECK EXIT: 0
+(in 20 min)`, app tests 5,795 passed, solidcore 350 passed. The first run that day (at `e932878fca`)
+failed one test, fixed by #195.
 
 ## Builds
 
