@@ -138,6 +138,19 @@ so GitHub's Linux build never runs that case.
 (in 20 min)`, app tests 5,795 passed, solidcore 350 passed. The first run that day (at `e932878fca`)
 failed one test, fixed by #195.
 
+## Roughing and finishing (2026-12-31)
+
+- **#202, merged:** in a per-tool export, a toolpath that cuts with more than one tool names each file with its role, `(Rough)` or `(Finish)`, numbered where several tools share a role. routing-solidcraft #218, merged as `10fa3ce6ff`. A 3D finish's bigger tools are now named `(finishing N)`, not `(clearing N)`. A renamed two-tool molding's roughing takes the new name.
+- **#205, next (owner's decision, 2026-12-31):** roughing and finishing are never combined in one toolpath.
+  - A finishing pocket names an earlier toolpath and cuts what its tool left: walls and corners only, no floor.
+  - V-carve clearing becomes its own toolpath too.
+  - Existing designs with more tools or clearing tools stay as they are.
+  - Cabinet Door follows in cabinet-door #33.
+- **Found by #218's builds, not caused by it:**
+  - #203: `xtask app-geometry` fails on `routing` over the tool change spot's maths (#217).
+  - #206: the window test `the_libraries_dock_together_and_leave_with_the_routing_tab` fails at 900 × 600.
+  - #204 is a small rename nit moved out of #202's review.
+
 ## Builds
 
 - **GitHub build minutes are nearly used up** (2026-12-23): builds run on the Local Build Server and the
